@@ -30,7 +30,7 @@ There is no dialog. Everything is in **Settings**: click the CP Sidekick icon in
 | Code language | No preference (default), C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin. The AI writes code in it, and LeetCode starter code matches it. |
 | Send automatically | Off by default: the prompt is filled in and you press Enter. On: it's sent for you. (Debug and Refine without attached code never send; Google AI Mode always runs right away.) |
 
-**Keyboard shortcut:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> does the same as clicking the button. Change it at `chrome://extensions/shortcuts` (Edge: `edge://extensions/shortcuts`, Firefox: Add-ons, gear menu, Manage Extension Shortcuts).
+**Keyboard shortcut:** <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>) does the same as clicking the button. The settings popup shows whether it's actually set, because browsers skip a suggested shortcut that clashes with another one and often on updates. Its **Change** / **Set a shortcut** button opens the browser's shortcut page (`chrome://extensions/shortcuts`, `edge://extensions/shortcuts`, or Firefox's Manage Extension Shortcuts).
 
 ### Help modes
 

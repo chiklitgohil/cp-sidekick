@@ -240,7 +240,7 @@
 
   button.addEventListener("click", onClick);
 
-  // Keyboard shortcut (Alt+Shift+K by default): the background script forwards the
+  // Keyboard shortcut (Alt+K by default; Ctrl+Shift+K on Mac): the background script forwards the
   // command to the active tab. Same flow as a click.
   try {
     chrome.runtime.onMessage.addListener((message) => {

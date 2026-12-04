@@ -201,7 +201,7 @@ chrome.runtime.onInstalled?.addListener((details) => {
   }
 });
 
-// Keyboard shortcut ("ask-sidekick", Alt+Shift+K by default): forward to the active tab.
+// Keyboard shortcut ("ask-sidekick", Alt+K by default; Ctrl+Shift+K on Mac): forward to the active tab.
 // The content script there runs the same flow as a button click; other tabs ignore it.
 const COMMAND = "ask-sidekick";
 const forwardCommand = (command) =>

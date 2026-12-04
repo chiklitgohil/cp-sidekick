@@ -17,21 +17,52 @@
     edge: "https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg"
   };
   const ua = navigator.userAgent || "";
-  const storeLink = /Firefox\//.test(ua) ? STORE_LINKS.firefox : /Edg\//.test(ua) ? STORE_LINKS.edge : "";
+  const isFirefox = /Firefox\//.test(ua);
+  const isEdge = /Edg\//.test(ua);
+  const storeLink = isFirefox ? STORE_LINKS.firefox : isEdge ? STORE_LINKS.edge : "";
   if (storeLink) {
     const rate = document.getElementById("rateLink");
     rate.href = storeLink;
     rate.hidden = false;
   }
 
-  // Show the keyboard shortcut, if one is set.
+  // Keyboard shortcut. Browsers don't always apply the suggested key: Chrome skips it on
+  // a conflict with another extension, and often on updates (only fresh installs get it).
+  // So show what's really set, and link to the browser's shortcut page to set or change it.
+  const shortcutState = document.getElementById("shortcutState");
+  const shortcutButton = document.getElementById("shortcutButton");
+
+  const openShortcutSettings = () => {
+    const api = globalThis.browser || globalThis.chrome;
+    try {
+      if (isFirefox) {
+        if (typeof api?.commands?.openShortcutSettings === "function") return api.commands.openShortcutSettings();
+        shortcutState.textContent = "In Firefox: Add-ons page, gear menu, Manage Extension Shortcuts.";
+        return undefined;
+      }
+      chrome.tabs.create({ url: isEdge ? "edge://extensions/shortcuts" : "chrome://extensions/shortcuts" });
+    } catch (_error) {
+      shortcutState.textContent = "Open your browser's extension keyboard shortcuts page to set one.";
+    }
+    return undefined;
+  };
+  shortcutButton.addEventListener("click", openShortcutSettings);
+
   try {
-    chrome.commands?.getAll?.((commands) => {
+    chrome.commands.getAll((commands) => {
       const shortcut = (commands || []).find((c) => c.name === "ask-sidekick")?.shortcut;
-      if (shortcut) document.getElementById("shortcutHint").textContent = ` (or press ${shortcut})`;
+      shortcutButton.hidden = false;
+      if (shortcut) {
+        shortcutState.textContent = `${shortcut} does the same as clicking the button.`;
+        shortcutButton.textContent = "Change";
+        document.getElementById("shortcutHint").textContent = ` (or press ${shortcut})`;
+      } else {
+        shortcutState.textContent = "Not set. Your browser didn't assign one (it may clash with another shortcut).";
+        shortcutButton.textContent = "Set a shortcut";
+      }
     });
   } catch (_error) {
-    // No shortcut info.
+    shortcutState.textContent = "Not available in this browser.";
   }
   let statusTimer = null;
   let current = null;

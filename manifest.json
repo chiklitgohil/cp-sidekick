@@ -83,8 +83,8 @@
   "commands": {
     "ask-sidekick": {
       "suggested_key": {
-        "default": "Alt+Shift+K",
-        "mac": "Alt+Shift+K"
+        "default": "Alt+K",
+        "mac": "MacCtrl+Shift+K"
       },
       "description": "Ask the AI about this problem"
     }

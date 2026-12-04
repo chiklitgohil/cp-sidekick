@@ -10,7 +10,7 @@
   - **AtCoder:** code and verdict.
   - Without it (signed out, no submissions, other judges, or the setting off), the "paste your code" flow is unchanged.
 - **Code language** setting: the AI writes code in your language (C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin), and LeetCode starter code matches it.
-- **Keyboard shortcut:** Alt+Shift+K does the same as clicking the button (changeable in the browser's shortcut settings).
+- **Keyboard shortcut:** Alt+K (Mac: Control+Shift+K) does the same as clicking the button. Settings show whether it's actually set (browsers skip a clashing shortcut, and often skip new ones on update), with a button that opens the browser's shortcut page.
 - **CSES** and **CodeChef** support, including CodeChef's live-contest guard. CodeChef editorials, tags and ratings are never included.
 - **"Rate CP Sidekick"** link in settings on Firefox and Edge.
 

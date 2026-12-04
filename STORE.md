@@ -85,7 +85,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > The button turns itself off while a Codeforces, AtCoder, LeetCode or CodeChef contest is running.
 >
 > SHORTCUT
-> Alt+Shift+K does the same as clicking the button.
+> Alt+K (Mac: Control+Shift+K) does the same as clicking the button.
 >
 > PRIVATE BY DESIGN
 > No account, no API keys, no servers, no tracking. The problem text only goes to the AI site you choose, in a tab you can see.

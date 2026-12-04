@@ -59,8 +59,9 @@ With a problem tab open next to the popup:
 
 - [ ] Set Code language to Python: a Solution prompt includes "When you write code, use Python." On LeetCode, the starter code is Python even if the editor shows C++.
 - [ ] Code language "No preference": no language line, and LeetCode starter code follows the editor.
-- [ ] Press Alt+Shift+K on a problem page: same as clicking the button. On a non-problem page, nothing happens.
-- [ ] The settings page shows "(or press Alt+Shift+K)" and, on Firefox and Edge, a "Rate CP Sidekick" link to the right store.
+- [ ] Settings: the "Keyboard shortcut" row shows the real binding (Alt+K, or Ctrl+Shift+K on Mac). If it says "Not set", click **Set a shortcut**: the browser's shortcut page opens, and you can assign one there. (Expected after reloading an unpacked build or updating: browsers often only apply suggested shortcuts on a fresh install.)
+- [ ] Press the shortcut on a problem page: same as clicking the button. On a non-problem page, nothing happens.
+- [ ] The hint at the top of settings shows "(or press …)" when a shortcut is set, and on Firefox and Edge there's a "Rate CP Sidekick" link to the right store.
 
 ## 2b. Button visibility (Chrome)
 

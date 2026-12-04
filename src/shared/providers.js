@@ -40,7 +40,7 @@
       id: "google",
       label: "Google AI Mode",
       shortLabel: "Google",
-      note: "Google Search's AI Mode. It runs right away, so auto-send doesn't apply.",
+      note: "AI Mode in Google Search. It runs as soon as it opens.",
       handoff: "url",
       url: "https://www.google.com/search?udm=50",
       // Generous for typical statements while staying well inside URL length limits.

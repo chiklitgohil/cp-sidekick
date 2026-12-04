@@ -34,7 +34,7 @@
       short: "Debug",
       needsCode: true,
       writesCode: true,
-      description: "Paste your failing code: finds the bug and the test that breaks it.",
+      description: "Finds the bug in your failing code, and a test that breaks it.",
       instruction:
         "My solution gets Wrong Answer, Time Limit Exceeded or a runtime error. My code is at the end of this message. Find the bug: point to the exact lines, explain why they fail, and give a small test case that breaks them. Then list edge cases I should test. Don't rewrite the whole solution unless I ask. If my code is missing, ask me to paste it."
     },
@@ -43,7 +43,7 @@
       short: "Refine",
       needsCode: true,
       writesCode: true,
-      description: "Paste your working code: better approach, cleaner code, and why.",
+      description: "Improves working code: better idea, cleaner code, and why.",
       instruction:
         "My solution works. My code is at the end of this message. Help me refine it: (1) a better algorithm or complexity if one exists, (2) cleaner structure and clearer names, (3) competitive programming best practices such as fast I/O, overflow safety and avoiding needless copies. For every suggestion, explain why it is better than what I did. Then show the refined version. If my code is missing, ask me to paste it."
     },

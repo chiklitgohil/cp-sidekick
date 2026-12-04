@@ -15,7 +15,8 @@ Rubber-duck debugging is the oldest trick in programming: explain your problem t
 | Teal 400 | `#2DD4BF` | Page button on dark sites (with ink text), primary color in dark UI |
 | Ink | `#0B1220` | Text, text on Teal 400 |
 | Amber (spark) | `#F59E0B` | The duck's beak, focus rings, one small accent per screen. Never large areas. |
-| Surface light / dark | `#F8FAFC` / `#0F172A` | Settings page background |
+| Surfaces (settings) | light `#FFFFFF` / `#F2F6F5`, dark `#0C1413` / `#13201F` | Teal-tinted neutrals (not navy) so teal reads as one family |
+| Lines | light `#6F8784`, dark `#5B7774` | Control borders (3:1+); dividers are softer |
 
 **Why teal:** it reads as growth and calm focus. More practically, none of the sites CP Sidekick sits on use it:
 - Codeforces is blue.
@@ -46,6 +47,12 @@ Variations to try:
 - the duck slightly tilted, as if listening
 
 To update it, export square PNGs at **16, 32, 48 and 128 px** to `icons/icon-<size>.png`, and check the 16 px one still reads as a duck. `npm run check` verifies the files exist.
+
+## Shape
+
+**Square corners everywhere**: the settings popup, the page button, and the notes on AI sites. It's crisp and editor-like, and fits a tool for programmers. (The popup window's own outer frame is drawn by the browser and may be rounded; extensions can't change that.)
+
+The amber "spark" appears only as small accents: the duck's beak, the numbered step badges in settings, and the welcome-note edge.
 
 ## Voice
 

@@ -33,6 +33,14 @@ Test problems:
 - [ ] The popup looks right in both OS light and dark mode.
 - [ ] Upgrading from 1.0 with Socratic or Review saved: settings show Hint or Debug instead.
 
+## 1b. Settings layout (Chrome, Firefox, Edge)
+
+- [ ] The popup fits without scrolling: steps 1 (mode tiles), 2 (AI), 3 (options), and the footer.
+- [ ] Square corners inside the popup; no thick scrollbar.
+- [ ] The top-right preview matches your choices ("Hint · Claude") and updates instantly.
+- [ ] OS dark mode: teal-tinted dark background (not navy), all text easy to read.
+- [ ] "Attach my latest submission" is dimmed except in Debug and Refine; "Send automatically" is dimmed for Google, and for Debug/Refine with attaching off.
+
 ## 2. Settings and button text (Chrome, Firefox)
 
 With a problem tab open next to the popup:

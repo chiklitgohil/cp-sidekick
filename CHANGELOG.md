@@ -16,6 +16,13 @@
 
 ### Changed
 
+- **Redesigned settings popup.** It follows three steps, all fitting on screen without scrolling:
+  1. How should it help? (6 mode tiles, ordered from fewer spoilers to the full answer, with the selected mode explained below)
+  2. Which AI? (4 choices in one row)
+  3. Options (switches for auto-send and attaching code, the code language, and the shortcut)
+
+  The live button preview sits in the top bar. Square corners throughout, a teal-tinted palette in place of the navy dark mode (all text at least 4.5:1 contrast, controls at least 3:1, checked by tests), and a thin themed scrollbar.
+- The page button and the notes on AI sites are square too, matching the brand.
 - Debug and Refine with attached code follow the auto-send setting, since the prompt is complete. Without code they still always wait for your paste.
 - Settings: new rows for "Attach my latest submission" (shown for Debug and Refine) and "Code language", plus the shortcut hint.
 - README and STORE.md: install links for Firefox Add-ons and Edge Add-ons.

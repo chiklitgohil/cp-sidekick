@@ -1,16 +1,30 @@
 # Store submission notes
 
-Everything needed to submit CP Sidekick to the Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons (AMO). Copy the text from here into the forms. The zip names below use the current version from `manifest.json` (1.1.0).
+Everything needed to submit CP Sidekick to the Chrome Web Store, Microsoft Edge Add-ons, and Firefox Add-ons (AMO). Copy the text from here into the forms. The zip names below use the current version from `manifest.json`.
 
-## Before you submit (checklist)
+## Status
 
-1. **Push to GitHub** (`main`), so the privacy-policy URL below works.
-2. **Confirm the Firefox add-on id** `cp-sidekick@chiklitgohil.github.io` in `scripts/build-firefox.js`. It's permanent after the first upload.
-3. ~~Final logo~~: done. The designed duck is in `icons/`.
-4. **Create developer accounts:** Chrome (one-time fee), Edge (free), Firefox (free).
-5. **Screenshots:** take them with the current (teal duck) design; see the shot list below. Optionally make the 440×280 promo tile.
-6. **Test:** run [TESTING.md](TESTING.md) in Chrome, Firefox and Edge.
-7. **Package and submit:** run `npm run package`, then fill in each store's form from this file.
+| Store | Status | Listing |
+|---|---|---|
+| Firefox Add-ons | **Live** (1.1.0) | <https://addons.mozilla.org/en-US/firefox/addon/cp-sidekick/> |
+| Edge Add-ons | **Live** (1.1.0) | <https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg> |
+| Chrome Web Store | Not submitted | Steps below |
+
+The Firefox add-on id is `cp-sidekick@chiklitgohil.github.io` (permanent).
+
+## Submitting to Chrome (remaining)
+
+1. Create the Chrome Web Store developer account (one-time fee).
+2. Take the screenshots (shot list below), and optionally the 440×280 promo tile.
+3. Run [TESTING.md](TESTING.md) in Chrome.
+4. Run `npm run package` and upload `dist/cp-sidekick-chrome-<version>.zip`, filling in the form from this file.
+5. When it's live, add the link to the README **Install** table and to the table above.
+
+## Releasing an update
+
+1. Bump `version` in `manifest.json` and `package.json` (`npm run check` enforces that they match), and add a `CHANGELOG.md` entry.
+2. Run `npm run package`.
+3. Upload the Chrome zip to the Edge Partner Center (and the Chrome Web Store), and the Firefox zip to AMO as a new version of the existing add-on.
 
 ## Build the packages
 

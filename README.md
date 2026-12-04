@@ -6,6 +6,14 @@ CP Sidekick is a small Chrome, Edge and Firefox extension. It adds one button to
 
 It is not an AI solver. It's a fast, honest way to get hints, explanations and code reviews while practicing and upsolving. Like rubber-duck debugging, the point is that *you* find the answer.
 
+## Install
+
+| Browser | Link |
+|---|---|
+| **Firefox** | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/cp-sidekick/) |
+| **Microsoft Edge** | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg) |
+| **Chrome**, Brave, Opera | Not on the Chrome Web Store yet. [Install from source](#install-from-source) for now. |
+
 ## How it works
 
 1. Open a problem.

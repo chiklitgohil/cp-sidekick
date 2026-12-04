@@ -8,7 +8,7 @@
   - **Codeforces:** code, verdict, and the failing test (input, expected output, your output, checker comment).
   - **LeetCode:** code, verdict, and the last test case with expected output and your output.
   - **AtCoder:** code and verdict.
-  - Without it (signed out, no submissions, other judges, or the setting off), the "paste your code" flow is unchanged.
+  - Without it (signed out, no submissions, other judges, or the setting off), the "paste your code" flow is unchanged, and the button says why, for example "Opened Claude (sign in to attach your code)" or "(attaching your code is off in settings)".
 - **Code language** setting: the AI writes code in your language (C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin), and LeetCode starter code matches it.
 - **Keyboard shortcut:** Alt+K (Mac: Control+Shift+K) does the same as clicking the button. Settings show whether it's actually set (browsers skip a clashing shortcut, and often skip new ones on update), with a button that opens the browser's shortcut page.
 - **CSES** and **CodeChef** support, including CodeChef's live-contest guard. CodeChef editorials, tags and ratings are never included.

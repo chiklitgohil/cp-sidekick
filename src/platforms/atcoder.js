@@ -209,8 +209,8 @@
         failingTest: null,
         url: detailUrl
       };
-    } catch (_error) {
-      return S.fail("network");
+    } catch (error) {
+      return S.fail("network", error?.message || error);
     }
   };
 

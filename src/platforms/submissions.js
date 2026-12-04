@@ -32,7 +32,8 @@
     return new Parser().parseFromString(html, "text/html");
   };
 
-  const fail = (reason) => ({ ok: false, reason });
+  // detail: the underlying error message, for the console (never shown in the prompt).
+  const fail = (reason, detail) => (detail ? { ok: false, reason, detail: String(detail) } : { ok: false, reason });
 
   NS.submissions = { pick, wantFor, cleanCode, parseHtml, fail };
 

@@ -49,6 +49,7 @@ With a problem tab open next to the popup:
 - [ ] AtCoder, Debug: your newest failing code is attached with its verdict (no test data; AtCoder doesn't show it).
 - [ ] LeetCode, Debug: your newest failing submission is attached with the last test case, expected output and your output.
 - [ ] With code attached, auto-send **on** sends it; **off** leaves it filled.
+- [ ] When the code can't be attached, the button says why after opening the chat: "(sign in to attach your code)", "(no submissions yet, so paste your code)", or "(attaching your code is off in settings)" when the setting is unticked.
 
 **Without code** (signed out, no submissions yet, CSES or CodeChef, or "Attach my latest submission" off):
 - [ ] Debug, with auto-send **on**: the chat box fills and ends with `My code:`, the cursor sits right after it, a note says to paste your code, and **nothing is sent**. Paste code and press Enter: the AI answers with the bug, a breaking test and edge cases.

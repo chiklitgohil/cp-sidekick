@@ -68,6 +68,15 @@
   if (document.getElementById("cp-sidekick-button")) return;
 
   const MESSAGE_MS = 4000;
+
+  // Why Debug / Refine couldn't attach the user's code (shown on the button after opening).
+  const ATTACH_NOTES = {
+    "not-signed-in": "sign in to attach your code",
+    "no-submissions": "no submissions yet, so paste your code",
+    "no-source": "couldn't read your code, so paste it",
+    off: "attaching your code is off in settings",
+    default: "couldn't get your code, so paste it"
+  };
   const URL_POLL_MS = 1000;
 
   let settings = { ...NS.settings.DEFAULTS };
@@ -164,12 +173,21 @@
       // judge supports it and the setting is on. Fetched on click (never cached), so it's
       // always the newest. Anything that fails falls back to "paste your code".
       let submission = null;
-      if (NS.needsCode(mode) && settings.attachSubmission && platform.latestSubmission) {
+      let attachNote = "";
+      if (NS.needsCode(mode) && !settings.attachSubmission && platform.latestSubmission) {
+        // Say so, otherwise it looks like attaching is broken.
+        attachNote = ATTACH_NOTES.off;
+      } else if (NS.needsCode(mode) && settings.attachSubmission && platform.latestSubmission) {
         label.textContent = "Getting your code…";
         const found = await platform
           .latestSubmission(document, location.href, { want: NS.submissions?.wantFor(mode) || "failing" })
           .catch(() => null);
-        if (found?.ok) submission = found;
+        if (found?.ok) {
+          submission = found;
+        } else {
+          attachNote = ATTACH_NOTES[found?.reason] || ATTACH_NOTES.default;
+          console.info("[CP Sidekick] Code not attached:", found?.reason || "error", found?.detail || "");
+        }
       }
 
       const provider = NS.providers.get(settings.provider);
@@ -198,7 +216,13 @@
       const disconnected = !globalThis.chrome?.runtime?.id;
 
       if (result?.ok) {
-        flash(submission ? `Opened ${provider.label} with your code` : `Opened ${provider.label}`);
+        flash(
+          submission
+            ? `Opened ${provider.label} with your code`
+            : attachNote
+              ? `Opened ${provider.label} (${attachNote})`
+              : `Opened ${provider.label}`
+        );
       } else if (disconnected) {
         flash(`CP Sidekick was updated. Refresh this page.${copied ? " (Prompt copied.)" : ""}`);
       } else if (copied) {

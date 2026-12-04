@@ -216,8 +216,8 @@
         failingTest: sub.verdict === "OK" ? null : failingTestFrom(data),
         url: `${origin}/${ref.contestId >= 100000 ? "gym" : "contest"}/${ref.contestId}/submission/${sub.id}`
       };
-    } catch (_error) {
-      return S.fail("network");
+    } catch (error) {
+      return S.fail("network", error?.message || error);
     }
   };
 

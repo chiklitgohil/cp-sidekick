@@ -47,7 +47,8 @@ If a check cannot run, mention that in the pull request.
 
 New platform support should be added only when the extraction behavior is reliable and scoped. A platform contribution should include:
 
-- A file in `src/platforms/` implementing `{ id, name, matches(url), extract(doc, url), liveContest(doc, url) }` (see the top of `codeforces.js`), using `domText.toText` for text.
+- A file in `src/platforms/` implementing `{ id, name, matches(url), extract(doc, url), liveContest(doc, url) }` (see the top of `codeforces.js`), using `domText.toText` for text. Optionally `latestSubmission(doc, url, { want })` for Debug/Refine (see `submissions.js`); it must only read the signed-in user's own submissions and fail gracefully.
+- Never include editorials, tags or ratings in the problem: they are spoilers.
 - URL patterns and host permissions in `manifest.json`. `npm run check` fails if the file isn't wired up.
 - A fixture test under `tests/` built from the site's real markup.
 - A live-contest check if the platform runs contests, plus notes about its AI-assistance rules.

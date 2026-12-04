@@ -169,6 +169,14 @@ const contestStatus = async (message) => {
   return { live: cache.ids.includes(contestId), known: true };
 };
 
+// Full settings page in a tab, next to the problem (from the page button's menu).
+const openSettings = async (sender) => {
+  const props = { url: chrome.runtime.getURL("popup/popup.html?tab=1"), active: true };
+  if (typeof sender?.tab?.index === "number") props.index = sender.tab.index + 1;
+  const tab = await createTab(props);
+  return { ok: Boolean(tab) };
+};
+
 const handleMessage = (message, sender) => {
   switch (message?.type) {
     case MSG.OPEN_CHAT:
@@ -179,6 +187,8 @@ const handleMessage = (message, sender) => {
       return claimPrompt(sender);
     case MSG.CONTEST_STATUS:
       return contestStatus(message);
+    case MSG.OPEN_SETTINGS:
+      return openSettings(sender);
     default:
       return null;
   }
@@ -201,10 +211,30 @@ chrome.runtime.onInstalled?.addListener((details) => {
   }
 });
 
+// Keyboard shortcut ("ask-sidekick", Alt+K by default; Ctrl+Shift+K on Mac): forward to the active tab.
+// The content script there runs the same flow as a button click; other tabs ignore it.
+const COMMAND = "ask-sidekick";
+const forwardCommand = (command) =>
+  new Promise((resolve) => {
+    if (command !== COMMAND) return resolve(false);
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const tab = tabs?.[0];
+      if (chrome.runtime.lastError || typeof tab?.id !== "number") return resolve(false);
+      chrome.tabs.sendMessage(tab.id, { type: MSG.TRIGGER }, () => {
+        // No content script on this tab (not a problem page): nothing to do.
+        void chrome.runtime.lastError;
+        resolve(true);
+      });
+    });
+  });
+chrome.commands?.onCommand?.addListener((command) => {
+  forwardCommand(command);
+});
+
 chrome.tabs?.onRemoved?.addListener((tabId) => {
   storeRemove(pendingKey(tabId));
 });
 
 if (typeof module !== "undefined") {
-  module.exports = { MSG, handleMessage, parseLiveContestIds, PENDING_TTL_MS, _memory: memory };
+  module.exports = { MSG, handleMessage, forwardCommand, parseLiveContestIds, PENDING_TTL_MS, _memory: memory };
 }

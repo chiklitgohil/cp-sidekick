@@ -32,7 +32,8 @@
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
     try {
-      const response = await fetchImpl(resource, { ...init, signal: controller?.signal });
+      const doFetch = fetchImpl || NS.pageFetch || globalThis.fetch;
+      const response = await doFetch(resource, { ...init, signal: controller?.signal });
       return response.ok ? await response.json() : null;
     } catch (_error) {
       return null;
@@ -42,7 +43,7 @@
   };
 
   const questionCache = new Map();
-  const fetchQuestion = (slug, fetchImpl = globalThis.fetch) => {
+  const fetchQuestion = (slug, fetchImpl) => {
     if (!questionCache.has(slug)) {
       const request = withTimeout(fetchImpl, `${ORIGIN}/graphql/`, {
         method: "POST",
@@ -73,7 +74,20 @@
     return button ? button.textContent.trim() : null;
   };
 
-  const extract = async (doc = document, url = doc.location?.href || "", { fetchImpl } = {}) => {
+  // Settings "Code language" -> LeetCode's snippet language names.
+  const LEETCODE_LANGS = {
+    "C++": "C++",
+    Python: "Python3",
+    Java: "Java",
+    C: "C",
+    "C#": "C#",
+    JavaScript: "JavaScript",
+    Go: "Go",
+    Rust: "Rust",
+    Kotlin: "Kotlin"
+  };
+
+  const extract = async (doc = document, url = doc.location?.href || "", { fetchImpl, codeLanguage = "" } = {}) => {
     const parts = parseUrl(url);
     if (!parts) return { ok: false, reason: "This is not a LeetCode problem page." };
 
@@ -96,8 +110,12 @@
       : fallbackTitle || parts.slug;
 
     const snippets = question?.codeSnippets || [];
-    const lang = snippets.length ? editorLanguage(doc, snippets) : null;
-    const snippet = lang ? snippets.find((s) => s.lang === lang) : null;
+    // Starter code: preferred language first, then the language open in the editor.
+    const preferred = LEETCODE_LANGS[codeLanguage];
+    const snippet =
+      (preferred && snippets.find((s) => s.lang === preferred)) ||
+      (snippets.length ? snippets.find((s) => s.lang === editorLanguage(doc, snippets)) : null) ||
+      null;
 
     return {
       ok: true,
@@ -120,7 +138,7 @@
   };
 
   const contestCache = new Map();
-  const liveContest = async (_doc, url, { fetchImpl = globalThis.fetch, now = Date.now() } = {}) => {
+  const liveContest = async (_doc, url, { fetchImpl, now = Date.now() } = {}) => {
     const parts = parseUrl(url);
     if (!parts?.contestSlug) return false;
     if (!contestCache.has(parts.contestSlug)) {
@@ -138,12 +156,84 @@
     return now >= start && now < start + duration;
   };
 
+  // ---- Latest submission (Debug / Refine) ----
+  // GraphQL, same endpoint the page uses (needs the csrftoken cookie as x-csrftoken):
+  //   questionSubmissionList(questionSlug, offset, limit) -> newest-first submissions
+  //   submissionDetails(submissionId) -> code, lang, lastTestcase, codeOutput, expectedOutput
+  const SUBMISSION_LIST = `query cpSidekickSubmissions($questionSlug: String!, $offset: Int!, $limit: Int!) {
+  questionSubmissionList(questionSlug: $questionSlug, offset: $offset, limit: $limit) {
+    submissions { id statusDisplay lang langName }
+  }
+}`;
+  const SUBMISSION_DETAILS = `query cpSidekickSubmission($submissionId: Int!) {
+  submissionDetails(submissionId: $submissionId) {
+    code
+    runtimeError
+    compileError
+    lastTestcase
+    codeOutput
+    expectedOutput
+    lang { name verboseName }
+  }
+}`;
+
+  const latestSubmission = async (doc = document, url = doc.location?.href || "", { want = "failing", fetchImpl } = {}) => {
+    const S = NS.submissions;
+    const parts = parseUrl(url);
+    if (!parts) return S.fail("not-a-problem");
+    const csrf = (/(?:^|;\s*)csrftoken=([^;]+)/.exec(doc.cookie || "") || [])[1] || "";
+
+    const gql = (query, variables) =>
+      withTimeout(fetchImpl, `${ORIGIN}/graphql/`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json", "x-csrftoken": csrf },
+        body: JSON.stringify({ query, variables })
+      });
+
+    const list = await gql(SUBMISSION_LIST, { questionSlug: parts.slug, offset: 0, limit: 20 });
+    const submissions = list?.data?.questionSubmissionList?.submissions;
+    if (!Array.isArray(submissions)) return S.fail(list ? "not-signed-in" : "network");
+
+    const sub = S.pick(submissions, want, {
+      isAccepted: (s) => s.statusDisplay === "Accepted",
+      isFinished: (s) => Boolean(s.statusDisplay) && !/pending|judging/i.test(s.statusDisplay)
+    });
+    if (!sub) return S.fail("no-submissions");
+
+    const details = (await gql(SUBMISSION_DETAILS, { submissionId: Number(sub.id) }))?.data?.submissionDetails;
+    const code = S.cleanCode(details?.code);
+    if (!code) return S.fail("no-source");
+
+    const accepted = sub.statusDisplay === "Accepted";
+    const failingTest =
+      !accepted && (details.lastTestcase || details.runtimeError || details.compileError)
+        ? {
+            index: null,
+            input: S.cleanCode(details.lastTestcase),
+            expected: S.cleanCode(details.expectedOutput),
+            output: S.cleanCode(details.codeOutput),
+            checker: S.cleanCode(details.runtimeError || details.compileError)
+          }
+        : null;
+
+    return {
+      ok: true,
+      lang: details.lang?.verboseName || sub.langName || sub.lang || "",
+      verdict: sub.statusDisplay || "",
+      code,
+      failingTest,
+      url: `${ORIGIN}/submissions/detail/${sub.id}/`
+    };
+  };
+
   NS.platforms.leetcode = {
     id: "leetcode",
     name: "LeetCode",
     matches: (url) => Boolean(parseUrl(url)),
     extract,
     liveContest,
+    latestSubmission,
     _clearCache: () => {
       questionCache.clear();
       contestCache.clear();

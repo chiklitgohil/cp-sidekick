@@ -1,101 +1,211 @@
-// Settings page (toolbar popup, options page, and the welcome tab on install).
+// Settings popup (toolbar popup, options page, and the welcome tab on install).
+// Layout: 1. help mode  2. AI  3. options, then a live preview of the page button.
 // Saves on every change.
 (function () {
   const NS = globalThis.CPSidekick;
-  const statusNode = document.getElementById("status");
-  const previewNode = document.getElementById("preview");
-  const autoSend = document.getElementById("autoSend");
-  const autoSendRow = document.getElementById("autoSendRow");
-  const autoSendNote = document.getElementById("autoSendNote");
-  let statusTimer = null;
-  let current = null;
+  const $ = (id) => document.getElementById(id);
 
-  if (new URLSearchParams(location.search).has("welcome")) {
-    document.getElementById("welcome").hidden = false;
-    document.getElementById("hint").hidden = true;
-    document.body.classList.add("tab");
+  const els = {
+    modes: $("modes"),
+    modeDesc: $("modeDesc"),
+    providers: $("providers"),
+    providerNote: $("providerNote"),
+    autoSend: $("autoSend"),
+    autoSendRow: $("autoSendRow"),
+    autoSendNote: $("autoSendNote"),
+    attach: $("attachSubmission"),
+    attachRow: $("attachRow"),
+    attachNote: $("attachNote"),
+    codeLanguage: $("codeLanguage"),
+    shortcutState: $("shortcutState"),
+    shortcutNote: $("shortcutNote"),
+    shortcutButton: $("shortcutButton"),
+    preview: $("preview"),
+    status: $("status")
+  };
+
+  let current = null;
+  let statusTimer = null;
+
+  // ---- Browser detection: store link and shortcut page ----
+
+  const ua = navigator.userAgent || "";
+  const isFirefox = /Firefox\//.test(ua);
+  const isEdge = /Edg\//.test(ua);
+
+  // "Rate" link for the store this browser installs from. Chrome: once it's listed.
+  const STORE_LINKS = {
+    firefox: "https://addons.mozilla.org/en-US/firefox/addon/cp-sidekick/",
+    edge: "https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg"
+  };
+  const storeLink = isFirefox ? STORE_LINKS.firefox : isEdge ? STORE_LINKS.edge : "";
+  if (storeLink) {
+    $("rateLink").href = storeLink;
+    $("rateLink").hidden = false;
   }
 
-  const showStatus = (text) => {
-    statusNode.textContent = text;
-    clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => {
-      statusNode.textContent = "";
-    }, 1500);
+  // ?welcome=1: first install. ?tab=1: opened from the page button's menu. Both are full tabs.
+  const params = new URLSearchParams(location.search);
+  if (params.has("welcome")) $("welcome").hidden = false;
+  if (params.has("welcome") || params.has("tab")) document.body.classList.add("tab");
+
+  // ---- Keyboard shortcut ----
+  // Browsers don't always apply the suggested key: they skip it on a conflict, and
+  // often on updates (only fresh installs get it). Show what's really set.
+
+  const openShortcutSettings = () => {
+    const api = globalThis.browser || globalThis.chrome;
+    try {
+      if (isFirefox) {
+        if (typeof api?.commands?.openShortcutSettings === "function") return api.commands.openShortcutSettings();
+        els.shortcutNote.hidden = false;
+        els.shortcutNote.textContent = "Firefox: Add-ons page, gear menu, Manage Extension Shortcuts.";
+        return undefined;
+      }
+      chrome.tabs.create({ url: isEdge ? "edge://extensions/shortcuts" : "chrome://extensions/shortcuts" });
+    } catch (_error) {
+      els.shortcutNote.hidden = false;
+      els.shortcutNote.textContent = "Open your browser's extension keyboard shortcuts page to set one.";
+    }
+    return undefined;
+  };
+  els.shortcutButton.addEventListener("click", openShortcutSettings);
+
+  const showShortcut = (shortcut) => {
+    els.shortcutButton.hidden = false;
+    els.shortcutState.replaceChildren();
+    if (shortcut) {
+      const key = document.createElement("kbd");
+      key.textContent = shortcut;
+      key.title = "Does the same as clicking the button";
+      els.shortcutState.append(key);
+      els.shortcutButton.textContent = "Change";
+      document.querySelectorAll(".shortcut-inline").forEach((el) => {
+        el.textContent = ` (or press ${shortcut})`;
+      });
+    } else {
+      els.shortcutNote.hidden = false;
+      els.shortcutNote.textContent = "Not set (it may clash with another).";
+      els.shortcutButton.textContent = "Set one";
+    }
   };
 
-  const render = () => {
-    previewNode.textContent = NS.buttonLabel(current.mode, NS.providers.buttonName(current.provider));
+  try {
+    chrome.commands.getAll((commands) => {
+      showShortcut((commands || []).find((c) => c.name === "ask-sidekick")?.shortcut || "");
+    });
+  } catch (_error) {
+    els.shortcutState.textContent = "Not available";
+  }
 
-    // Google AI Mode runs as soon as it opens; Debug/Refine always wait for pasted code.
-    // In both cases the auto-send toggle doesn't apply.
-    const urlHandoff = NS.providers.usesUrlHandoff(current.provider);
-    const waitsForCode = NS.needsCode(current.mode);
-    autoSend.disabled = urlHandoff || waitsForCode;
-    autoSendRow.classList.toggle("disabled", autoSend.disabled);
-    autoSendNote.textContent = urlHandoff
-      ? "Google AI Mode always runs right away."
-      : waitsForCode
-        ? `${NS.promptModes[NS.resolveMode(current.mode)].label} never sends: it waits for you to paste your code.`
-        : "Off: the prompt is filled in and you press Enter.";
-  };
+  // ---- Choice groups (mode tiles, AI segmented control) ----
 
-  const radioGroup = (container, name, options, selected) => {
+  const choiceGroup = (container, name, options, selected) => {
     container.replaceChildren();
-    options.forEach(({ value, label, description }) => {
-      const row = document.createElement("label");
-      row.className = "option";
+    options.forEach(({ value, label, title }) => {
+      const choice = document.createElement("label");
+      choice.className = "choice";
+      if (title) choice.title = title;
 
       const input = document.createElement("input");
       input.type = "radio";
+      input.className = "sr-only";
       input.name = name;
       input.value = value;
       input.checked = value === selected;
 
       const text = document.createElement("span");
-      const title = document.createElement("span");
-      title.className = "option-title";
-      title.textContent = label;
-      text.appendChild(title);
-      if (description) {
-        const desc = document.createElement("span");
-        desc.className = "option-desc";
-        desc.textContent = description;
-        text.appendChild(desc);
-      }
+      text.textContent = label;
 
-      row.append(input, text);
-      container.appendChild(row);
+      choice.append(input, text);
+      container.appendChild(choice);
     });
+  };
+
+  // ---- Render everything that depends on the current settings ----
+
+  const render = () => {
+    const modeId = NS.resolveMode(current.mode);
+    const mode = NS.promptModes[modeId];
+    const provider = NS.providers.get(current.provider);
+    const codeMode = NS.needsCode(modeId);
+    const urlHandoff = NS.providers.usesUrlHandoff(provider.id);
+
+    els.modeDesc.textContent = mode.description;
+    els.preview.textContent = NS.buttonLabel(modeId, NS.providers.buttonName(provider.id));
+
+    els.providerNote.hidden = !provider.note;
+    els.providerNote.textContent = provider.note || "";
+
+    // Attach: only Debug and Refine use it. Kept visible (so it's discoverable), dimmed otherwise.
+    els.attachRow.classList.toggle("disabled", !codeMode);
+    els.attach.disabled = !codeMode;
+    els.attachNote.textContent = codeMode ? "Your newest code here, when you're signed in." : "Used by Debug and Refine.";
+    els.attachRow.title = "Codeforces, AtCoder and LeetCode: Debug adds your newest failing submission, Refine your newest accepted one.";
+
+    // Auto-send: Google AI Mode always runs right away; Debug/Refine without attached
+    // code always wait for the user's paste.
+    els.autoSend.disabled = urlHandoff || (codeMode && !current.attachSubmission);
+    els.autoSendRow.classList.toggle("disabled", els.autoSend.disabled);
+    els.autoSendNote.textContent = urlHandoff
+      ? "Not used: Google runs right away."
+      : codeMode && !current.attachSubmission
+        ? `Not used: ${mode.label} waits for your paste.`
+        : codeMode
+          ? "Only when your code is attached."
+          : current.autoSend
+            ? "The prompt is sent for you."
+            : "The prompt is filled in; you press Enter.";
+  };
+
+  const showStatus = (text) => {
+    els.status.textContent = text;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => {
+      els.status.textContent = "";
+    }, 1500);
   };
 
   const save = async (patch) => {
     current = { ...current, ...patch };
     render();
     const ok = await NS.settings.save(patch);
-    showStatus(ok ? "Saved" : "Could not save settings");
+    showStatus(ok ? "Saved ✓" : "Couldn't save");
   };
 
-  NS.settings.load().then((settings) => {
+  // ---- Initial load ----
+
+  const ready = NS.settings.load().then((settings) => {
     current = settings;
-    radioGroup(
-      document.getElementById("modes"),
+
+    choiceGroup(
+      els.modes,
       "mode",
-      Object.entries(NS.promptModes).map(([value, mode]) => ({
-        value,
-        label: mode.label,
-        description: mode.description
-      })),
-      settings.mode
+      Object.entries(NS.promptModes).map(([value, mode]) => ({ value, label: mode.label, title: mode.description })),
+      NS.resolveMode(settings.mode)
     );
-    radioGroup(
-      document.getElementById("providers"),
+    choiceGroup(
+      els.providers,
       "provider",
-      Object.values(NS.providers.all).map((p) => ({ value: p.id, label: p.label, description: p.note })),
+      Object.values(NS.providers.all).map((p) => ({ value: p.id, label: p.shortLabel || p.label, title: p.label })),
       settings.provider
     );
 
-    autoSend.checked = settings.autoSend;
+    els.autoSend.checked = settings.autoSend;
+    els.attach.checked = settings.attachSubmission;
+
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "No preference";
+    els.codeLanguage.appendChild(none);
+    NS.settings.CODE_LANGUAGES.forEach((lang) => {
+      const option = document.createElement("option");
+      option.value = lang;
+      option.textContent = lang;
+      els.codeLanguage.appendChild(option);
+    });
+    els.codeLanguage.value = settings.codeLanguage;
+
     render();
 
     document.addEventListener("change", (event) => {
@@ -103,6 +213,11 @@
       if (target.name === "provider") save({ provider: target.value });
       else if (target.name === "mode") save({ mode: target.value });
       else if (target.id === "autoSend") save({ autoSend: target.checked });
+      else if (target.id === "attachSubmission") save({ attachSubmission: target.checked });
+      else if (target.id === "codeLanguage") save({ codeLanguage: target.value });
     });
   });
+
+  // For tests.
+  NS._popupReady = ready;
 })();

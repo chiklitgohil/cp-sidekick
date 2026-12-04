@@ -68,6 +68,15 @@
   if (document.getElementById("cp-sidekick-button")) return;
 
   const MESSAGE_MS = 4000;
+
+  // Why Debug / Refine couldn't attach the user's code (shown on the button after opening).
+  const ATTACH_NOTES = {
+    "not-signed-in": "sign in to attach your code",
+    "no-submissions": "no submissions yet, so paste your code",
+    "no-source": "couldn't read your code, so paste it",
+    off: "attaching your code is off in settings",
+    default: "couldn't get your code, so paste it"
+  };
   const URL_POLL_MS = 1000;
 
   let settings = { ...NS.settings.DEFAULTS };
@@ -79,29 +88,123 @@
 
   const findPlatform = (url) => Object.values(NS.platforms).find((p) => p.matches(url)) || null;
 
+  // Split button, fixed in the bottom-right corner:
+  //   [ Hint · Claude | ▾ ]   main part: ask now (one click, as always)
+  //                           ▾: menu of help modes; picking one asks right away in that
+  //                              mode and keeps it as the new default.
+  const root = document.createElement("div");
+  root.id = "cp-sidekick";
+  root.dataset.theme = "on-light";
+
   const button = document.createElement("button");
   button.id = "cp-sidekick-button";
+  button.className = "cp-sidekick-main";
   button.type = "button";
-  button.dataset.theme = "on-light";
 
   const label = document.createElement("span");
   label.className = "cp-sidekick-label";
   button.appendChild(label);
 
+  const toggle = document.createElement("button");
+  toggle.className = "cp-sidekick-toggle";
+  toggle.type = "button";
+  toggle.textContent = "▾";
+  toggle.setAttribute("aria-label", "Choose how it should help");
+  toggle.setAttribute("aria-haspopup", "menu");
+  toggle.setAttribute("aria-expanded", "false");
+
+  const menu = document.createElement("div");
+  menu.className = "cp-sidekick-menu";
+  menu.setAttribute("role", "menu");
+  menu.hidden = true;
+
+  const bar = document.createElement("div");
+  bar.className = "cp-sidekick-bar";
+  bar.append(button, toggle);
+  root.append(menu, bar);
+
   const aiName = () => NS.providers.buttonName(settings.provider);
 
   const render = () => {
-    button.hidden = !platform;
+    root.hidden = !platform;
+    if (!platform) closeMenu();
     if (messageTimer) return;
     if (liveContest) {
+      closeMenu();
       label.textContent = "AI off: contest is live";
       button.title = "CP Sidekick is disabled while this contest is running.";
       button.disabled = true;
+      toggle.disabled = true;
       return;
     }
     button.disabled = false;
+    toggle.disabled = false;
     label.textContent = NS.buttonLabel(settings.mode, aiName());
-    button.title = "Change the AI or help mode from the CP Sidekick toolbar icon.";
+    button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.promptModes[NS.resolveMode(settings.mode)].label}). Use ▾ to pick another mode.`;
+  };
+
+  // ---- Mode menu ----
+
+  const menuItems = () => Array.from(menu.querySelectorAll("[role='menuitemradio']"));
+
+  function closeMenu({ focusToggle = false } = {}) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    if (focusToggle) toggle.focus();
+  }
+
+  const buildMenu = () => {
+    const current = NS.resolveMode(settings.mode);
+    menu.replaceChildren();
+
+    const heading = document.createElement("div");
+    heading.className = "cp-sidekick-menu-heading";
+    heading.textContent = `Ask ${aiName()} to…`;
+    menu.appendChild(heading);
+
+    Object.entries(NS.promptModes).forEach(([id, mode]) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "cp-sidekick-item";
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(id === current));
+      item.dataset.mode = id;
+
+      const name = document.createElement("span");
+      name.className = "cp-sidekick-item-name";
+      name.textContent = mode.label;
+      const desc = document.createElement("span");
+      desc.className = "cp-sidekick-item-desc";
+      desc.textContent = mode.description;
+      item.append(name, desc);
+      menu.appendChild(item);
+    });
+
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "cp-sidekick-more";
+    more.textContent = "AI, auto-send and other settings…";
+    more.dataset.action = "settings";
+    menu.appendChild(more);
+  };
+
+  const openMenu = () => {
+    if (toggle.disabled || busy) return;
+    buildMenu();
+    menu.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    (menu.querySelector("[aria-checked='true']") || menuItems()[0])?.focus();
+  };
+
+  const pickMode = (modeId) => {
+    closeMenu();
+    if (!NS.promptModes[modeId]) return;
+    // Becomes the new default, so the button keeps showing what you last used.
+    settings = { ...settings, mode: modeId };
+    NS.settings.save({ mode: modeId });
+    render();
+    onClick();
   };
 
   const flash = (text) => {
@@ -118,7 +221,7 @@
     clearTimeout(themeTimer);
     themeTimer = setTimeout(() => {
       try {
-        button.dataset.theme = detectPageTheme(document, window, button);
+        root.dataset.theme = detectPageTheme(document, window, root);
       } catch (_error) {
         // Keep the current theme.
       }
@@ -150,25 +253,49 @@
   const onClick = async () => {
     if (busy || liveContest || !platform) return;
     busy = true;
+    closeMenu();
     try {
       await settingsReady;
+      const { mode, codeLanguage } = settings;
       // Fast: extractors cache network results from the prefetch on page load.
-      const problem = await platform.extract(document, location.href);
+      const problem = await platform.extract(document, location.href, { codeLanguage });
       if (!problem.ok) {
         flash(problem.reason);
         return;
       }
 
+      // Debug / Refine: attach the user's latest submission for this problem, if the
+      // judge supports it and the setting is on. Fetched on click (never cached), so it's
+      // always the newest. Anything that fails falls back to "paste your code".
+      let submission = null;
+      let attachNote = "";
+      if (NS.needsCode(mode) && !settings.attachSubmission && platform.latestSubmission) {
+        // Say so, otherwise it looks like attaching is broken.
+        attachNote = ATTACH_NOTES.off;
+      } else if (NS.needsCode(mode) && settings.attachSubmission && platform.latestSubmission) {
+        label.textContent = "Getting your code…";
+        const found = await platform
+          .latestSubmission(document, location.href, { want: NS.submissions?.wantFor(mode) || "failing" })
+          .catch(() => null);
+        if (found?.ok) {
+          submission = found;
+        } else {
+          attachNote = ATTACH_NOTES[found?.reason] || ATTACH_NOTES.default;
+          console.info("[CP Sidekick] Code not attached:", found?.reason || "error", found?.detail || "");
+        }
+      }
+
       const provider = NS.providers.get(settings.provider);
-      const prompt = NS.buildPrompt({ problem, mode: settings.mode });
+      const prompt = NS.buildPrompt({ problem, mode, submission, codeLanguage });
       // The clipboard always gets the full prompt, even when the URL gets a compact one.
       const copied = await copyToClipboard(prompt);
       const sentPrompt = NS.providers.usesUrlHandoff(provider.id)
-        ? NS.buildPrompt({ problem, mode: settings.mode, compact: true, maxChars: provider.maxPromptChars })
+        ? NS.buildPrompt({ problem, mode, submission, codeLanguage, compact: true, maxChars: provider.maxPromptChars })
         : prompt;
 
-      // Debug / Refine end with "My code:": never auto-send, wait for the user's paste.
-      const waitForCode = NS.needsCode(settings.mode);
+      // Debug / Refine without attached code end with "My code:": never auto-send,
+      // wait for the user's paste. With code attached the prompt is complete.
+      const waitForCode = NS.needsCode(mode) && !submission;
 
       const result = await NS.sendMessage({
         type: NS.MSG.OPEN_CHAT,
@@ -184,7 +311,13 @@
       const disconnected = !globalThis.chrome?.runtime?.id;
 
       if (result?.ok) {
-        flash(`Opened ${provider.label}`);
+        flash(
+          submission
+            ? `Opened ${provider.label} with your code`
+            : attachNote
+              ? `Opened ${provider.label} (${attachNote})`
+              : `Opened ${provider.label}`
+        );
       } else if (disconnected) {
         flash(`CP Sidekick was updated. Refresh this page.${copied ? " (Prompt copied.)" : ""}`);
       } else if (copied) {
@@ -212,7 +345,9 @@
 
     const checkedUrl = currentUrl;
     // Warm the extractor cache so the click itself is instant.
-    Promise.resolve(platform.extract(document, checkedUrl)).catch(() => {});
+    settingsReady
+      .then(() => platform.extract(document, checkedUrl, { codeLanguage: settings.codeLanguage }))
+      .catch(() => {});
     Promise.resolve(platform.liveContest?.(document, checkedUrl))
       .then((live) => {
         if (checkedUrl !== currentUrl) return;
@@ -222,8 +357,66 @@
       .catch(() => {});
   };
 
-  button.addEventListener("click", onClick);
-  document.body.appendChild(button);
+  button.addEventListener("click", () => {
+    closeMenu();
+    onClick();
+  });
+
+  toggle.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));
+
+  menu.addEventListener("click", (event) => {
+    const target = event.target.closest("button");
+    if (!target) return;
+    if (target.dataset.action === "settings") {
+      closeMenu();
+      NS.sendMessage({ type: NS.MSG.OPEN_SETTINGS });
+      return;
+    }
+    if (target.dataset.mode) pickMode(target.dataset.mode);
+  });
+
+  // Keyboard: arrows move, Enter/Space picks (native buttons), Escape closes.
+  root.addEventListener("keydown", (event) => {
+    if (menu.hidden) {
+      if (event.target === toggle && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        openMenu();
+      }
+      return;
+    }
+    const focusable = Array.from(menu.querySelectorAll("button"));
+    const index = focusable.indexOf(document.activeElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu({ focusToggle: true });
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      focusable[(index + step + focusable.length) % focusable.length]?.focus();
+    } else if (event.key === "Tab") {
+      closeMenu();
+    }
+  });
+
+  // Click anywhere else closes the menu.
+  document.addEventListener(
+    "mousedown",
+    (event) => {
+      if (!menu.hidden && !root.contains(event.target)) closeMenu();
+    },
+    true
+  );
+
+  // Keyboard shortcut (Alt+K by default; Ctrl+Shift+K on Mac): the background script forwards the
+  // command to the active tab. Same flow as a click.
+  try {
+    chrome.runtime.onMessage.addListener((message) => {
+      if (message?.type === NS.MSG.TRIGGER && platform && !root.hidden) onClick();
+    });
+  } catch (_error) {
+    // Not available (tests).
+  }
+  document.body.appendChild(root);
 
   const settingsReady = NS.settings.load().then((loaded) => {
     settings = loaded;

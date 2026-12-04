@@ -46,6 +46,17 @@ if ((manifest.description || "").length > 132) {
   failures.push(`manifest.description is ${manifest.description.length} characters; the Chrome Web Store limit is 132`);
 }
 
+// Keyboard shortcut: must include Ctrl/Alt (Chrome rule) and avoid combos known to clash:
+// Alt+Shift is the Windows keyboard-layout switch; Ctrl+Shift+K duplicates the tab in
+// Edge and opens the Web Console in Firefox.
+const KNOWN_CLASHES = [/^Alt\+Shift\+/i, /^Ctrl\+Shift\+K$/i];
+for (const [name, command] of Object.entries(manifest.commands || {})) {
+  for (const [platform, key] of Object.entries(command.suggested_key || {})) {
+    if (!/(^|\+)(Ctrl|Alt|Command|MacCtrl)\+/.test(key)) failures.push(`commands.${name}.${platform} "${key}" must use Ctrl, Alt, Command or MacCtrl`);
+    if (KNOWN_CLASHES.some((re) => re.test(key))) failures.push(`commands.${name}.${platform} "${key}" clashes with a common browser/OS shortcut`);
+  }
+}
+
 // Every judge file must be loaded, and every AI site must have its content script.
 const judgeScripts = manifest.content_scripts[0].js;
 for (const file of fs.readdirSync(path.join(root, "src", "platforms"))) {
@@ -62,7 +73,7 @@ for (const provider of Object.values(globalThis.CPSidekick.providers.all)) {
 
 const popupHtml = fs.readFileSync(path.join(root, manifest.action.default_popup), "utf8");
 for (const match of popupHtml.matchAll(/(?:src|href)="([^"]+)"/g)) {
-  if (/^https?:/.test(match[1])) continue;
+  if (/^(https?:|#)/.test(match[1])) continue; // external links and anchors
   referenced.push(path.posix.join(path.posix.dirname(manifest.action.default_popup), match[1]));
 }
 

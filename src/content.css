@@ -1,71 +1,209 @@
 /* CP Sidekick page button. Brand: Teal Coach (see BRAND.md).
-   `all: initial` keeps Codeforces / AtCoder / LeetCode styles from leaking in.
-   data-theme is set by content.js from the real background behind the button:
-   "on-light" for light pages, "on-dark" for dark modes and Dark Reader. */
+   A split button in the bottom-right corner:  [ Hint · Claude | ▾ ]
+   plus a menu of help modes that opens upward from the ▾.
+   `all: initial` keeps Codeforces / AtCoder / LeetCode / CSES / CodeChef styles from leaking in.
+   data-theme on #cp-sidekick is set by content.js from the real background behind it:
+   "on-light" for light pages, "on-dark" for dark modes and Dark Reader.
+   Corners: 4px everywhere (the brand's "just a bit" rounding). */
 
-#cp-sidekick-button {
+#cp-sidekick,
+#cp-sidekick * {
   all: initial;
+  box-sizing: border-box;
+  font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+#cp-sidekick {
+  /* Light-page palette (default). */
+  --sk-fill: #0f766e;
+  --sk-fill-hover: #115e59;
+  --sk-on-fill: #ffffff;
+  --sk-edge: #115e59;
+  --sk-divider: rgba(255, 255, 255, 0.4);
+  --sk-shadow: 0 1px 2px rgba(11, 18, 32, 0.18), 0 3px 10px rgba(11, 18, 32, 0.12);
+  --sk-menu-bg: #ffffff;
+  --sk-menu-text: #0b1a19;
+  --sk-menu-muted: #4a5f5d;
+  --sk-menu-line: #6f8784;
+  --sk-menu-hover: #f2f6f5;
+  --sk-accent: #0f766e;
+  --sk-radius: 4px;
+
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: 2147483000;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  max-width: min(340px, calc(100vw - 32px));
-  min-height: 38px;
-  padding: 8px 14px;
-  border: 1px solid #115e59;
-  border-radius: 8px;
-  background: #0f766e;
-  color: #ffffff;
-  font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(11, 18, 32, 0.18), 0 3px 10px rgba(11, 18, 32, 0.12);
+  display: block;
 }
 
-#cp-sidekick-button .cp-sidekick-label {
-  all: initial;
+/* Dark pages: lighter teal fill with ink text, light hairline edges, deeper shadow. */
+#cp-sidekick[data-theme="on-dark"] {
+  --sk-fill: #2dd4bf;
+  --sk-fill-hover: #5eead4;
+  --sk-on-fill: #0b1220;
+  --sk-edge: rgba(255, 255, 255, 0.35);
+  --sk-divider: rgba(11, 18, 32, 0.35);
+  --sk-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.35);
+  --sk-menu-bg: #13201f;
+  --sk-menu-text: #e3efed;
+  --sk-menu-muted: #a3b8b5;
+  --sk-menu-line: #5b7774;
+  --sk-menu-hover: #1f2f2d;
+  --sk-accent: #2dd4bf;
+}
+
+/* ---- The split button ---- */
+
+#cp-sidekick .cp-sidekick-bar {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--sk-radius);
+  box-shadow: var(--sk-shadow);
+}
+
+#cp-sidekick .cp-sidekick-main,
+#cp-sidekick .cp-sidekick-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  border: 1px solid var(--sk-edge);
+  background: var(--sk-fill);
+  color: var(--sk-on-fill);
+  cursor: pointer;
+}
+
+#cp-sidekick .cp-sidekick-main {
+  max-width: min(300px, calc(100vw - 72px));
+  padding: 8px 14px;
+  border-right: 0;
+  border-radius: var(--sk-radius) 0 0 var(--sk-radius);
+  text-align: left;
+}
+
+#cp-sidekick .cp-sidekick-toggle {
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+  border-left: 1px solid var(--sk-divider);
+  border-radius: 0 var(--sk-radius) var(--sk-radius) 0;
+  font-size: 12px;
+}
+
+#cp-sidekick .cp-sidekick-label {
   color: inherit;
   font: inherit;
 }
 
-#cp-sidekick-button:hover:not(:disabled) {
-  background: #115e59;
+#cp-sidekick .cp-sidekick-main:hover:not(:disabled),
+#cp-sidekick .cp-sidekick-toggle:hover:not(:disabled),
+#cp-sidekick .cp-sidekick-toggle[aria-expanded="true"] {
+  background: var(--sk-fill-hover);
 }
 
-#cp-sidekick-button:focus-visible {
+#cp-sidekick button:focus-visible {
   outline: 2px solid #f59e0b;
   outline-offset: 2px;
 }
 
-#cp-sidekick-button:disabled {
+/* Live contest: disabled. */
+#cp-sidekick .cp-sidekick-main:disabled,
+#cp-sidekick .cp-sidekick-toggle:disabled {
   border-color: #94a3b8;
   background: #e2e8f0;
   color: #334155;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
-/* Dark pages: lighter teal fill with ink text, light hairline border, deeper shadow. */
-#cp-sidekick-button[data-theme="on-dark"] {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: #2dd4bf;
-  color: #0b1220;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.35);
-}
-
-#cp-sidekick-button[data-theme="on-dark"]:hover:not(:disabled) {
-  background: #5eead4;
-}
-
-#cp-sidekick-button[data-theme="on-dark"]:disabled {
+#cp-sidekick[data-theme="on-dark"] .cp-sidekick-main:disabled,
+#cp-sidekick[data-theme="on-dark"] .cp-sidekick-toggle:disabled {
   border-color: #475569;
   background: #1e293b;
   color: #cbd5e1;
 }
 
-#cp-sidekick-button[hidden] {
+/* ---- The mode menu (opens upward) ---- */
+
+#cp-sidekick .cp-sidekick-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  display: block;
+  width: 290px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--sk-menu-line);
+  border-radius: var(--sk-radius);
+  background: var(--sk-menu-bg);
+  color: var(--sk-menu-text);
+  box-shadow: 0 8px 28px rgba(11, 18, 32, 0.28);
+}
+
+#cp-sidekick .cp-sidekick-menu-heading {
+  display: block;
+  padding: 6px 8px 4px;
+  color: var(--sk-menu-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+#cp-sidekick .cp-sidekick-item,
+#cp-sidekick .cp-sidekick-more {
+  display: block;
+  width: 100%;
+  padding: 7px 8px 7px 10px;
+  border-left: 3px solid transparent;
+  border-radius: var(--sk-radius);
+  color: var(--sk-menu-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+#cp-sidekick .cp-sidekick-item:hover,
+#cp-sidekick .cp-sidekick-item:focus-visible,
+#cp-sidekick .cp-sidekick-more:hover,
+#cp-sidekick .cp-sidekick-more:focus-visible {
+  background: var(--sk-menu-hover);
+  outline: none;
+}
+
+/* The current mode: accent bar on the left. */
+#cp-sidekick .cp-sidekick-item[aria-checked="true"] {
+  border-left-color: var(--sk-accent);
+  background: var(--sk-menu-hover);
+}
+
+#cp-sidekick .cp-sidekick-item-name {
+  display: block;
+  color: inherit;
+  font-weight: 700;
+}
+
+#cp-sidekick .cp-sidekick-item[aria-checked="true"] .cp-sidekick-item-name::after {
+  content: "  ✓";
+  color: var(--sk-accent);
+}
+
+#cp-sidekick .cp-sidekick-item-desc {
+  display: block;
+  margin-top: 1px;
+  color: var(--sk-menu-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+#cp-sidekick .cp-sidekick-more {
+  margin-top: 4px;
+  border-top: 1px solid var(--sk-menu-hover);
+  border-radius: 0 0 var(--sk-radius) var(--sk-radius);
+  color: var(--sk-accent);
+  font-size: 12px;
+}
+
+#cp-sidekick[hidden],
+#cp-sidekick [hidden] {
   display: none;
 }

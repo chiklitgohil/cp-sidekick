@@ -203,7 +203,7 @@
     box.setAttribute("role", "status");
     box.style.cssText = [
       "position:fixed", "right:16px", "bottom:16px", "z-index:2147483647", "max-width:380px",
-      "padding:12px 36px 12px 14px", "border:1px solid #9ca3af", "border-radius:8px",
+      "padding:12px 36px 12px 14px", "border:1px solid #6f8784", "border-left:4px solid #0f766e", "border-radius:4px",
       "background:#ffffff", "color:#111827", "font:14px/1.4 system-ui,Arial,sans-serif",
       "box-shadow:0 4px 16px rgba(0,0,0,.2)"
     ].join(";");
@@ -218,7 +218,7 @@
       copy.className = "cp-sidekick-copy";
       copy.textContent = "Copy prompt";
       copy.style.cssText =
-        "margin-top:8px;padding:6px 10px;border:1px solid #1f2937;border-radius:6px;background:#111827;color:#fff;font:600 13px system-ui,Arial,sans-serif;cursor:pointer";
+        "margin-top:8px;padding:6px 10px;border:1px solid #115e59;border-radius:4px;background:#0f766e;color:#fff;font:600 13px system-ui,Arial,sans-serif;cursor:pointer";
       copy.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(copyText);

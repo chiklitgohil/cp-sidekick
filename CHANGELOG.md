@@ -1,8 +1,42 @@
 # Changelog
 
+## 1.2.0 (2026-12-04)
+
+### Added
+
+- **Your code, attached automatically.** In Debug and Refine, CP Sidekick adds your newest submission for the problem when you're signed in to the judge. Debug takes your newest failing one, and Refine your newest accepted one.
+  - **Codeforces:** code, verdict, and the failing test (input, expected output, your output, checker comment).
+  - **LeetCode:** code, verdict, and the last test case with expected output and your output.
+  - **AtCoder:** code and verdict.
+  - Without it (signed out, no submissions, other judges, or the setting off), the "paste your code" flow is unchanged, and the button says why, for example "Opened Claude (sign in to attach your code)" or "(attaching your code is off in settings)".
+- **Code language** setting: the AI writes code in your language (C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin), and LeetCode starter code matches it.
+- **Keyboard shortcut:** Alt+K (Mac: Control+Shift+K) does the same as clicking the button. Settings show whether it's actually set (browsers skip a clashing shortcut, and often skip new ones on update), with a button that opens the browser's shortcut page.
+- **CSES** and **CodeChef** support, including CodeChef's live-contest guard. CodeChef editorials, tags and ratings are never included.
+- **"Rate CP Sidekick"** link in settings on Firefox and Edge.
+
+### Changed
+
+- **Redesigned settings popup.** It follows three steps, all fitting on screen without scrolling:
+  1. How should it help? (6 mode tiles, ordered from fewer spoilers to the full answer, with the selected mode explained below)
+  2. Which AI? (4 choices in one row)
+  3. Options (switches for auto-send and attaching code, the code language, and the shortcut)
+
+  The live button preview sits in the top bar. Subtle 4px corners throughout, a teal-tinted palette in place of the navy dark mode (all text at least 4.5:1 contrast, controls at least 3:1, checked by tests), and a thin themed scrollbar.
+- **Switch modes right on the problem page.** The page button is now a split button, `[ Hint · Claude | ▾ ]`. A click still asks in one go. The **▾** opens a menu of the six modes, each with its one-line description. Picking one asks immediately in that mode and keeps it as your default. The menu also links to the full settings, works with the keyboard (arrows, Enter, Escape), and follows the page's light or dark theme.
+- The page button, its menu and the notes on AI sites share the same 4px corners.
+- Debug and Refine with attached code follow the auto-send setting, since the prompt is complete. Without code they still always wait for your paste.
+- Settings: new rows for "Attach my latest submission" (shown for Debug and Refine) and "Code language", plus the shortcut hint.
+- README and STORE.md: install links for Firefox Add-ons and Edge Add-ons.
+
+### Developer
+
+- Platforms can implement `latestSubmission(doc, url, { want })`. Shared helpers are in `src/platforms/submissions.js`.
+- Requests to the judge sites use the page's own fetch on Firefox (`content.fetch`), so the user's sign-in applies.
+- 94 tests, including submission parsing for each judge, prompt caps, code language, shortcut routing, and CSES/CodeChef extraction.
+
 ## 1.1.0 (2026-11-20)
 
-First version submitted to the Chrome Web Store, Edge Add-ons and Firefox Add-ons.
+Released on Firefox Add-ons and Edge Add-ons.
 
 ### Added
 

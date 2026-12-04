@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "CP Sidekick",
-  "version": "1.1.0",
-  "description": "One click from a Codeforces, AtCoder or LeetCode problem to a learning-first chat in ChatGPT, Claude, Gemini or Google AI Mode.",
+  "version": "1.2.0",
+  "description": "One click from a Codeforces, AtCoder, LeetCode, CSES or CodeChef problem to learning-first AI help: ChatGPT, Claude, Gemini, Google.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -17,7 +17,9 @@
     "https://codeforces.com/*",
     "https://*.codeforces.com/*",
     "https://atcoder.jp/*",
-    "https://leetcode.com/*"
+    "https://leetcode.com/*",
+    "https://cses.fi/*",
+    "https://www.codechef.com/*"
   ],
   "action": {
     "default_title": "CP Sidekick settings",
@@ -42,7 +44,9 @@
         "https://*.codeforces.com/contest/*/problem/*",
         "https://*.codeforces.com/gym/*/problem/*",
         "https://atcoder.jp/contests/*/tasks/*",
-        "https://leetcode.com/*"
+        "https://leetcode.com/*",
+        "https://cses.fi/problemset/task/*",
+        "https://www.codechef.com/*"
       ],
       "css": [
         "src/content.css"
@@ -52,9 +56,12 @@
         "src/promptBuilder.js",
         "src/shared/settings.js",
         "src/platforms/domText.js",
+        "src/platforms/submissions.js",
         "src/platforms/codeforces.js",
         "src/platforms/atcoder.js",
         "src/platforms/leetcode.js",
+        "src/platforms/cses.js",
+        "src/platforms/codechef.js",
         "src/content.js"
       ],
       "run_at": "document_idle"
@@ -72,5 +79,14 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "commands": {
+    "ask-sidekick": {
+      "suggested_key": {
+        "default": "Alt+K",
+        "mac": "MacCtrl+Shift+K"
+      },
+      "description": "Ask the AI about this problem"
+    }
+  }
 }

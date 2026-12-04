@@ -1,0 +1,29 @@
+{
+  "status": "success",
+  "problem_code": "FLOW001",
+  "problem_name": "Add Two Numbers",
+  "max_timelimit": "1",
+  "difficulty_rating": "185",
+  "body": "<p>Fallback body</p>",
+  "problemComponents": {
+    "statement": "Your task is very simple: given two integers $A$ and $B$, add them.<br>Print the sum.\n\n\n\n",
+    "inputFormat": "- The first line contains an integer $T$, the number of test cases.\n- Each test case has two integers $A$ and $B$.",
+    "outputFormat": "For each test case, print $A + B$ on a new line.",
+    "constraints": "- $1 \\leq T \\leq 1000$\n- $0 \\leq A, B \\leq 10000$",
+    "subtasks": "",
+    "subtasksState": false,
+    "sampleTestCases": [
+      {
+        "id": "1",
+        "input": "3\n1 2\n100 200\n10 40",
+        "output": "3\n300\n50",
+        "explanation": "**Testcase 1:** $1 + 2 = 3$ &amp; so on."
+      }
+    ]
+  },
+  "text_editorial_body": "EDITORIAL SPOILER: just print a + b",
+  "text_editorial_is_markdown": true,
+  "editorial_url": "https://discuss.codechef.com/t/flow001-editorial/SPOILER",
+  "video_editorial_url": "https://youtube.com/SPOILER",
+  "computed_tags": ["SPOILER-TAG"]
+}

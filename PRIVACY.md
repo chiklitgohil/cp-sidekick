@@ -1,6 +1,6 @@
 # CP Sidekick Privacy Policy
 
-_Last updated: November 20, 2026 (v1.1.0)_
+_Last updated: December 4, 2026 (v1.2.0)_
 
 CP Sidekick is a browser extension that turns a competitive programming problem into a prompt for an AI chat you choose. This policy explains what data the extension handles.
 
@@ -14,15 +14,17 @@ CP Sidekick is a browser extension that turns a competitive programming problem 
 
 | Data | Where | Why |
 |---|---|---|
-| Problem statement, samples, limits, title and URL | The problem page you're on (codeforces.com, atcoder.jp, leetcode.com) | To build the prompt when you click the button |
-| Contest schedule | The Codeforces public API, the AtCoder task page, the LeetCode contest info API | To disable the button while a contest for that problem is running |
+| Problem statement, samples, limits, title and URL | The problem page you're on (codeforces.com, atcoder.jp, leetcode.com, cses.fi, codechef.com) | To build the prompt when you click the button |
+| Contest schedule | The Codeforces public API, the AtCoder task page, the LeetCode and CodeChef contest APIs | To disable the button while a contest for that problem is running |
 | The name of the language selected in LeetCode's code editor | The LeetCode problem page | To include matching starter code |
+| **Your own latest submission for this problem** (code, language, verdict, and the failing test when the judge shows it) | Codeforces, AtCoder or LeetCode, using your existing sign-in there | Only when you click in **Debug** or **Refine** mode with "Attach my latest submission" on (the default), to include your code in the prompt |
+| Your Codeforces handle | The Codeforces page header | To look up your submissions (Debug/Refine only) |
 
-The extension does **not** read your code, submissions, account details, browsing history, or anything on other websites.
+The extension does **not** read your account details, other people's code, browsing history, or anything on other websites. It never submits code or changes anything on your judge accounts. Turn off "Attach my latest submission" in settings to stop it from reading your submissions at all.
 
 ## Where data goes
 
-- **To the AI site you chose.** On your click, the prompt is placed in that site's chat box (and sent, if you turned on auto-send). For **Google AI Mode**, the prompt is instead sent as the search query in the Google Search URL, and the search runs immediately. That site's own privacy policy then applies:
+- **To the AI site you chose.** On your click, the prompt (including your attached code in Debug/Refine) is placed in that site's chat box (and sent, if you turned on auto-send). For **Google AI Mode**, the prompt is instead sent as the search query in the Google Search URL, and the search runs immediately. That site's own privacy policy then applies:
   - [OpenAI](https://openai.com/policies/privacy-policy) (ChatGPT)
   - [Anthropic](https://www.anthropic.com/legal/privacy) (Claude)
   - [Google](https://policies.google.com/privacy) (Gemini, Google AI Mode)
@@ -35,7 +37,7 @@ On ChatGPT, Claude and Gemini pages, the extension only acts in a tab that was o
 
 | Data | Storage | Lifetime |
 |---|---|---|
-| Your settings (AI assistant, help mode, auto-send) | `chrome.storage.sync`, synced by your browser if you have browser sync on | Until you uninstall or change them |
+| Your settings (AI assistant, help mode, auto-send, code language, attach submission) | `chrome.storage.sync`, synced by your browser if you have browser sync on | Until you uninstall or change them |
 | The prompt waiting to be filled into the newly opened AI tab | `chrome.storage.session` (memory) | Removed once it's filled in, when the tab closes, after 5 minutes, or when the browser closes |
 | The list of live Codeforces contests | `chrome.storage.session` (memory) | 10 minutes |
 

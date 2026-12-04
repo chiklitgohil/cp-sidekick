@@ -40,7 +40,7 @@
       id: "google",
       label: "Google AI Mode",
       shortLabel: "Google",
-      note: "Google Search's AI Mode. It runs right away, so auto-send doesn't apply.",
+      note: "AI Mode in Google Search. It runs as soon as it opens.",
       handoff: "url",
       url: "https://www.google.com/search?udm=50",
       // Generous for typical statements while staying well inside URL length limits.
@@ -57,8 +57,19 @@
     OPEN_CHAT: "CP_SIDEKICK_OPEN_CHAT",
     PEEK_PROMPT: "CP_SIDEKICK_PEEK_PROMPT",
     CLAIM_PROMPT: "CP_SIDEKICK_CLAIM_PROMPT",
-    CONTEST_STATUS: "CP_SIDEKICK_CONTEST_STATUS"
+    CONTEST_STATUS: "CP_SIDEKICK_CONTEST_STATUS",
+    // Keyboard shortcut: background -> active problem tab.
+    TRIGGER: "CP_SIDEKICK_TRIGGER",
+    // Page button menu -> background: open the full settings page in a tab.
+    OPEN_SETTINGS: "CP_SIDEKICK_OPEN_SETTINGS"
   });
+
+  // fetch() that behaves like the page itself (same origin, the page's cookies).
+  // Chrome content scripts already do; Firefox exposes the page's fetch as content.fetch.
+  NS.pageFetch = (resource, init) => {
+    const pageFetch = globalThis.content?.fetch;
+    return typeof pageFetch === "function" ? pageFetch(resource, init) : globalThis.fetch(resource, init);
+  };
 
   // Promise wrapper for runtime messages. Resolves null on any failure
   // (e.g. the extension was reloaded and this page has not been refreshed).

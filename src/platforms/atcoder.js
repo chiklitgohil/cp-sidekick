@@ -137,12 +137,90 @@
   const isLive = ({ start, end }, now = Date.now()) =>
     start !== null && end !== null && end - start <= MAX_LIVE_CONTEST_MS && now >= start && now < end;
 
+  // ---- Latest submission (Debug / Refine) ----
+  // My submissions: /contests/<c>/submissions/me?f.Task=<task> (redirects to /login when
+  // signed out). Rows: Submission Time | Task | User | Language | Score | Code Size |
+  // Status | Exec Time | Memory | Detail. Source: #submission-code on the detail page.
+  // AtCoder doesn't show test inputs, so only the verdict is attached.
+
+  const TASK_PARTS = /atcoder\.jp\/contests\/([^/?#]+)\/tasks\/([^/?#]+)/i;
+
+  const STATUS_NAMES = {
+    AC: "Accepted",
+    WA: "Wrong Answer",
+    TLE: "Time Limit Exceeded",
+    MLE: "Memory Limit Exceeded",
+    RE: "Runtime Error",
+    CE: "Compilation Error",
+    OLE: "Output Limit Exceeded",
+    IE: "Internal Error"
+  };
+
+  const parseSubmissionRows = (listDoc) => {
+    const headers = Array.from(listDoc.querySelectorAll("table thead th")).map((th) => (th.textContent || "").trim());
+    const langIndex = headers.findIndex((h) => /^(Language|言語)$/i.test(h));
+    return Array.from(listDoc.querySelectorAll("table tbody tr"))
+      .map((row) => {
+        const link = Array.from(row.querySelectorAll("a[href*='/submissions/']")).find((a) =>
+          /\/submissions\/\d+\/?$/.test(a.getAttribute("href") || "")
+        );
+        const status = (row.querySelector("span.label")?.textContent || "").trim();
+        const cells = row.querySelectorAll("td");
+        return {
+          href: link?.getAttribute("href") || "",
+          status,
+          lang: langIndex >= 0 ? (cells[langIndex]?.textContent || "").trim() : ""
+        };
+      })
+      .filter((row) => row.href);
+  };
+
+  const latestSubmission = async (doc = document, url = doc.location?.href || "", { want = "failing", fetchImpl } = {}) => {
+    const S = NS.submissions;
+    const doFetch = fetchImpl || NS.pageFetch || globalThis.fetch;
+    const parts = TASK_PARTS.exec(url || "");
+    if (!parts) return S.fail("not-a-problem");
+    const [, contest, task] = parts;
+    const origin = "https://atcoder.jp";
+
+    try {
+      const listRes = await doFetch(`${origin}/contests/${contest}/submissions/me?f.Task=${encodeURIComponent(task)}`, {
+        credentials: "include"
+      });
+      if (/\/login/.test(listRes.url || "")) return S.fail("not-signed-in");
+      const rows = parseSubmissionRows(S.parseHtml(doc, await listRes.text()));
+      const sub = S.pick(rows, want, {
+        isAccepted: (r) => r.status === "AC",
+        // "3/10 WJ" or "WJ" while judging.
+        isFinished: (r) => Boolean(r.status) && !/WJ|WR|Judging/i.test(r.status)
+      });
+      if (!sub) return S.fail("no-submissions");
+
+      const detailUrl = new URL(sub.href, origin).href;
+      const detailDoc = S.parseHtml(doc, await (await doFetch(detailUrl, { credentials: "include" })).text());
+      const code = S.cleanCode(detailDoc.querySelector("#submission-code")?.textContent);
+      if (!code) return S.fail("no-source");
+
+      return {
+        ok: true,
+        lang: sub.lang,
+        verdict: STATUS_NAMES[sub.status] || sub.status,
+        code,
+        failingTest: null,
+        url: detailUrl
+      };
+    } catch (_error) {
+      return S.fail("network");
+    }
+  };
+
   NS.platforms.atcoder = {
     id: "atcoder",
     name: "AtCoder",
     matches: (url) => TASK_URL.test(url || ""),
     extract: async (doc, url) => extract(doc, url),
     liveContest: async (doc) => isLive(contestWindow(doc || document)),
+    latestSubmission,
     contestWindow,
     isLive
   };

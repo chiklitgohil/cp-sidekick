@@ -62,7 +62,7 @@ for (const provider of Object.values(globalThis.CPSidekick.providers.all)) {
 
 const popupHtml = fs.readFileSync(path.join(root, manifest.action.default_popup), "utf8");
 for (const match of popupHtml.matchAll(/(?:src|href)="([^"]+)"/g)) {
-  if (/^https?:/.test(match[1])) continue;
+  if (/^(https?:|#)/.test(match[1])) continue; // external links and anchors
   referenced.push(path.posix.join(path.posix.dirname(manifest.action.default_popup), match[1]));
 }
 

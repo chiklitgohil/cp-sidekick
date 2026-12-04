@@ -1,8 +1,34 @@
 # Changelog
 
+## 1.2.0 (2026-12-04)
+
+### Added
+
+- **Your code, attached automatically.** In Debug and Refine, CP Sidekick adds your newest submission for the problem when you're signed in to the judge. Debug takes your newest failing one, and Refine your newest accepted one.
+  - **Codeforces:** code, verdict, and the failing test (input, expected output, your output, checker comment).
+  - **LeetCode:** code, verdict, and the last test case with expected output and your output.
+  - **AtCoder:** code and verdict.
+  - Without it (signed out, no submissions, other judges, or the setting off), the "paste your code" flow is unchanged.
+- **Code language** setting: the AI writes code in your language (C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin), and LeetCode starter code matches it.
+- **Keyboard shortcut:** Alt+Shift+K does the same as clicking the button (changeable in the browser's shortcut settings).
+- **CSES** and **CodeChef** support, including CodeChef's live-contest guard. CodeChef editorials, tags and ratings are never included.
+- **"Rate CP Sidekick"** link in settings on Firefox and Edge.
+
+### Changed
+
+- Debug and Refine with attached code follow the auto-send setting, since the prompt is complete. Without code they still always wait for your paste.
+- Settings: new rows for "Attach my latest submission" (shown for Debug and Refine) and "Code language", plus the shortcut hint.
+- README and STORE.md: install links for Firefox Add-ons and Edge Add-ons.
+
+### Developer
+
+- Platforms can implement `latestSubmission(doc, url, { want })`. Shared helpers are in `src/platforms/submissions.js`.
+- Requests to the judge sites use the page's own fetch on Firefox (`content.fetch`), so the user's sign-in applies.
+- 94 tests, including submission parsing for each judge, prompt caps, code language, shortcut routing, and CSES/CodeChef extraction.
+
 ## 1.1.0 (2026-11-20)
 
-First version submitted to the Chrome Web Store, Edge Add-ons and Firefox Add-ons.
+Released on Firefox Add-ons and Edge Add-ons.
 
 ### Added
 

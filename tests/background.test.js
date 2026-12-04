@@ -18,7 +18,7 @@ global.chrome = {
 };
 
 require("../src/shared/providers.js");
-const { MSG, handleMessage, parseLiveContestIds, PENDING_TTL_MS, _memory } = require("../src/background.js");
+const { MSG, handleMessage, forwardCommand, parseLiveContestIds, PENDING_TTL_MS, _memory } = require("../src/background.js");
 
 const codeforcesTab = { tab: { id: 1, index: 3, url: "https://codeforces.com/contest/1/problem/A" } };
 const senderFor = (tabId, url) => ({ tab: { id: tabId, url }, url });
@@ -161,4 +161,20 @@ test("Google AI Mode: an over-long prompt is capped", async () => {
   await handleMessage({ type: MSG.OPEN_CHAT, provider: "google", prompt: "x".repeat(google.maxPromptChars + 500) }, codeforcesTab);
   const q = new URL(createdTabs.at(-1).url).searchParams.get("q");
   assert.equal(q.length, google.maxPromptChars);
+});
+
+test("keyboard shortcut is forwarded to the active tab as TRIGGER", async () => {
+  const sent = [];
+  global.chrome.tabs.query = (_query, callback) => callback([{ id: 42 }]);
+  global.chrome.tabs.sendMessage = (tabId, message, callback) => {
+    sent.push({ tabId, message });
+    callback();
+  };
+  assert.equal(await forwardCommand("ask-sidekick"), true);
+  assert.deepEqual(sent, [{ tabId: 42, message: { type: MSG.TRIGGER } }]);
+
+  assert.equal(await forwardCommand("something-else"), false);
+  global.chrome.tabs.query = (_query, callback) => callback([]);
+  assert.equal(await forwardCommand("ask-sidekick"), false, "no active tab");
+  assert.equal(sent.length, 1);
 });

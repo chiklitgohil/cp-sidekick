@@ -2,18 +2,27 @@
 (function () {
   const NS = (globalThis.CPSidekick = globalThis.CPSidekick || {});
 
+  // Languages offered for "Code language". "" means no preference.
+  const CODE_LANGUAGES = ["C++", "Python", "Java", "C", "C#", "JavaScript", "Go", "Rust", "Kotlin"];
+
   const DEFAULTS = Object.freeze({
     provider: "chatgpt",
     mode: "hints",
     // Off by default: the prompt is filled in and the user presses Enter.
-    autoSend: false
+    autoSend: false,
+    // Language the AI should write code in ("" = no preference).
+    codeLanguage: "",
+    // Debug / Refine: attach the user's latest submission for this problem.
+    attachSubmission: true
   });
 
   const sanitize = (raw = {}) => ({
     provider: NS.providers?.isValid(raw.provider) ? raw.provider : DEFAULTS.provider,
     // resolveMode also maps modes from older versions (socratic -> hints, review -> debug).
     mode: NS.resolveMode ? NS.resolveMode(raw.mode) : DEFAULTS.mode,
-    autoSend: typeof raw.autoSend === "boolean" ? raw.autoSend : DEFAULTS.autoSend
+    autoSend: typeof raw.autoSend === "boolean" ? raw.autoSend : DEFAULTS.autoSend,
+    codeLanguage: CODE_LANGUAGES.includes(raw.codeLanguage) ? raw.codeLanguage : DEFAULTS.codeLanguage,
+    attachSubmission: typeof raw.attachSubmission === "boolean" ? raw.attachSubmission : DEFAULTS.attachSubmission
   });
 
   const load = () =>
@@ -46,7 +55,7 @@
     }
   };
 
-  NS.settings = { DEFAULTS, sanitize, load, save, onChange };
+  NS.settings = { DEFAULTS, CODE_LANGUAGES, sanitize, load, save, onChange };
 
   if (typeof module !== "undefined") module.exports = NS.settings;
 })();

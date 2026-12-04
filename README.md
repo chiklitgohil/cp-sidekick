@@ -2,7 +2,7 @@
 
 **Your rubber duck for competitive programming. Now it talks back.**
 
-CP Sidekick is a small Chrome, Edge and Firefox extension. It adds one button to problem pages on **Codeforces**, **AtCoder** and **LeetCode**. One click reads the problem, builds a prompt for how you want to be helped, and opens **ChatGPT**, **Claude**, **Gemini** or **Google AI Mode** next to the problem with everything filled in.
+CP Sidekick is a small Chrome, Edge and Firefox extension. It adds one button to problem pages on **Codeforces**, **AtCoder**, **LeetCode**, **CSES** and **CodeChef**. One click reads the problem, builds a prompt for how you want to be helped, and opens **ChatGPT**, **Claude**, **Gemini** or **Google AI Mode** next to the problem with everything filled in.
 
 It is not an AI solver. It's a fast, honest way to get hints, explanations and code reviews while practicing and upsolving. Like rubber-duck debugging, the point is that *you* find the answer.
 
@@ -26,7 +26,11 @@ There is no dialog. Everything is in **Settings**: click the CP Sidekick icon in
 |---|---|
 | How should it help? | See the modes below |
 | AI assistant | ChatGPT, Claude, Gemini, Google AI Mode |
-| Send automatically | Off by default: the prompt is filled in and you press Enter. On: it's sent for you. (Debug and Refine never send; Google AI Mode always runs right away.) |
+| Attach my latest submission | On by default. Debug and Refine add your newest code for the problem (see below). |
+| Code language | No preference (default), C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin. The AI writes code in it, and LeetCode starter code matches it. |
+| Send automatically | Off by default: the prompt is filled in and you press Enter. On: it's sent for you. (Debug and Refine without attached code never send; Google AI Mode always runs right away.) |
+
+**Keyboard shortcut:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> does the same as clicking the button. Change it at `chrome://extensions/shortcuts` (Edge: `edge://extensions/shortcuts`, Firefox: Add-ons, gear menu, Manage Extension Shortcuts).
 
 ### Help modes
 
@@ -41,7 +45,10 @@ Ordered from "give away nothing" to "give away everything":
 | **Refine** | `Refine · AI` | For code that already works: a better algorithm if one exists, cleaner structure and names, CP best practices, and *why* each change is better. |
 | **Solution** | `Solution · AI` | The full approach, proof sketch, complexity and reference code, for after you've tried. |
 
-**Debug** and **Refine** need your code. The prompt is filled in and ends with `My code:`, and the cursor waits there: paste your code and press Enter. They are never auto-sent.
+**Debug** and **Refine** need your code:
+
+- **Attached automatically** on Codeforces, AtCoder and LeetCode when you're signed in there. Debug takes your newest failing submission for the problem, and Refine your newest accepted one. On Codeforces and LeetCode the failing test (input, expected output, your output) is attached too, so the AI can see exactly what broke.
+- **Otherwise** (signed out, no submissions yet, CSES or CodeChef, or the setting is off), the prompt ends with `My code:` and the cursor waits there. Paste your code and press Enter. It's never auto-sent in that case.
 
 **Google AI Mode** gets the prompt through the search URL, so it needs no extra permission. Long statements are shortened for the URL (first two samples, trimmed statement), but the full prompt is always in your clipboard.
 
@@ -55,15 +62,16 @@ AI chat sites change their pages often, so CP Sidekick falls back step by step:
 
 ## What it extracts
 
-| | Codeforces | AtCoder | LeetCode |
-|---|---|---|---|
-| Statement, input, output, notes | ✓ | ✓ (English, or Japanese when no English exists) | ✓ (statement with inline examples and constraints) |
-| Samples | ✓ line by line | ✓ with explanations | inline in the statement |
-| Math | LaTeX source from MathJax | LaTeX source from KaTeX | HTML (`10^6`) |
-| Limits / difficulty | time, memory, file I/O | time, memory | difficulty |
-| Extras | interactive-problem note, image links | constraints section | starter code in your editor's language |
+| | Codeforces | AtCoder | LeetCode | CSES | CodeChef |
+|---|---|---|---|---|---|
+| Statement, input, output, notes | ✓ | ✓ (English, or Japanese when no English exists) | ✓ (statement with inline examples and constraints) | ✓ | ✓ (plus subtasks) |
+| Samples | ✓ line by line | ✓ with explanations | inline in the statement | ✓ with explanations | ✓ with explanations |
+| Math | LaTeX from MathJax | LaTeX from KaTeX | HTML (`10^6`) | LaTeX from KaTeX | LaTeX as written |
+| Limits / difficulty | time, memory, file I/O | time, memory | difficulty | time, memory | time |
+| Extras | interactive-problem note, image links | constraints section | starter code (your language, else the editor's) | constraints section | constraints section |
+| Your latest submission (Debug/Refine) | ✓ with failing test | ✓ (verdict only) | ✓ with failing test | – | – |
 
-Problem tags and ratings are never included, so they can't spoil the problem.
+Problem tags, ratings and editorials are never included, so they can't spoil the problem.
 
 ## Live contests
 
@@ -72,6 +80,8 @@ While a contest is running, the button is disabled on that contest's problems ("
 - **Codeforces:** rounds in the coding phase, from the public `contest.list` API, cached for 10 minutes.
 - **AtCoder:** the contest's start and end times on the task page. Permanent practice contests are ignored.
 - **LeetCode:** weekly and biweekly contest problem pages, from LeetCode's contest info.
+- **CodeChef:** contest problem pages (for example Starters), from CodeChef's contest times. Practice problems are never blocked.
+- **CSES:** no rated contests, so never blocked.
 
 If a check can't be completed (network error), the button stays enabled. Gym and virtual participation are not detected. Please follow the rules of every contest, platform and school you take part in.
 
@@ -79,6 +89,7 @@ If a check can't be completed (network error), the button stays enabled. Gym and
 
 - No backend, no account, no API keys, no analytics.
 - Problem text goes only to the AI site you choose, in a tab you can see.
+- In Debug and Refine, your own latest submission for the problem is read from the judge (only on your click) and included in the prompt. Turn off "Attach my latest submission" to never read it.
 - On ChatGPT, Claude and Gemini pages the extension does nothing unless that exact tab was opened by your click. It never reads your conversations.
 
 See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
@@ -88,6 +99,8 @@ See [PRIVACY.md](PRIVACY.md) for the full privacy policy.
 - Codeforces: `codeforces.com/problemset/problem/*`, `/contest/*/problem/*`, `/gym/*/problem/*` (not PDF-only statements), and mirror subdomains
 - AtCoder: `atcoder.jp/contests/*/tasks/*`
 - LeetCode: `leetcode.com/problems/*` and `leetcode.com/contest/*/problems/*` (not Premium problems you can't open, and not leetcode.cn)
+- CSES: `cses.fi/problemset/task/*`
+- CodeChef: `codechef.com/problems/*` and `codechef.com/<contest>/problems/*`
 
 ## Install from source
 
@@ -122,7 +135,8 @@ Store submission notes are in [STORE.md](STORE.md). The manual test checklist is
 | File | Role |
 |---|---|
 | `src/platforms/domText.js` | DOM to plain text: keeps TeX (MathJax and KaTeX), sample lines, image links |
-| `src/platforms/codeforces.js`, `atcoder.js`, `leetcode.js` | One file per judge: URL matching, extraction, live-contest check |
+| `src/platforms/codeforces.js`, `atcoder.js`, `leetcode.js`, `cses.js`, `codechef.js` | One file per judge: URL matching, extraction, live-contest check, latest submission |
+| `src/platforms/submissions.js` | Shared helpers for attaching the latest submission |
 | `src/promptBuilder.js` | Help modes, button text, the prompt template (plain text, no markdown) |
 | `src/content.js` | The button on problem pages (follows navigation inside single-page apps) |
 | `src/background.js` | Opens the chat tab, holds the prompt for that tab, Codeforces contest check, welcome page |
@@ -134,7 +148,7 @@ Store submission notes are in [STORE.md](STORE.md). The manual test checklist is
 
 ### Adding a judge
 
-Create `src/platforms/<judge>.js` that registers `CPSidekick.platforms.<id> = { id, name, matches(url), extract(doc, url), liveContest(doc, url) }` (see the comment at the top of `codeforces.js`). Add it, and its URL patterns, to the first `content_scripts` entry in `manifest.json`, add host permissions, and add a fixture test. `npm run check` fails if a platform file isn't wired up.
+Create `src/platforms/<judge>.js` that registers `CPSidekick.platforms.<id> = { id, name, matches(url), extract(doc, url), liveContest(doc, url) }`, plus optionally `latestSubmission(doc, url, { want })` (see the comments at the top of `codeforces.js` and `submissions.js`). Add it, and its URL patterns, to the first `content_scripts` entry in `manifest.json`, add host permissions, and add a fixture test. `npm run check` fails if a platform file isn't wired up.
 
 ### Adding an AI site
 

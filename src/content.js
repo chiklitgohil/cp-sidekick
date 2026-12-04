@@ -152,23 +152,37 @@
     busy = true;
     try {
       await settingsReady;
+      const { mode, codeLanguage } = settings;
       // Fast: extractors cache network results from the prefetch on page load.
-      const problem = await platform.extract(document, location.href);
+      const problem = await platform.extract(document, location.href, { codeLanguage });
       if (!problem.ok) {
         flash(problem.reason);
         return;
       }
 
+      // Debug / Refine: attach the user's latest submission for this problem, if the
+      // judge supports it and the setting is on. Fetched on click (never cached), so it's
+      // always the newest. Anything that fails falls back to "paste your code".
+      let submission = null;
+      if (NS.needsCode(mode) && settings.attachSubmission && platform.latestSubmission) {
+        label.textContent = "Getting your code…";
+        const found = await platform
+          .latestSubmission(document, location.href, { want: NS.submissions?.wantFor(mode) || "failing" })
+          .catch(() => null);
+        if (found?.ok) submission = found;
+      }
+
       const provider = NS.providers.get(settings.provider);
-      const prompt = NS.buildPrompt({ problem, mode: settings.mode });
+      const prompt = NS.buildPrompt({ problem, mode, submission, codeLanguage });
       // The clipboard always gets the full prompt, even when the URL gets a compact one.
       const copied = await copyToClipboard(prompt);
       const sentPrompt = NS.providers.usesUrlHandoff(provider.id)
-        ? NS.buildPrompt({ problem, mode: settings.mode, compact: true, maxChars: provider.maxPromptChars })
+        ? NS.buildPrompt({ problem, mode, submission, codeLanguage, compact: true, maxChars: provider.maxPromptChars })
         : prompt;
 
-      // Debug / Refine end with "My code:": never auto-send, wait for the user's paste.
-      const waitForCode = NS.needsCode(settings.mode);
+      // Debug / Refine without attached code end with "My code:": never auto-send,
+      // wait for the user's paste. With code attached the prompt is complete.
+      const waitForCode = NS.needsCode(mode) && !submission;
 
       const result = await NS.sendMessage({
         type: NS.MSG.OPEN_CHAT,
@@ -184,7 +198,7 @@
       const disconnected = !globalThis.chrome?.runtime?.id;
 
       if (result?.ok) {
-        flash(`Opened ${provider.label}`);
+        flash(submission ? `Opened ${provider.label} with your code` : `Opened ${provider.label}`);
       } else if (disconnected) {
         flash(`CP Sidekick was updated. Refresh this page.${copied ? " (Prompt copied.)" : ""}`);
       } else if (copied) {
@@ -212,7 +226,9 @@
 
     const checkedUrl = currentUrl;
     // Warm the extractor cache so the click itself is instant.
-    Promise.resolve(platform.extract(document, checkedUrl)).catch(() => {});
+    settingsReady
+      .then(() => platform.extract(document, checkedUrl, { codeLanguage: settings.codeLanguage }))
+      .catch(() => {});
     Promise.resolve(platform.liveContest?.(document, checkedUrl))
       .then((live) => {
         if (checkedUrl !== currentUrl) return;
@@ -223,6 +239,16 @@
   };
 
   button.addEventListener("click", onClick);
+
+  // Keyboard shortcut (Alt+Shift+K by default): the background script forwards the
+  // command to the active tab. Same flow as a click.
+  try {
+    chrome.runtime.onMessage.addListener((message) => {
+      if (message?.type === NS.MSG.TRIGGER && platform && !button.hidden) onClick();
+    });
+  } catch (_error) {
+    // Not available (tests).
+  }
   document.body.appendChild(button);
 
   const settingsReady = NS.settings.load().then((loaded) => {

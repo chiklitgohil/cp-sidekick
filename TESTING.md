@@ -43,9 +43,24 @@ With a problem tab open next to the popup:
 
 ## 2a. Debug and Refine (Chrome, each fill-type AI)
 
+**With your code attached** (signed in to the judge, with at least one submission for the problem):
+- [ ] Codeforces, Debug: the button briefly shows "Getting your code…", then "Opened … with your code". The prompt ends with `My code (<language>, Wrong answer on test N):`, your code, then the failing test's input, expected output, your output and the checker comment.
+- [ ] Codeforces, Refine: your newest **accepted** code is attached, with no failing test.
+- [ ] AtCoder, Debug: your newest failing code is attached with its verdict (no test data; AtCoder doesn't show it).
+- [ ] LeetCode, Debug: your newest failing submission is attached with the last test case, expected output and your output.
+- [ ] With code attached, auto-send **on** sends it; **off** leaves it filled.
+
+**Without code** (signed out, no submissions yet, CSES or CodeChef, or "Attach my latest submission" off):
 - [ ] Debug, with auto-send **on**: the chat box fills and ends with `My code:`, the cursor sits right after it, a note says to paste your code, and **nothing is sent**. Paste code and press Enter: the AI answers with the bug, a breaking test and edge cases.
 - [ ] Refine: same flow. The answer covers a better approach (if any), cleaner names and structure, and best practices, each with a "why".
 - [ ] LeetCode: no "Starter code" in Debug or Refine prompts.
+
+## 2c. Code language and shortcut (Chrome, Firefox)
+
+- [ ] Set Code language to Python: a Solution prompt includes "When you write code, use Python." On LeetCode, the starter code is Python even if the editor shows C++.
+- [ ] Code language "No preference": no language line, and LeetCode starter code follows the editor.
+- [ ] Press Alt+Shift+K on a problem page: same as clicking the button. On a non-problem page, nothing happens.
+- [ ] The settings page shows "(or press Alt+Shift+K)" and, on Firefox and Edge, a "Rate CP Sidekick" link to the right store.
 
 ## 2b. Button visibility (Chrome)
 
@@ -66,6 +81,8 @@ For **Google AI Mode** the search runs right away: check that AI Mode answers wi
 | **Chrome** Codeforces | [ ] | [ ] | [ ] | [ ] |
 | **Chrome** AtCoder | [ ] | [ ] | [ ] | [ ] |
 | **Chrome** LeetCode | [ ] | [ ] | [ ] | [ ] |
+| **Chrome** CSES | [ ] | [ ] | [ ] | [ ] |
+| **Chrome** CodeChef | [ ] | [ ] | [ ] | [ ] |
 | **Firefox** Codeforces | [ ] | [ ] | [ ] | [ ] |
 | **Firefox** AtCoder | [ ] | [ ] | [ ] | [ ] |
 | **Firefox** LeetCode | [ ] | [ ] | [ ] | [ ] |
@@ -90,6 +107,10 @@ Turn on **Send automatically**. Each check sends one real message.
 - The "couldn't fill the chat box" and "press Enter to send" paths can't be forced from DevTools, because the extension runs in an isolated script world. They're covered by `tests/providerContent.test.js`. If you ever see either note in real use, the AI site has changed: update its selectors in `src/shared/providers.js`.
 
 ## 6. Pages and edge cases (Chrome)
+
+- [ ] CSES (<https://cses.fi/problemset/task/1068>): the prompt has the limits, Input, Output, Constraints and the example with its explanation, and math as LaTeX.
+- [ ] CodeChef (<https://www.codechef.com/problems/FLOW001>): the prompt has the statement, formats, constraints and samples with explanations. **No editorial text, tags or difficulty rating.**
+- [ ] CodeChef: moving between problems inside the app keeps the button on the current problem; the practice list shows no button.
 
 - [ ] LeetCode: navigate between problems without reloading (Next/Previous). The button stays, and the prompt is for the **current** problem.
 - [ ] LeetCode: the problem list (`/problemset/`) and other non-problem pages show **no** button.

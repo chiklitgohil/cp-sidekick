@@ -19,13 +19,13 @@
       <section id="welcome" class="welcome" hidden>
         <p><strong>You're set up.</strong> Here's how it works:</p>
         <ol>
-          <li>Open a problem on Codeforces, AtCoder or LeetCode.</li>
+          <li>Open a problem on Codeforces, AtCoder, LeetCode, CSES or CodeChef.</li>
           <li>Click the button in the bottom-right corner (for example "Hint · ChatGPT").</li>
           <li>Your AI opens next to the problem with everything filled in, ready to help the way you choose below.</li>
         </ol>
       </section>
 
-      <p class="hint" id="hint">Open a problem on Codeforces, AtCoder or LeetCode and click the button in the bottom-right corner.</p>
+      <p class="hint" id="hint">Open a problem on Codeforces, AtCoder, LeetCode, CSES or CodeChef and click the button in the bottom-right corner<span id="shortcutHint"></span>.</p>
 
       <fieldset>
         <legend>How should it help?</legend>
@@ -36,6 +36,20 @@
         <legend>AI assistant</legend>
         <div id="providers" class="options"></div>
       </fieldset>
+
+      <label class="check" id="attachRow">
+        <input type="checkbox" id="attachSubmission">
+        <span>
+          <span class="option-title">Attach my latest submission</span>
+          <span class="option-desc">Debug and Refine add your newest code for the problem (and the failing test, where the site shows it). Codeforces, AtCoder and LeetCode, when you're signed in.</span>
+        </span>
+      </label>
+
+      <label class="field" for="codeLanguage">
+        <span class="option-title">Code language</span>
+        <span class="option-desc">The language the AI writes code in, and LeetCode starter code.</span>
+        <select id="codeLanguage"></select>
+      </label>
 
       <label class="check" id="autoSendRow">
         <input type="checkbox" id="autoSend">
@@ -54,6 +68,7 @@
 
       <footer>
         <a href="https://github.com/chiklitgohil/cp-sidekick/issues" target="_blank" rel="noopener">Report a problem</a>
+        <a id="rateLink" href="#" target="_blank" rel="noopener" hidden>Rate CP Sidekick</a>
       </footer>
     </main>
     <script src="../src/shared/providers.js"></script>

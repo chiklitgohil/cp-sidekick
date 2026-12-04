@@ -33,6 +33,7 @@
       label: "Debug",
       short: "Debug",
       needsCode: true,
+      writesCode: true,
       description: "Paste your failing code: finds the bug and the test that breaks it.",
       instruction:
         "My solution gets Wrong Answer, Time Limit Exceeded or a runtime error. My code is at the end of this message. Find the bug: point to the exact lines, explain why they fail, and give a small test case that breaks them. Then list edge cases I should test. Don't rewrite the whole solution unless I ask. If my code is missing, ask me to paste it."
@@ -41,6 +42,7 @@
       label: "Refine",
       short: "Refine",
       needsCode: true,
+      writesCode: true,
       description: "Paste your working code: better approach, cleaner code, and why.",
       instruction:
         "My solution works. My code is at the end of this message. Help me refine it: (1) a better algorithm or complexity if one exists, (2) cleaner structure and clearer names, (3) competitive programming best practices such as fast I/O, overflow safety and avoiding needless copies. For every suggestion, explain why it is better than what I did. Then show the refined version. If my code is missing, ask me to paste it."
@@ -48,6 +50,7 @@
     solution: {
       label: "Solution",
       short: "Solution",
+      writesCode: true,
       description: "Full approach, proof and code, for after you've tried.",
       instruction:
         "I have already attempted this problem. Explain the optimal approach: main idea, proof sketch, time and memory complexity, edge cases, and a clean reference implementation."
@@ -93,27 +96,68 @@
   const TRUNCATION_NOTE = "...(truncated; the full statement is at the URL above)";
   const COMPACT_EXAMPLES = 2;
 
+  // Attached submission limits (characters).
+  const CODE_CAP = 20000;
+  const COMPACT_CODE_CAP = 2500;
+  const TEST_CAP = 2000;
+
+  const cap = (text, limit) => {
+    const value = clean(text);
+    return value.length > limit ? `${value.slice(0, limit)}\n...(truncated)` : value;
+  };
+
+  // The user's own submission, attached by Debug / Refine.
+  // { lang, verdict, code, failingTest?: { index, input, expected, output, checker } }
+  const formatSubmission = (submission, slim) => {
+    const label = [submission.lang, submission.verdict].filter(Boolean).join(", ");
+    const lines = [`My code${label ? ` (${label})` : ""}:`, cap(submission.code, slim ? COMPACT_CODE_CAP : CODE_CAP)];
+    const test = slim ? null : submission.failingTest;
+    if (test) {
+      const which = test.index ? ` ${test.index}` : "";
+      if (clean(test.input)) lines.push("", `Failing test${which} input:`, cap(test.input, TEST_CAP));
+      if (clean(test.expected)) lines.push("", "Expected output:", cap(test.expected, TEST_CAP));
+      if (clean(test.output)) lines.push("", "My output:", cap(test.output, TEST_CAP));
+      if (clean(test.checker)) lines.push("", "Checker comment:", cap(test.checker, 500));
+    }
+    return lines.join("\n");
+  };
+
   // compact: for URL hand-off (Google AI Mode), where the prompt travels in the URL.
   // Keeps the first examples, drops extras, and fits the statement into maxChars.
-  const buildPrompt = ({ problem, mode = DEFAULT_MODE, compact = false, maxChars = Infinity }) => {
+  // submission: the user's code for Debug / Refine (otherwise the prompt ends with "My code:").
+  // codeLanguage: preferred language for modes that write code ("" = no preference).
+  const buildPrompt = ({
+    problem,
+    mode = DEFAULT_MODE,
+    compact = false,
+    maxChars = Infinity,
+    submission = null,
+    codeLanguage = "",
+    slim = false
+  }) => {
     if (compact) {
-      const slim = {
+      const slimProblem = {
         ...problem,
         images: [],
         starterCode: null,
         examples: (problem.examples || []).slice(0, COMPACT_EXAMPLES).map((e) => ({ ...e, explanation: "" }))
       };
-      let prompt = buildPrompt({ problem: slim, mode });
+      const again = () => buildPrompt({ problem: slimProblem, mode, submission, codeLanguage, slim: true });
+      let prompt = again();
       const overflow = prompt.length - maxChars;
-      if (overflow > 0 && slim.statement) {
-        const keep = Math.max(0, slim.statement.length - overflow - TRUNCATION_NOTE.length - 1);
-        slim.statement = `${slim.statement.slice(0, keep).trimEnd()}\n${TRUNCATION_NOTE}`;
-        prompt = buildPrompt({ problem: slim, mode });
+      if (overflow > 0 && slimProblem.statement) {
+        const keep = Math.max(0, slimProblem.statement.length - overflow - TRUNCATION_NOTE.length - 1);
+        slimProblem.statement = `${slimProblem.statement.slice(0, keep).trimEnd()}\n${TRUNCATION_NOTE}`;
+        prompt = again();
       }
       return prompt.length > maxChars ? prompt.slice(0, maxChars) : prompt;
     }
 
     const modeConfig = modeFor(mode);
+    const attached = modeConfig.needsCode && clean(submission?.code) ? submission : null;
+    // The attached code's own language wins over the preference.
+    const languageLine =
+      modeConfig.writesCode && codeLanguage && !attached ? `When you write code, use ${codeLanguage}.` : "";
     const limits = formatLimits(problem.limits);
     const extra = (problem.extraSections || []).map((s) => section(s.title, s.text));
 
@@ -142,6 +186,7 @@
 
     const prompt = [
       `I'm practicing competitive programming. ${modeConfig.instruction}`,
+      languageLine,
       "Math is written in LaTeX.",
       remarks.join(" "),
       "",
@@ -168,8 +213,10 @@
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-    // Ends where the user pastes their code; the cursor is left right here.
-    return modeConfig.needsCode ? `${prompt}\n\nMy code:\n` : prompt;
+    if (!modeConfig.needsCode) return prompt;
+    // With an attached submission the prompt is complete; otherwise it ends where
+    // the user pastes their code, and the cursor is left right there.
+    return attached ? `${prompt}\n\n${formatSubmission(attached, slim)}` : `${prompt}\n\nMy code:\n`;
   };
 
   NS.promptModes = MODES;

@@ -133,6 +133,28 @@ legend {
   font-size: 12px;
 }
 
+.field {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+}
+
+.field select {
+  margin-top: 4px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  accent-color: var(--teal);
+}
+
+footer {
+  display: flex;
+  gap: 14px;
+}
+
 .check.disabled {
   cursor: default;
 }

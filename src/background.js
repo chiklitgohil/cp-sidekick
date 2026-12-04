@@ -201,10 +201,30 @@ chrome.runtime.onInstalled?.addListener((details) => {
   }
 });
 
+// Keyboard shortcut ("ask-sidekick", Alt+Shift+K by default): forward to the active tab.
+// The content script there runs the same flow as a button click; other tabs ignore it.
+const COMMAND = "ask-sidekick";
+const forwardCommand = (command) =>
+  new Promise((resolve) => {
+    if (command !== COMMAND) return resolve(false);
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const tab = tabs?.[0];
+      if (chrome.runtime.lastError || typeof tab?.id !== "number") return resolve(false);
+      chrome.tabs.sendMessage(tab.id, { type: MSG.TRIGGER }, () => {
+        // No content script on this tab (not a problem page): nothing to do.
+        void chrome.runtime.lastError;
+        resolve(true);
+      });
+    });
+  });
+chrome.commands?.onCommand?.addListener((command) => {
+  forwardCommand(command);
+});
+
 chrome.tabs?.onRemoved?.addListener((tabId) => {
   storeRemove(pendingKey(tabId));
 });
 
 if (typeof module !== "undefined") {
-  module.exports = { MSG, handleMessage, parseLiveContestIds, PENDING_TTL_MS, _memory: memory };
+  module.exports = { MSG, handleMessage, forwardCommand, parseLiveContestIds, PENDING_TTL_MS, _memory: memory };
 }

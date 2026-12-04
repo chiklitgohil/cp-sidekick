@@ -52,7 +52,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 **Name:** CP Sidekick
 
 **Summary (132 characters max):**
-> Your rubber duck for Codeforces, AtCoder and LeetCode: one click to a hint or code review in ChatGPT, Claude, Gemini or Google.
+> Your CP rubber duck: one click from Codeforces, AtCoder, LeetCode, CSES or CodeChef to hints and code review in your AI.
 
 **Category:** Education (Chrome, Edge), Other / Education (Firefox)
 
@@ -60,7 +60,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 
 **Description:**
 
-> CP Sidekick turns any Codeforces, AtCoder or LeetCode problem into a ready-to-go AI chat in one click, built for learning rather than copying answers.
+> CP Sidekick turns any Codeforces, AtCoder, LeetCode, CSES or CodeChef problem into a ready-to-go AI chat in one click, built for learning rather than copying answers.
 >
 > HOW IT WORKS
 > 1. Open a problem.
@@ -71,8 +71,8 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > • Understand: the statement and samples explained, no solution ideas
 > • Hint: small nudges or guiding questions, one at a time, no spoilers
 > • Intuition: the key observations, no code
-> • Debug: paste your failing code to find the bug and a test that breaks it
-> • Refine: paste your working code for a better approach, cleaner code, and why
+> • Debug: your failing code (attached automatically when you're signed in) to find the bug and a test that breaks it
+> • Refine: your working code for a better approach, cleaner code, and why
 > • Solution: for when you've already tried
 >
 > WORKS WITH YOUR AI
@@ -82,7 +82,10 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > Statements, input/output formats, constraints, samples and notes are extracted cleanly, with math kept as LaTeX. Problem tags and ratings are never included, so nothing is spoiled.
 >
 > RESPECTS CONTESTS
-> The button turns itself off while a Codeforces, AtCoder or LeetCode contest is running.
+> The button turns itself off while a Codeforces, AtCoder, LeetCode or CodeChef contest is running.
+>
+> SHORTCUT
+> Alt+Shift+K does the same as clicking the button.
 >
 > PRIVATE BY DESIGN
 > No account, no API keys, no servers, no tracking. The problem text only goes to the AI site you choose, in a tab you can see.
@@ -117,17 +120,21 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's settings (AI assistant, help mode, auto-send) and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
+| `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission) and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
 | `clipboardWrite` | Copies the prompt to the clipboard as a backup, so the user can paste it if the AI site's page has changed. |
-| Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. |
-| Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. |
-| Host: `leetcode.com` | Reads the problem from LeetCode (the same API the page uses), and contest times for the live-contest check. LeetCode is a single-page app, so the script runs on the site and only shows its button on problem pages. |
+| Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. In Debug/Refine mode, on the user's click, reads the user's own latest submission for that problem (with their existing sign-in) to include their code. |
+| Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. In Debug/Refine mode, on the user's click, reads the user's own latest submission for that task. |
+| Host: `leetcode.com` | Reads the problem from LeetCode (the same API the page uses), and contest times for the live-contest check. LeetCode is a single-page app, so the script runs on the site and only shows its button on problem pages. In Debug/Refine mode, on the user's click, reads the user's own latest submission. |
+| Host: `cses.fi` | Reads the task statement on CSES task pages. |
+| Host: `www.codechef.com` | Reads the problem from CodeChef (the same API the page uses; editorials are never read), and contest times for the live-contest check. CodeChef is a single-page app, so the script runs on the site and only shows its button on problem pages. |
 | Content scripts on `chatgpt.com`, `chat.openai.com`, `claude.ai`, `gemini.google.com` | Fill the prompt into the chat box of the tab opened by the user's click (and press Send if the user enabled auto-send). In any other tab on these sites the script does nothing, and it never reads conversations. |
 
 **Remote code:** No, I am not using remote code. All JavaScript is in the package.
 
 **Data usage:** check **Website content** only.
 - The extension reads the problem text on the current page and, at the user's click, puts it into the AI site the user selected.
+- In Debug/Refine mode it also reads the user's own latest submission (their code) for that problem from the judge site and includes it in the same prompt. This can be turned off in settings.
+- Nothing is sent to the developer.
 
 **Certifications:** check all three.
 - Not sold to third parties.

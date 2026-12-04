@@ -7,6 +7,32 @@
   const autoSend = document.getElementById("autoSend");
   const autoSendRow = document.getElementById("autoSendRow");
   const autoSendNote = document.getElementById("autoSendNote");
+  const attach = document.getElementById("attachSubmission");
+  const attachRow = document.getElementById("attachRow");
+  const codeLanguage = document.getElementById("codeLanguage");
+
+  // "Rate" link for the store this browser installs from. Chrome: once it's listed.
+  const STORE_LINKS = {
+    firefox: "https://addons.mozilla.org/en-US/firefox/addon/cp-sidekick/",
+    edge: "https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg"
+  };
+  const ua = navigator.userAgent || "";
+  const storeLink = /Firefox\//.test(ua) ? STORE_LINKS.firefox : /Edg\//.test(ua) ? STORE_LINKS.edge : "";
+  if (storeLink) {
+    const rate = document.getElementById("rateLink");
+    rate.href = storeLink;
+    rate.hidden = false;
+  }
+
+  // Show the keyboard shortcut, if one is set.
+  try {
+    chrome.commands?.getAll?.((commands) => {
+      const shortcut = (commands || []).find((c) => c.name === "ask-sidekick")?.shortcut;
+      if (shortcut) document.getElementById("shortcutHint").textContent = ` (or press ${shortcut})`;
+    });
+  } catch (_error) {
+    // No shortcut info.
+  }
   let statusTimer = null;
   let current = null;
 
@@ -27,17 +53,22 @@
   const render = () => {
     previewNode.textContent = NS.buttonLabel(current.mode, NS.providers.buttonName(current.provider));
 
-    // Google AI Mode runs as soon as it opens; Debug/Refine always wait for pasted code.
-    // In both cases the auto-send toggle doesn't apply.
+    // Google AI Mode runs as soon as it opens, so the auto-send toggle doesn't apply.
+    // Debug / Refine: auto-send applies only when the code is attached; without it they
+    // always wait for the user's paste.
     const urlHandoff = NS.providers.usesUrlHandoff(current.provider);
-    const waitsForCode = NS.needsCode(current.mode);
-    autoSend.disabled = urlHandoff || waitsForCode;
+    const codeMode = NS.needsCode(current.mode);
+    const modeLabel = NS.promptModes[NS.resolveMode(current.mode)].label;
+    attachRow.hidden = !codeMode;
+    autoSend.disabled = urlHandoff || (codeMode && !current.attachSubmission);
     autoSendRow.classList.toggle("disabled", autoSend.disabled);
     autoSendNote.textContent = urlHandoff
       ? "Google AI Mode always runs right away."
-      : waitsForCode
-        ? `${NS.promptModes[NS.resolveMode(current.mode)].label} never sends: it waits for you to paste your code.`
-        : "Off: the prompt is filled in and you press Enter.";
+      : codeMode && !current.attachSubmission
+        ? `${modeLabel} never sends: it waits for you to paste your code.`
+        : codeMode
+          ? `Applies when your code is attached. If it can't be found, ${modeLabel} waits for your paste.`
+          : "Off: the prompt is filled in and you press Enter.";
   };
 
   const radioGroup = (container, name, options, selected) => {
@@ -96,6 +127,20 @@
     );
 
     autoSend.checked = settings.autoSend;
+    attach.checked = settings.attachSubmission;
+
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "No preference";
+    codeLanguage.appendChild(none);
+    NS.settings.CODE_LANGUAGES.forEach((lang) => {
+      const option = document.createElement("option");
+      option.value = lang;
+      option.textContent = lang;
+      codeLanguage.appendChild(option);
+    });
+    codeLanguage.value = settings.codeLanguage;
+
     render();
 
     document.addEventListener("change", (event) => {
@@ -103,6 +148,8 @@
       if (target.name === "provider") save({ provider: target.value });
       else if (target.name === "mode") save({ mode: target.value });
       else if (target.id === "autoSend") save({ autoSend: target.checked });
+      else if (target.id === "attachSubmission") save({ attachSubmission: target.checked });
+      else if (target.id === "codeLanguage") save({ codeLanguage: target.value });
     });
   });
 })();

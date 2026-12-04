@@ -50,7 +50,7 @@ To update it, export square PNGs at **16, 32, 48 and 128 px** to `icons/icon-<si
 
 ## Shape
 
-**Square corners everywhere**: the settings popup, the page button, and the notes on AI sites. It's crisp and editor-like, and fits a tool for programmers. (The popup window's own outer frame is drawn by the browser and may be rounded; extensions can't change that.)
+**Just-a-bit rounded corners: 4px everywhere** (`--radius` in `popup/popup.css`, `--sk-radius` in `src/content.css`): the settings popup's tiles, buttons and panels, the page button and its mode menu, and the notes on AI sites. Small badges use 2–3px. It's crisp and editor-like, never bubbly. Tests enforce a maximum of 4px in the popup. (The popup window's own outer frame is drawn by the browser; extensions can't change it.)
 
 The amber "spark" appears only as small accents: the duck's beak, the numbered step badges in settings, and the welcome-note edge.
 

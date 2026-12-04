@@ -59,7 +59,9 @@
     CLAIM_PROMPT: "CP_SIDEKICK_CLAIM_PROMPT",
     CONTEST_STATUS: "CP_SIDEKICK_CONTEST_STATUS",
     // Keyboard shortcut: background -> active problem tab.
-    TRIGGER: "CP_SIDEKICK_TRIGGER"
+    TRIGGER: "CP_SIDEKICK_TRIGGER",
+    // Page button menu -> background: open the full settings page in a tab.
+    OPEN_SETTINGS: "CP_SIDEKICK_OPEN_SETTINGS"
   });
 
   // fetch() that behaves like the page itself (same origin, the page's cookies).

@@ -169,6 +169,14 @@ const contestStatus = async (message) => {
   return { live: cache.ids.includes(contestId), known: true };
 };
 
+// Full settings page in a tab, next to the problem (from the page button's menu).
+const openSettings = async (sender) => {
+  const props = { url: chrome.runtime.getURL("popup/popup.html?tab=1"), active: true };
+  if (typeof sender?.tab?.index === "number") props.index = sender.tab.index + 1;
+  const tab = await createTab(props);
+  return { ok: Boolean(tab) };
+};
+
 const handleMessage = (message, sender) => {
   switch (message?.type) {
     case MSG.OPEN_CHAT:
@@ -179,6 +187,8 @@ const handleMessage = (message, sender) => {
       return claimPrompt(sender);
     case MSG.CONTEST_STATUS:
       return contestStatus(message);
+    case MSG.OPEN_SETTINGS:
+      return openSettings(sender);
     default:
       return null;
   }

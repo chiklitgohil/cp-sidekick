@@ -58,9 +58,13 @@ for (const [name, t] of Object.entries({ light, dark })) {
   });
 }
 
-test("popup uses square corners", () => {
-  assert.match(css, /\*\s*\{[^}]*border-radius:\s*0/);
-  assert.doesNotMatch(css.replace(/\*\s*\{[^}]*\}/, ""), /border-radius:\s*[1-9]/);
+test("popup corners are subtle: 4px or less", () => {
+  assert.match(css, /--radius:\s*4px/);
+  for (const m of css.matchAll(/border-radius:\s*([^;]+);/g)) {
+    const value = m[1].trim();
+    if (value === "var(--radius)") continue;
+    assert.ok(/^\d+px$/.test(value) && parseInt(value, 10) <= 4, `border-radius ${value}`);
+  }
 });
 
 // ---- Behaviour ----

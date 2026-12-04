@@ -21,8 +21,9 @@
   2. Which AI? (4 choices in one row)
   3. Options (switches for auto-send and attaching code, the code language, and the shortcut)
 
-  The live button preview sits in the top bar. Square corners throughout, a teal-tinted palette in place of the navy dark mode (all text at least 4.5:1 contrast, controls at least 3:1, checked by tests), and a thin themed scrollbar.
-- The page button and the notes on AI sites are square too, matching the brand.
+  The live button preview sits in the top bar. Subtle 4px corners throughout, a teal-tinted palette in place of the navy dark mode (all text at least 4.5:1 contrast, controls at least 3:1, checked by tests), and a thin themed scrollbar.
+- **Switch modes right on the problem page.** The page button is now a split button, `[ Hint · Claude | ▾ ]`. A click still asks in one go. The **▾** opens a menu of the six modes, each with its one-line description. Picking one asks immediately in that mode and keeps it as your default. The menu also links to the full settings, works with the keyboard (arrows, Enter, Escape), and follows the page's light or dark theme.
+- The page button, its menu and the notes on AI sites share the same 4px corners.
 - Debug and Refine with attached code follow the auto-send setting, since the prompt is complete. Without code they still always wait for your paste.
 - Settings: new rows for "Attach my latest submission" (shown for Debug and Refine) and "Code language", plus the shortcut hint.
 - README and STORE.md: install links for Firefox Add-ons and Edge Add-ons.

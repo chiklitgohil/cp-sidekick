@@ -20,7 +20,9 @@ It is not an AI solver. It's a fast, honest way to get hints, explanations and c
 2. Click the button in the bottom-right corner. Its short text shows the mode and the AI, for example **Hint · Claude** or **Debug · ChatGPT**. It adapts to the site's light or dark theme, so it's always readable.
 3. Your AI opens in the next tab with the prompt filled in. Press Enter, or turn on auto-send.
 
-There is no dialog. Everything is in **Settings**: click the CP Sidekick icon in the toolbar.
+**Switching modes right on the page:** the small **▾** on the button opens a menu of the six modes. Picking one asks straight away in that mode, and it becomes your new default. A plain click on the button is still one click.
+
+Everything else is in **Settings**: click the CP Sidekick icon in the toolbar, or "AI, auto-send and other settings…" at the bottom of the ▾ menu.
 
 | Setting | Options |
 |---|---|

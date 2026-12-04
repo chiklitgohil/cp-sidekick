@@ -36,10 +36,19 @@ Test problems:
 ## 1b. Settings layout (Chrome, Firefox, Edge)
 
 - [ ] The popup fits without scrolling: steps 1 (mode tiles), 2 (AI), 3 (options), and the footer.
-- [ ] Square corners inside the popup; no thick scrollbar.
+- [ ] Slightly rounded (4px) corners inside the popup; no thick scrollbar.
 - [ ] The top-right preview matches your choices ("Hint · Claude") and updates instantly.
 - [ ] OS dark mode: teal-tinted dark background (not navy), all text easy to read.
 - [ ] "Attach my latest submission" is dimmed except in Debug and Refine; "Send automatically" is dimmed for Google, and for Debug/Refine with attaching off.
+
+## 1c. Mode menu on the page button (Chrome, Firefox)
+
+- [ ] The page button shows `[ Hint · Claude | ▾ ]`. A click on the left part asks as before.
+- [ ] Click ▾: a menu opens upward with Understand, Hint, Intuition, Debug, Refine, Solution, each with its description, and the current one marked with a check and a teal bar.
+- [ ] Pick another mode: the chat opens immediately in that mode, and the button (and the toolbar popup) now show it as the default.
+- [ ] Keyboard: Tab to ▾, then press ↑ or ↓ to open, arrows to move, Enter to pick, Escape to close (focus returns to ▾).
+- [ ] Click outside the menu: it closes. "AI, auto-send and other settings…" opens the settings in a new tab.
+- [ ] On a dark page (LeetCode dark mode) the menu is dark too. During a live contest the ▾ is disabled.
 
 ## 2. Settings and button text (Chrome, Firefox)
 

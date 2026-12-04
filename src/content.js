@@ -88,29 +88,123 @@
 
   const findPlatform = (url) => Object.values(NS.platforms).find((p) => p.matches(url)) || null;
 
+  // Split button, fixed in the bottom-right corner:
+  //   [ Hint · Claude | ▾ ]   main part: ask now (one click, as always)
+  //                           ▾: menu of help modes; picking one asks right away in that
+  //                              mode and keeps it as the new default.
+  const root = document.createElement("div");
+  root.id = "cp-sidekick";
+  root.dataset.theme = "on-light";
+
   const button = document.createElement("button");
   button.id = "cp-sidekick-button";
+  button.className = "cp-sidekick-main";
   button.type = "button";
-  button.dataset.theme = "on-light";
 
   const label = document.createElement("span");
   label.className = "cp-sidekick-label";
   button.appendChild(label);
 
+  const toggle = document.createElement("button");
+  toggle.className = "cp-sidekick-toggle";
+  toggle.type = "button";
+  toggle.textContent = "▾";
+  toggle.setAttribute("aria-label", "Choose how it should help");
+  toggle.setAttribute("aria-haspopup", "menu");
+  toggle.setAttribute("aria-expanded", "false");
+
+  const menu = document.createElement("div");
+  menu.className = "cp-sidekick-menu";
+  menu.setAttribute("role", "menu");
+  menu.hidden = true;
+
+  const bar = document.createElement("div");
+  bar.className = "cp-sidekick-bar";
+  bar.append(button, toggle);
+  root.append(menu, bar);
+
   const aiName = () => NS.providers.buttonName(settings.provider);
 
   const render = () => {
-    button.hidden = !platform;
+    root.hidden = !platform;
+    if (!platform) closeMenu();
     if (messageTimer) return;
     if (liveContest) {
+      closeMenu();
       label.textContent = "AI off: contest is live";
       button.title = "CP Sidekick is disabled while this contest is running.";
       button.disabled = true;
+      toggle.disabled = true;
       return;
     }
     button.disabled = false;
+    toggle.disabled = false;
     label.textContent = NS.buttonLabel(settings.mode, aiName());
-    button.title = "Change the AI or help mode from the CP Sidekick toolbar icon.";
+    button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.promptModes[NS.resolveMode(settings.mode)].label}). Use ▾ to pick another mode.`;
+  };
+
+  // ---- Mode menu ----
+
+  const menuItems = () => Array.from(menu.querySelectorAll("[role='menuitemradio']"));
+
+  function closeMenu({ focusToggle = false } = {}) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    if (focusToggle) toggle.focus();
+  }
+
+  const buildMenu = () => {
+    const current = NS.resolveMode(settings.mode);
+    menu.replaceChildren();
+
+    const heading = document.createElement("div");
+    heading.className = "cp-sidekick-menu-heading";
+    heading.textContent = `Ask ${aiName()} to…`;
+    menu.appendChild(heading);
+
+    Object.entries(NS.promptModes).forEach(([id, mode]) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "cp-sidekick-item";
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(id === current));
+      item.dataset.mode = id;
+
+      const name = document.createElement("span");
+      name.className = "cp-sidekick-item-name";
+      name.textContent = mode.label;
+      const desc = document.createElement("span");
+      desc.className = "cp-sidekick-item-desc";
+      desc.textContent = mode.description;
+      item.append(name, desc);
+      menu.appendChild(item);
+    });
+
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "cp-sidekick-more";
+    more.textContent = "AI, auto-send and other settings…";
+    more.dataset.action = "settings";
+    menu.appendChild(more);
+  };
+
+  const openMenu = () => {
+    if (toggle.disabled || busy) return;
+    buildMenu();
+    menu.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    (menu.querySelector("[aria-checked='true']") || menuItems()[0])?.focus();
+  };
+
+  const pickMode = (modeId) => {
+    closeMenu();
+    if (!NS.promptModes[modeId]) return;
+    // Becomes the new default, so the button keeps showing what you last used.
+    settings = { ...settings, mode: modeId };
+    NS.settings.save({ mode: modeId });
+    render();
+    onClick();
   };
 
   const flash = (text) => {
@@ -127,7 +221,7 @@
     clearTimeout(themeTimer);
     themeTimer = setTimeout(() => {
       try {
-        button.dataset.theme = detectPageTheme(document, window, button);
+        root.dataset.theme = detectPageTheme(document, window, root);
       } catch (_error) {
         // Keep the current theme.
       }
@@ -159,6 +253,7 @@
   const onClick = async () => {
     if (busy || liveContest || !platform) return;
     busy = true;
+    closeMenu();
     try {
       await settingsReady;
       const { mode, codeLanguage } = settings;
@@ -262,18 +357,66 @@
       .catch(() => {});
   };
 
-  button.addEventListener("click", onClick);
+  button.addEventListener("click", () => {
+    closeMenu();
+    onClick();
+  });
+
+  toggle.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));
+
+  menu.addEventListener("click", (event) => {
+    const target = event.target.closest("button");
+    if (!target) return;
+    if (target.dataset.action === "settings") {
+      closeMenu();
+      NS.sendMessage({ type: NS.MSG.OPEN_SETTINGS });
+      return;
+    }
+    if (target.dataset.mode) pickMode(target.dataset.mode);
+  });
+
+  // Keyboard: arrows move, Enter/Space picks (native buttons), Escape closes.
+  root.addEventListener("keydown", (event) => {
+    if (menu.hidden) {
+      if (event.target === toggle && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        openMenu();
+      }
+      return;
+    }
+    const focusable = Array.from(menu.querySelectorAll("button"));
+    const index = focusable.indexOf(document.activeElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu({ focusToggle: true });
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      focusable[(index + step + focusable.length) % focusable.length]?.focus();
+    } else if (event.key === "Tab") {
+      closeMenu();
+    }
+  });
+
+  // Click anywhere else closes the menu.
+  document.addEventListener(
+    "mousedown",
+    (event) => {
+      if (!menu.hidden && !root.contains(event.target)) closeMenu();
+    },
+    true
+  );
 
   // Keyboard shortcut (Alt+K by default; Ctrl+Shift+K on Mac): the background script forwards the
   // command to the active tab. Same flow as a click.
   try {
     chrome.runtime.onMessage.addListener((message) => {
-      if (message?.type === NS.MSG.TRIGGER && platform && !button.hidden) onClick();
+      if (message?.type === NS.MSG.TRIGGER && platform && !root.hidden) onClick();
     });
   } catch (_error) {
     // Not available (tests).
   }
-  document.body.appendChild(button);
+  document.body.appendChild(root);
 
   const settingsReady = NS.settings.load().then((loaded) => {
     settings = loaded;

@@ -44,10 +44,10 @@
     $("rateLink").hidden = false;
   }
 
-  if (new URLSearchParams(location.search).has("welcome")) {
-    $("welcome").hidden = false;
-    document.body.classList.add("tab");
-  }
+  // ?welcome=1: first install. ?tab=1: opened from the page button's menu. Both are full tabs.
+  const params = new URLSearchParams(location.search);
+  if (params.has("welcome")) $("welcome").hidden = false;
+  if (params.has("welcome") || params.has("tab")) document.body.classList.add("tab");
 
   // ---- Keyboard shortcut ----
   // Browsers don't always apply the suggested key: they skip it on a conflict, and

@@ -41,9 +41,9 @@ It is not an AI solver. Like rubber-duck debugging, the point is that *you* find
 
 ## Launch film
 
-[![Watch the CP Sidekick launch film](docs/images/launch-film.jpg)](https://youtu.be/SJK0ojn29ig)
+<p align="center"><a href="https://youtu.be/SJK0ojn29ig"><img src="docs/images/launch-film.jpg" width="640" alt="Watch the CP Sidekick launch film on YouTube"></a></p>
 
-▶ **[Watch the 50-second launch film](https://youtu.be/SJK0ojn29ig)**
+<p align="center">▶ <b><a href="https://youtu.be/SJK0ojn29ig">Watch the 50-second launch film on YouTube</a></b></p>
 
 ## How it works
 

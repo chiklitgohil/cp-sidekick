@@ -34,10 +34,13 @@ It is not an AI solver. Like rubber-duck debugging, the point is that *you* find
 
 ## Screenshots
 
-| Settings | Mode menu on the page |
-|---|---|
-| <img src="docs/images/settings-popup.png" alt="Settings popup: help mode, AI assistant and options"> | <img src="docs/images/mode-menu.png" alt="The ▾ menu next to the page button listing the six help modes"> |
-| Pick how it helps, which AI, and a few options. | The **▾** on the button switches mode right on the page. |
+**Settings:** pick how it helps, which AI, and a few options.
+
+<img src="docs/images/settings-popup.png" width="800" alt="Settings popup: help mode, AI assistant and options">
+
+**Mode menu:** the **▾** on the page button switches mode right on the problem page.
+
+<img src="docs/images/mode-menu.png" width="800" alt="The ▾ menu next to the page button listing the six help modes">
 
 ## Launch film
 

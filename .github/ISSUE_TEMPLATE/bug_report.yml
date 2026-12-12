@@ -1,0 +1,51 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! For security problems, please use private reporting instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Problem page URL
+      placeholder: https://codeforces.com/problemset/problem/2000/C
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI site
+      options: [ChatGPT, Claude, Gemini, Google AI Mode, Not related to the AI site]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Help mode
+      options: [Understand, Hint, Intuition, Debug, Refine, Solution]
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Firefox, Edge, Chrome, Other Chromium browser]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: Shown on your browser's extensions page.
+      placeholder: "1.2.0"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or console output
+      description: Optional. Errors from the page's developer console help a lot.

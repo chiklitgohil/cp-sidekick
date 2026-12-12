@@ -1,5 +1,5 @@
 // Generates the extension icons (icons/icon-<size>.png) with no dependencies:
-// a white rubber duck with an amber beak on a teal rounded square (see BRAND.md),
+// a white rubber duck with an amber beak on a teal rounded square (see docs/BRAND.md),
 // anti-aliased by supersampling. Placeholder only: icons/ now holds the designed logo,
 // so this refuses to overwrite it unless run with --force (npm run icons -- --force).
 const fs = require("node:fs");

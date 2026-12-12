@@ -48,7 +48,7 @@ Released on Firefox Add-ons and Edge Add-ons.
 
 ### Changed
 
-- **New look: Teal Coach + rubber duck.** Teal brand colors and a refreshed settings page. See [BRAND.md](BRAND.md).
+- **New look: Teal Coach + rubber duck.** Teal brand colors and a refreshed settings page. See [docs/BRAND.md](docs/BRAND.md).
 - **The page button is always visible.** It has a border and a subtle shadow, and it detects the site's light or dark theme (including LeetCode dark mode and Dark Reader) and switches style live. It's text-only and passes WCAG AA contrast in every state.
 - **Shorter button text:** "Hint · Claude", "Debug · ChatGPT", and so on.
 - **Help modes reworked:** Understand, Hint, Intuition, Debug, Refine, Solution. Hint now includes Socratic-style guiding questions, and Review is renamed **Debug**. Saved Socratic and Review settings move over automatically.

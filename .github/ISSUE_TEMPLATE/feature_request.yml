@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an idea, a new judge, or a new AI site
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request?
+      options: [New judge / problem site, New AI site, New or changed help mode, Settings or UI, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe the idea and the problem it solves. For a new site, include an example page URL.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
+      description: How would it help you learn or practice?

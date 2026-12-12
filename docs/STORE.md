@@ -6,8 +6,8 @@ Everything needed to submit CP Sidekick to the Chrome Web Store, Microsoft Edge 
 
 | Store | Status | Listing |
 |---|---|---|
-| Firefox Add-ons | **Live** (1.1.0) | <https://addons.mozilla.org/en-US/firefox/addon/cp-sidekick/> |
-| Edge Add-ons | **Live** (1.1.0) | <https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg> |
+| Firefox Add-ons | **Live** (1.2.0) | <https://addons.mozilla.org/en-US/firefox/addon/cp-sidekick/> |
+| Edge Add-ons | **Live** (1.2.0) | <https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg> |
 | Chrome Web Store | Not submitted | Steps below |
 
 The Firefox add-on id is `cp-sidekick@chiklitgohil.github.io` (permanent).

@@ -72,20 +72,36 @@
   gap: 8px;
 }
 
+/* A status readout, so it should not look like a second button: no button fill
+   or button shadow, muted text, a hairline edge, slightly shorter than the button
+   and centred on it. Still opaque, so it stays readable over any page. */
 #cp-sidekick .cp-sidekick-timer {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 11px;
-  border: 1px solid var(--sk-menu-line);
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--sk-menu-line) 55%, transparent);
   border-radius: 999px;
   background: var(--sk-menu-bg);
-  color: var(--sk-menu-text);
-  box-shadow: var(--sk-shadow);
+  color: var(--sk-menu-muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   font-size: 12px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: default;
+  user-select: none;
+}
+
+#cp-sidekick .cp-sidekick-timer[hidden] {
+  display: none;
+}
+
+/* On very narrow windows the button gets the room. */
+@media (max-width: 420px) {
+  #cp-sidekick .cp-sidekick-timer {
+    display: none;
+  }
 }
 
 /* ---- The split button ---- */

@@ -13,7 +13,7 @@ Shaped by feedback from the competitive programming community: CP Sidekick is fo
 
   While locked, the button turns dimmed and dashed ("🔒 Solution · 12 min" or "🔒 Solution · submit first"), and Solution in the ▾ menu is dimmed and dashed, with an amber "🔒 12 min" badge. Hint and the other modes are always available.
 - **Tidier mode menu:** one line per mode (name and a short hint, such as "Hint · one nudge at a time"), with the full description in the tooltip. It's about half as tall.
-- **Timer pill:** a ⏱ pill next to the button shows how long since you first opened the problem. It's remembered per problem, so it keeps counting after a reload.
+- **Timer pill:** a ⏱ pill next to the button shows how long since you first opened the problem. It's remembered per problem, so it keeps counting after a reload. It's styled as a quiet readout rather than a second button, sits left of the button so the button never moves, and hides on very narrow windows.
 - **Codeforces virtual contests:** the button switches off during your running virtual participation, detected from your own submissions once you've submitted in it.
 
 ### Changed

@@ -128,9 +128,13 @@
   bar.append(button, toggle);
 
   // Timer pill, left of the button: time since this problem was first opened
-  // (remembered per problem, so it keeps counting across reloads).
+  // (remembered per problem, so it keeps counting across reloads). Left, not above
+  // (the ▾ menu opens upward) or inside (the label is busy enough): the row is
+  // pinned to the right, so the button never moves as the pill appears or grows.
+  // A quiet readout, not a control: role "timer" is not announced every second.
   const timer = document.createElement("span");
   timer.className = "cp-sidekick-timer";
+  timer.setAttribute("role", "timer");
   timer.title = "Time since you first opened this problem";
   timer.hidden = true;
 
@@ -159,7 +163,11 @@
   const updateTimer = () => {
     const show = Boolean(platform && NS.tryFirst && Number.isFinite(lock.firstSeen));
     timer.hidden = !show;
-    if (show) timer.textContent = `⏱ ${NS.tryFirst.formatElapsed(Date.now() - lock.firstSeen)}`;
+    if (show) {
+      const elapsed = NS.tryFirst.formatElapsed(Date.now() - lock.firstSeen);
+      timer.textContent = `⏱ ${elapsed}`;
+      timer.setAttribute("aria-label", `${elapsed} on this problem`);
+    }
   };
 
   const CONTEST_OFF = {

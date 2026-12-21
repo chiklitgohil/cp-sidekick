@@ -10,6 +10,8 @@
 //                                "virtual" = your virtual participation is running;
 //                                "unknown" = couldn't check (the button stays off until a retry).
 //     problemKey(url)         -> optional stable id for the problem (used by the Solution lock)
+//     logInfo(doc, url)       -> optional Promise<{ rating?, tags? }> for the problem log only.
+//                                Never put into a prompt: ratings and tags are spoilers there.
 //   }
 // Add the file to the judge content_scripts entry in manifest.json.
 (function () {
@@ -276,6 +278,15 @@
     problemKey: (url) => {
       const ref = problemRef(url);
       return ref ? `${ref.contestId}${ref.index}` : null;
+    },
+    // Problem log only: the sidebar's tag boxes ("*800" is the rating).
+    logInfo: async (doc = document) => {
+      const boxes = Array.from(doc.querySelectorAll(".tag-box"));
+      const ratingBox = boxes.find((b) => /^\*\d+$/.test((b.textContent || "").trim()));
+      return {
+        rating: ratingBox ? Number(ratingBox.textContent.trim().slice(1)) : null,
+        tags: boxes.filter((b) => b !== ratingBox).map((b) => b.textContent.trim()).filter(Boolean)
+      };
     },
     _virtualRunning: virtualRunning,
     extract: async (doc, url) => extract(doc, url),

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Problem log.** "📋 Log this problem" in the ▾ menu opens a short form above the button:
+  - **Filled in for you:** the date, the problem (the page's title, linked to it, in one cell), platform, rating (Codeforces rating, LeetCode difficulty, AtCoder points, CodeChef rating), minutes spent, and help used (for example "Hint ×2, Debug").
+  - **You fill in:** status, perceived difficulty, topic (suggested from your earlier entries), review, mistake and key insight.
+  - Each save adds a new row, so the same problem can be logged again on another day.
+- **Problem log page** (from the settings popup):
+  - **Copy rows** pastes into Google Sheets or Excel as cells, with the Problem cell still linked. After the first copy it copies only new rows. **Download CSV** gives the whole log.
+  - **Your own Google Sheet (optional):** paste the provided script into Extensions → Apps Script, deploy it as a web app, and paste its URL. New rows are added as you log. Columns are matched by name, so your own layout and extra columns are kept. Rows that can't be sent are queued and retried. The browser asks for permission to reach script.google.com only at this step.
+  - **Columns:** turn on or off, rename, reorder, edit choices, and add your own (short text, long text, choice, number). "What I learnt", "Complexity" and "Judge tags" are available but off by default.
+
+### Changed
+
+- **The ⏱ timer counts time spent, not time since you first opened the problem.** It runs while the problem is open, adds up across visits and days, and doesn't count gaps when the computer slept. Two tabs of one problem don't double-count. Click the pill to pause or resume.
+- The Solution lock's minutes now use this time spent.
+
 ## 1.3.0 (2026-12-21)
 
 Shaped by feedback from the competitive programming community: CP Sidekick is for practice and upsolving, and it should nudge you to try first.

@@ -85,9 +85,11 @@
   // Contest check result: false (fine), "live", "virtual", or "unknown" (couldn't check:
   // the button offers a retry and stays off until the check succeeds).
   let contestState = false;
-  // "Try first" lock for Solution: when this problem was first opened, and whether a
-  // submission already unlocked it.
-  let lock = { key: null, firstSeen: undefined, unlocked: false };
+  // This problem's clock and "try first" state (tryFirst.js): time spent, paused,
+  // unlocked by a submission, and which modes were asked.
+  const NO_LOCK = { key: null, firstSeen: undefined, spentMs: 0, lastTick: undefined, paused: false, unlocked: false, modes: {} };
+  let lock = { ...NO_LOCK };
+  let logForm = null; // the open "Log this problem" form, if any
   let busy = false;
   let messageTimer = null;
 
@@ -127,15 +129,13 @@
   bar.className = "cp-sidekick-bar";
   bar.append(button, toggle);
 
-  // Timer pill, left of the button: time since this problem was first opened
-  // (remembered per problem, so it keeps counting across reloads). Left, not above
-  // (the ▾ menu opens upward) or inside (the label is busy enough): the row is
-  // pinned to the right, so the button never moves as the pill appears or grows.
-  // A quiet readout, not a control: role "timer" is not announced every second.
-  const timer = document.createElement("span");
+  // Timer pill, left of the button: time spent on this problem (while it's open,
+  // added up across visits). Click to pause or resume. Left, not above (the ▾ menu
+  // opens upward) or inside (the label is busy enough): the row is pinned to the
+  // right, so the button never moves as the pill appears or grows.
+  const timer = document.createElement("button");
+  timer.type = "button";
   timer.className = "cp-sidekick-timer";
-  timer.setAttribute("role", "timer");
-  timer.title = "Time since you first opened this problem";
   timer.hidden = true;
 
   const row = document.createElement("div");
@@ -149,9 +149,10 @@
   // (Codeforces, AtCoder, LeetCode); on the others the time rule applies.
   const lockRule = () => (settings.solutionUnlock === "submit" && platform?.latestSubmission ? "submit" : "time");
   // Milliseconds until Solution unlocks by time (0 = available).
+  const spentMs = () => (NS.tryFirst ? NS.tryFirst.liveSpentMs(lock) : 0);
   const solutionLockMs = () =>
     NS.tryFirst
-      ? NS.tryFirst.remainingMs({ firstSeen: lock.firstSeen, minutes: settings.solutionLockMinutes, unlocked: lock.unlocked })
+      ? NS.tryFirst.remainingMs({ spentMs: spentMs(), minutes: settings.solutionLockMinutes, unlocked: lock.unlocked })
       : 0;
   const lockMinutes = () => NS.tryFirst.minutesLeft(solutionLockMs());
   const isLocked = (mode) => {
@@ -164,9 +165,14 @@
     const show = Boolean(platform && NS.tryFirst && Number.isFinite(lock.firstSeen));
     timer.hidden = !show;
     if (show) {
-      const elapsed = NS.tryFirst.formatElapsed(Date.now() - lock.firstSeen);
-      timer.textContent = `⏱ ${elapsed}`;
-      timer.setAttribute("aria-label", `${elapsed} on this problem`);
+      const elapsed = NS.tryFirst.formatElapsed(spentMs());
+      timer.textContent = `${lock.paused ? "⏸" : "⏱"} ${elapsed}`;
+      timer.dataset.paused = String(lock.paused);
+      timer.setAttribute("aria-pressed", String(lock.paused));
+      timer.setAttribute("aria-label", `${elapsed} spent on this problem${lock.paused ? ", paused" : ""}. Click to ${lock.paused ? "resume" : "pause"}.`);
+      timer.title = lock.paused
+        ? "Timer paused. Click to resume."
+        : "Time spent on this problem: counts while it's open, across visits. Click to pause.";
     }
   };
 
@@ -262,6 +268,16 @@
       menu.appendChild(item);
     });
 
+    if (NS.problemLog && NS.logForm) {
+      const log = document.createElement("button");
+      log.type = "button";
+      log.className = "cp-sidekick-more cp-sidekick-log-item";
+      log.textContent = "📋 Log this problem…";
+      log.title = "Add this problem to your practice log (and your Google Sheet, if connected)";
+      log.dataset.action = "log";
+      menu.appendChild(log);
+    }
+
     const more = document.createElement("button");
     more.type = "button";
     more.className = "cp-sidekick-more";
@@ -272,6 +288,7 @@
 
   const openMenu = () => {
     if (toggle.disabled || busy) return;
+    logForm?.close();
     buildMenu();
     menu.hidden = false;
     toggle.setAttribute("aria-expanded", "true");
@@ -337,7 +354,7 @@
     const found = await platform.latestSubmission(document, location.href, { want: "latest" }).catch(() => null);
     if (!found?.ok) return found || { ok: false };
     lock = { ...lock, unlocked: true };
-    if (lock.key) NS.tryFirst.markUnlocked(lock.key);
+    if (lock.key) NS.tryFirst.markUnlocked(lock.key).catch(() => {});
     return found;
   };
 
@@ -429,6 +446,16 @@
       const disconnected = !globalThis.chrome?.runtime?.id;
 
       if (result?.ok) {
+        // "Help used" in the problem log.
+        if (lock.key && NS.tryFirst) {
+          const key = lock.key;
+          NS.tryFirst
+            .recordAsk(key, NS.resolveMode(mode))
+            .then((state) => {
+              if (lock.key === key) lock = { ...lock, ...state };
+            })
+            .catch(() => {});
+        }
         flash(
           submission
             ? `Opened ${provider.label} with your ${forHint ? "attempt" : "code"}`
@@ -474,7 +501,8 @@
     currentUrl = location.href;
     platform = findPlatform(currentUrl);
     contestState = false;
-    lock = { key: null, firstSeen: undefined, unlocked: false };
+    lock = { ...NO_LOCK };
+    logForm?.close();
     render();
     updateTheme();
     if (!platform) return;
@@ -486,7 +514,7 @@
       .catch(() => {});
     checkContest(checkedUrl);
 
-    // Remember when this problem was first opened (for the Solution lock).
+    // Start (or continue) this problem's clock; also remembers the first visit.
     if (NS.tryFirst) {
       const key = NS.tryFirst.problemKey(platform, checkedUrl);
       NS.tryFirst
@@ -507,9 +535,86 @@
 
   toggle.addEventListener("click", () => (menu.hidden ? openMenu() : closeMenu()));
 
+  // Pill: pause or resume the clock.
+  timer.addEventListener("click", () => {
+    if (!lock.key || !NS.tryFirst) return;
+    const key = lock.key;
+    const paused = !lock.paused;
+    lock = { ...lock, spentMs: spentMs(), lastTick: Date.now(), paused };
+    updateTimer();
+    NS.tryFirst
+      .setPaused(key, paused)
+      .then((state) => {
+        if (lock.key === key) {
+          lock = { ...lock, ...state };
+          render();
+        }
+      })
+      .catch(() => {});
+  });
+
+  // ---- Problem log ----
+
+  const LOG_RESULT = {
+    sent: "Logged ✓ Added to your sheet",
+    saved: "Logged ✓",
+    queued: "Logged ✓ Couldn't reach your sheet; it will retry"
+  };
+
+  const problemUrl = () => {
+    const url = new URL(location.href);
+    url.hash = "";
+    return url.href;
+  };
+
+  const openLogForm = async () => {
+    closeMenu();
+    if (logForm || !platform || !NS.problemLog || !NS.logForm) return;
+    const log = NS.problemLog;
+    const [fields, rows, info] = await Promise.all([
+      log.loadFields(),
+      log.loadRows(),
+      Promise.resolve(platform.logInfo?.(document, location.href)).catch(() => null)
+    ]);
+    if (logForm || !platform) return;
+    const values = log.autoValues({
+      title: document.title,
+      url: problemUrl(),
+      platform: platform.name,
+      rating: info?.rating,
+      tags: info?.tags,
+      spentMs: spentMs(),
+      modes: lock.modes
+    });
+    root.dataset.logOpen = "true";
+    logForm = NS.logForm.open({
+      container: root,
+      fields: log.enabledFields(fields),
+      values,
+      topics: log.pastTopics(rows),
+      onSave: async (filled) => {
+        const row = await log.addRow(filled);
+        if (!row) throw new Error("Couldn't save. Try again.");
+        const result = await NS.sendMessage({ type: NS.MSG.LOG_FLUSH }).catch(() => null);
+        const note = !result?.connected ? LOG_RESULT.saved : result.ok ? LOG_RESULT.sent : LOG_RESULT.queued;
+        flash(note);
+        return note;
+      },
+      onClose: () => {
+        logForm = null;
+        delete root.dataset.logOpen;
+        button.focus();
+      }
+    });
+  };
+
   menu.addEventListener("click", (event) => {
     const target = event.target.closest("button");
     if (!target) return;
+    if (target.dataset.action === "log") {
+      openLogForm();
+      return;
+    }
     if (target.dataset.action === "settings") {
       closeMenu();
       NS.sendMessage({ type: NS.MSG.OPEN_SETTINGS });
@@ -573,11 +678,23 @@
   onUrlChange();
   window.addEventListener("popstate", onUrlChange);
   setInterval(onUrlChange, URL_POLL_MS);
-  // Ticks the timer pill every second, and the lock countdown every 30 seconds.
+  // The pill updates every second; the clock is stored every few seconds (any tab of
+  // this problem adds only the time since the last stored tick); the lock countdown
+  // on the button refreshes every 30 seconds.
+  const STORE_EVERY = 5;
   let ticks = 0;
   setInterval(() => {
     updateTimer();
     ticks = (ticks + 1) % 30;
+    if (ticks % STORE_EVERY === 0 && lock.key && !lock.paused && NS.tryFirst) {
+      const key = lock.key;
+      NS.tryFirst
+        .tick(key)
+        .then((state) => {
+          if (lock.key === key) lock = { ...lock, ...state };
+        })
+        .catch(() => {});
+    }
     if (ticks === 0 && !busy && platform) render();
   }, 1000);
 

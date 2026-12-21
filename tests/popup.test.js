@@ -185,5 +185,5 @@ test("popup: Solution unlocks by time (minutes field) or by first submission; no
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(saved.solutionUnlock, "submit");
   assert.equal(field.hidden, true);
-  assert.match(doc.getElementById("solutionUnlockNote").textContent, /CSES and CodeChef/);
+  assert.match(doc.getElementById("unlockLine").title, /CSES and CodeChef/);
 });

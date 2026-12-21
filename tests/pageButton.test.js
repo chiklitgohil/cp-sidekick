@@ -225,8 +225,12 @@ test("the ▾ menu shows Solution dimmed with a Locked badge; other modes still 
   el.toggle.click();
   const solution = el.menu.querySelector("[data-mode='solution']");
   assert.equal(solution.dataset.locked, "true");
-  assert.equal(solution.querySelector(".cp-sidekick-lock").textContent, "🔒 Locked");
-  assert.match(solution.textContent, /Locked for 20 more min/);
+  assert.equal(solution.querySelector(".cp-sidekick-lock").textContent, "🔒 20 min");
+  assert.match(solution.title, /Locked for 20 more min/);
+  // One line per mode: a short hint, with the full description in the tooltip.
+  const hint = el.menu.querySelector("[data-mode='hints']");
+  assert.equal(hint.querySelector(".cp-sidekick-item-desc").textContent, "one nudge at a time");
+  assert.match(hint.title, /Small nudges/);
   el.menu.querySelector("[data-mode='hints']").click();
   await settle();
   assert.equal(openChats().length, 1);

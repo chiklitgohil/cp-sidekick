@@ -232,24 +232,25 @@
       item.setAttribute("aria-checked", String(id === current));
       item.dataset.mode = id;
 
+      // One line per mode: name and a short hint. The full description is the tooltip.
       const locked = isLocked(id);
       const name = document.createElement("span");
       name.className = "cp-sidekick-item-name";
       name.textContent = mode.label;
+      const desc = document.createElement("span");
+      desc.className = "cp-sidekick-item-desc";
+      desc.textContent = mode.hint || "";
+      item.title = mode.description;
+      item.append(name, desc);
       if (locked) {
         const badge = document.createElement("span");
         badge.className = "cp-sidekick-lock";
-        badge.textContent = "🔒 Locked";
-        name.appendChild(badge);
-      }
-      const desc = document.createElement("span");
-      desc.className = "cp-sidekick-item-desc";
-      desc.textContent = locked ? `Locked ${lockedFor()}. Try a hint first.` : mode.description;
-      if (locked) {
+        badge.textContent = lockRule() === "submit" ? "🔒 submit first" : `🔒 ${lockMinutes()} min`;
+        item.appendChild(badge);
         item.dataset.locked = "true";
+        item.title = `Locked ${lockedFor()}. Try a hint first. ${mode.description}`;
         item.setAttribute("aria-description", `Locked ${lockedFor()}`);
       }
-      item.append(name, desc);
       menu.appendChild(item);
     });
 

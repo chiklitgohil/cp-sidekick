@@ -359,6 +359,27 @@ select {
   cursor: pointer;
 }
 
+/* Step 1's "🔒 Solution unlocks after [20] min on a problem" line. */
+.unlock-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.unlock-line label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.unlock-line select {
+  padding: 2px 4px;
+  font-size: 12px;
+}
+
 /* "20 min" field next to the Solution unlock rule. */
 .minutes {
   display: inline-flex;
@@ -373,8 +394,8 @@ select {
 }
 
 .minutes input {
-  width: 52px;
-  padding: 4px 6px;
+  width: 48px;
+  padding: 2px 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg);

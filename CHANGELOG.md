@@ -6,11 +6,12 @@ Shaped by feedback from the competitive programming community: CP Sidekick is fo
 
 ### Added
 
-- **Try first: Solution is locked until you've tried.** In settings, under "🔒 Unlock Solution", pick the rule:
+- **Try first: Solution is locked until you've tried.** In settings, right under the mode tiles ("🔒 Solution unlocks …"), pick the rule:
   - **After a set time:** any number of minutes on the problem (1 to 240, 20 by default).
   - **After my first submission:** checked on Codeforces, AtCoder and LeetCode when you click. CSES and CodeChef can't be checked, so they use the time rule.
 
-  While locked, the button turns dimmed and dashed ("🔒 Solution · 12 min" or "🔒 Solution · submit first"), and Solution in the ▾ menu is dimmed with a "🔒 Locked" badge. Hint and the other modes are always available.
+  While locked, the button turns dimmed and dashed ("🔒 Solution · 12 min" or "🔒 Solution · submit first"), and Solution in the ▾ menu is dimmed and dashed, with an amber "🔒 12 min" badge. Hint and the other modes are always available.
+- **Tidier mode menu:** one line per mode (name and a short hint, such as "Hint · one nudge at a time"), with the full description in the tooltip. It's about half as tall.
 - **Timer pill:** a ⏱ pill next to the button shows how long since you first opened the problem. It's remembered per problem, so it keeps counting after a reload.
 - **Codeforces virtual contests:** the button switches off during your running virtual participation, detected from your own submissions once you've submitted in it.
 

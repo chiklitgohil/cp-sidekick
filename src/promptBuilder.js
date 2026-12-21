@@ -11,6 +11,7 @@
     understand: {
       label: "Understand",
       short: "Understand",
+      hint: "just the problem",
       description: "Explains the statement and samples. No solution ideas.",
       instruction:
         "Help me understand the problem only. Restate it in simple terms, explain the input and output format, and walk through the examples step by step. Do not hint at the solution, the approach, or the algorithm."
@@ -18,6 +19,7 @@
     hints: {
       label: "Hint",
       short: "Hint",
+      hint: "one nudge at a time",
       description: "Small nudges or guiding questions, one at a time. No spoilers.",
       instruction:
         "Give me hints only, one at a time, starting with the smallest useful nudge. A hint can be a guiding question. Do not reveal the full solution or write code unless I explicitly ask. After each hint, wait for my reply."
@@ -25,6 +27,7 @@
     intuition: {
       label: "Intuition",
       short: "Intuition",
+      hint: "the key idea, no code",
       description: "The key observations behind the solution, without code.",
       instruction:
         "Explain the key observations and how one would discover the solution. Keep intuition separate from implementation details. No full code unless I ask."
@@ -32,6 +35,7 @@
     debug: {
       label: "Debug",
       short: "Debug",
+      hint: "find the bug in your code",
       needsCode: true,
       writesCode: true,
       description: "Finds the bug in your failing code, and a test that breaks it.",
@@ -41,6 +45,7 @@
     refine: {
       label: "Refine",
       short: "Refine",
+      hint: "improve working code",
       needsCode: true,
       writesCode: true,
       description: "Improves working code: better idea, cleaner code, and why.",
@@ -50,6 +55,7 @@
     solution: {
       label: "Solution",
       short: "Solution",
+      hint: "the full answer",
       writesCode: true,
       description: "Full approach, proof and code, for after you've tried.",
       instruction:

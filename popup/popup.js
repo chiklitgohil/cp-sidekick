@@ -18,7 +18,7 @@
     attachNote: $("attachNote"),
     codeLanguage: $("codeLanguage"),
     solutionUnlock: $("solutionUnlock"),
-    solutionUnlockNote: $("solutionUnlockNote"),
+    unlockLine: $("unlockLine"),
     solutionLockMinutes: $("solutionLockMinutes"),
     lockMinutesField: $("lockMinutesField"),
     shortcutState: $("shortcutState"),
@@ -152,9 +152,9 @@
     // Solution lock: the minutes field only matters for the time rule.
     const byTime = current.solutionUnlock === "time";
     els.lockMinutesField.hidden = !byTime;
-    els.solutionUnlockNote.textContent = byTime
-      ? `After ${current.solutionLockMinutes} min on a problem.`
-      : `Checked when you click. CSES and CodeChef use ${current.solutionLockMinutes} min.`;
+    els.unlockLine.title = byTime
+      ? "Solution stays locked on each problem until you've spent this long on it. A nudge to try first."
+      : `Checked when you click Solution. CSES and CodeChef can't be checked, so they unlock after ${current.solutionLockMinutes} min.`;
 
     els.autoSend.disabled = urlHandoff || (codeMode && !current.attachSubmission);
     els.autoSendRow.classList.toggle("disabled", els.autoSend.disabled);

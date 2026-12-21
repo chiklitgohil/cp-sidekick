@@ -118,10 +118,15 @@ test("popup: 6 mode tiles, 4 AI choices, preview and description follow the sele
   assert.equal(saved.mode, "debug");
 });
 
-test("popup: attach is only active for Debug and Refine", async () => {
-  const { doc, pick } = await loadPopup({ mode: "hints" });
+test("popup: attach is active for Hint, Debug and Refine only", async () => {
+  const { doc, pick } = await loadPopup({ mode: "understand" });
   assert.equal(doc.getElementById("attachSubmission").disabled, true);
   assert.equal(doc.getElementById("attachRow").classList.contains("disabled"), true);
+  pick("mode", "hints");
+  assert.equal(doc.getElementById("attachSubmission").disabled, false);
+  assert.match(doc.getElementById("attachNote").textContent, /latest attempt/);
+  pick("mode", "intuition");
+  assert.equal(doc.getElementById("attachSubmission").disabled, true);
   pick("mode", "refine");
   assert.equal(doc.getElementById("attachSubmission").disabled, false);
 });

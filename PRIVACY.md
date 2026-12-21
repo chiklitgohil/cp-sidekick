@@ -26,7 +26,7 @@ The extension does **not** read your account details, other people's code, brows
 
 ## Where data goes
 
-- **To the AI site you chose.** On your click, the prompt (including your attached code in Debug/Refine) is placed in that site's chat box (and sent, if you turned on auto-send). For **Google AI Mode**, the prompt is instead sent as the search query in the Google Search URL, and the search runs immediately. That site's own privacy policy then applies:
+- **To the AI site you chose.** On your click, the prompt (including your attached code in Hint, Debug or Refine) is placed in that site's chat box (and sent, if you turned on auto-send). For **Google AI Mode**, the prompt is instead sent as the search query in the Google Search URL, and the search runs immediately. That site's own privacy policy then applies:
   - [OpenAI](https://openai.com/policies/privacy-policy) (ChatGPT)
   - [Anthropic](https://www.anthropic.com/legal/privacy) (Claude)
   - [Google](https://policies.google.com/privacy) (Gemini, Google AI Mode)

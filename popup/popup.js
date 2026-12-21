@@ -141,11 +141,17 @@
     els.providerNote.hidden = !provider.note;
     els.providerNote.textContent = provider.note || "";
 
-    // Attach: only Debug and Refine use it. Kept visible (so it's discoverable), dimmed otherwise.
-    els.attachRow.classList.toggle("disabled", !codeMode);
-    els.attach.disabled = !codeMode;
-    els.attachNote.textContent = codeMode ? "Your newest code here, when you're signed in." : "Used by Debug and Refine.";
-    els.attachRow.title = "Codeforces, AtCoder and LeetCode: Debug adds your newest failing submission, Refine your newest accepted one.";
+    // Attach: Hint, Debug and Refine use it. Kept visible (so it's discoverable), dimmed otherwise.
+    const attachMode = NS.usesCode(modeId);
+    els.attachRow.classList.toggle("disabled", !attachMode);
+    els.attach.disabled = !attachMode;
+    els.attachNote.textContent = !attachMode
+      ? "Used by Hint, Debug and Refine."
+      : codeMode
+        ? "Your newest code here, when you're signed in."
+        : "Your latest attempt, if any, to aim the hints.";
+    els.attachRow.title =
+      "Codeforces, AtCoder and LeetCode: Hint adds your latest attempt (if any) to aim its nudges, Debug your newest failing submission, Refine your newest accepted one.";
 
     // Auto-send: Google AI Mode always runs right away; Debug/Refine without attached
     // code always wait for the user's paste.

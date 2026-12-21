@@ -303,8 +303,25 @@ test("compact (Google) prompt keeps a short code excerpt and drops the test", ()
   assert.doesNotMatch(prompt, /Failing test/);
 });
 
-test("non-code modes ignore an attached submission", () => {
-  assert.doesNotMatch(buildPrompt({ problem, mode: "hints", submission }), /My code/);
+test("modes other than Hint, Debug and Refine ignore an attached submission", () => {
+  for (const mode of ["understand", "intuition", "solution"]) {
+    assert.doesNotMatch(buildPrompt({ problem, mode, submission }), /My code/, mode);
+  }
+});
+
+test("Hint attaches your latest attempt as context: nudge, don't fix; no failing test", () => {
+  const withTest = { ...submission, failingTest: { index: 3, input: "5", expected: "1", output: "2" } };
+  const prompt = buildPrompt({ problem, mode: "hints", submission: withTest });
+  assert.match(prompt, /My current attempt is at the end..*do not fix my code, point out the exact bug/);
+  assert.match(prompt, /My code \(/);
+  assert.ok(prompt.trimEnd().endsWith(submission.code.trim()), "ends with the code, no paste prompt");
+  assert.doesNotMatch(prompt, /Failing test/);
+});
+
+test("Hint without an attempt is exactly the plain Hint prompt", () => {
+  const plain = buildPrompt({ problem, mode: "hints" });
+  assert.equal(buildPrompt({ problem, mode: "hints", submission: { code: "  " } }), plain);
+  assert.doesNotMatch(plain, /My code|My current attempt/);
 });
 
 // ---- Code language ----

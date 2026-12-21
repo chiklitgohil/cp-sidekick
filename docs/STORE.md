@@ -69,7 +69,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 >
 > PICK HOW YOU WANT TO BE HELPED
 > • Understand: the statement and samples explained, no solution ideas
-> • Hint: small nudges or guiding questions, one at a time, no spoilers
+> • Hint: small nudges or guiding questions, one at a time, no spoilers (aimed at your latest attempt, if you've submitted one)
 > • Intuition: the key observations, no code
 > • Debug: your failing code (attached automatically when you're signed in) to find the bug and a test that breaks it
 > • Refine: your working code for a better approach, cleaner code, and why
@@ -124,9 +124,9 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 |---|---|
 | `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission, Solution lock), when each problem was first opened (for the Solution lock, on the device only), and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
 | `clipboardWrite` | Copies the prompt to the clipboard as a backup, so the user can paste it if the AI site's page has changed. |
-| Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. On contest pages, when the user is signed in, reads the user's own recent submission list (not code) to detect a running virtual contest. In Debug/Refine mode, on the user's click, reads the user's own latest submission for that problem (with their existing sign-in) to include their code. |
-| Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. In Debug/Refine mode, on the user's click, reads the user's own latest submission for that task. |
-| Host: `leetcode.com` | Reads the problem from LeetCode (the same API the page uses), and contest times for the live-contest check. LeetCode is a single-page app, so the script runs on the site and only shows its button on problem pages. In Debug/Refine mode, on the user's click, reads the user's own latest submission. |
+| Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. On contest pages, when the user is signed in, reads the user's own recent submission list (not code) to detect a running virtual contest. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission for that problem (with their existing sign-in) to include their code. |
+| Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission for that task. |
+| Host: `leetcode.com` | Reads the problem from LeetCode (the same API the page uses), and contest times for the live-contest check. LeetCode is a single-page app, so the script runs on the site and only shows its button on problem pages. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission. |
 | Host: `cses.fi` | Reads the task statement on CSES task pages. |
 | Host: `www.codechef.com` | Reads the problem from CodeChef (the same API the page uses; editorials are never read), and contest times for the live-contest check. CodeChef is a single-page app, so the script runs on the site and only shows its button on problem pages. |
 | Content scripts on `chatgpt.com`, `chat.openai.com`, `claude.ai`, `gemini.google.com` | Fill the prompt into the chat box of the tab opened by the user's click (and press Send if the user enabled auto-send). In any other tab on these sites the script does nothing, and it never reads conversations. |
@@ -135,7 +135,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 
 **Data usage:** check **Website content** only.
 - The extension reads the problem text on the current page and, at the user's click, puts it into the AI site the user selected.
-- In Debug/Refine mode it also reads the user's own latest submission (their code) for that problem from the judge site and includes it in the same prompt. This can be turned off in settings.
+- In Hint, Debug and Refine modes it also reads the user's own latest submission (their code) for that problem from the judge site and includes it in the same prompt. This can be turned off in settings.
 - Nothing is sent to the developer.
 
 **Certifications:** check all three.

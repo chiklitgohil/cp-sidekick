@@ -6,6 +6,7 @@ Shaped by feedback from the competitive programming community: CP Sidekick is fo
 
 ### Added
 
+- **Hint sees your attempt.** If you've already submitted something on Codeforces, AtCoder or LeetCode, Hint attaches your latest attempt so its nudges aim at where your thinking goes wrong. It's told not to fix your code or point out the exact bug, and the failing test isn't included. With no attempt (or on CSES and CodeChef) Hint works as before, and it never waits for a paste. Uses the "Attach my latest submission" setting.
 - **Try first: Solution is locked until you've tried.** In settings, right under the mode tiles ("🔒 Solution unlocks …"), pick the rule:
   - **After a set time:** any number of minutes on the problem (1 to 240, 20 by default).
   - **After my first submission:** checked on Codeforces, AtCoder and LeetCode when you click. CSES and CodeChef can't be checked, so they use the time rule.

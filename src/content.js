@@ -374,19 +374,22 @@
       // Debug / Refine: attach the user's latest submission for this problem, if the
       // judge supports it and the setting is on. Fetched on click (never cached), so it's
       // always the newest. Anything that fails falls back to "paste your code".
+      // Hint also attaches your latest attempt when there is one, as context only:
+      // nothing is said when there's none, and it never waits for a paste.
       let submission = null;
       let attachNote = "";
+      const forHint = !NS.needsCode(mode);
       if (NS.needsCode(mode) && !settings.attachSubmission && platform.latestSubmission) {
         // Say so, otherwise it looks like attaching is broken.
         attachNote = ATTACH_NOTES.off;
-      } else if (NS.needsCode(mode) && settings.attachSubmission && platform.latestSubmission) {
-        label.textContent = "Getting your code…";
+      } else if (NS.usesCode(mode) && settings.attachSubmission && platform.latestSubmission) {
+        label.textContent = forHint ? "Looking for your attempt…" : "Getting your code…";
         const found = await platform
           .latestSubmission(document, location.href, { want: NS.submissions?.wantFor(mode) || "failing" })
           .catch(() => null);
         if (found?.ok) {
           submission = found;
-        } else {
+        } else if (!forHint) {
           attachNote = ATTACH_NOTES[found?.reason] || ATTACH_NOTES.default;
           console.info("[CP Sidekick] Code not attached:", found?.reason || "error", found?.detail || "");
         }
@@ -420,7 +423,7 @@
       if (result?.ok) {
         flash(
           submission
-            ? `Opened ${provider.label} with your code`
+            ? `Opened ${provider.label} with your ${forHint ? "attempt" : "code"}`
             : attachNote
               ? `Opened ${provider.label} (${attachNote})`
               : `Opened ${provider.label}`

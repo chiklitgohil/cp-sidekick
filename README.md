@@ -20,7 +20,7 @@ One click on a problem page opens ChatGPT, Claude, Gemini or Google AI Mode with
 
 - **One button on every problem page** of **Codeforces**, **AtCoder**, **LeetCode**, **CSES** and **CodeChef**.
 - **Six ways to help**, from "give away nothing" to "full solution": Understand, Hint, Intuition, Debug, Refine, Solution.
-- **Your AI opens next to the problem** with the statement, samples, limits and (for Debug/Refine) your latest submission already in the prompt.
+- **Your AI opens next to the problem** with the statement, samples, limits and (for Hint, Debug and Refine) your latest submission already in the prompt.
 
 It is not an AI solver. Like rubber-duck debugging, the point is that *you* find the answer. Tags, ratings and editorials are never sent, **Solution stays locked until you've tried** (after a time you choose, 20 minutes by default, or after your first submission), and the button switches off on live contest problems. A small ⏱ timer next to the button shows how long you've been on the problem.
 
@@ -59,19 +59,19 @@ Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+
 | Mode | What the AI does |
 |---|---|
 | **Understand** | Restates the problem simply and walks through the samples. No solution ideas. |
-| **Hint** (default) | Small nudges or guiding questions, one at a time, and waits for your reply. |
+| **Hint** (default) | Small nudges or guiding questions, one at a time, and waits for your reply. If you've already submitted something, your latest attempt is attached so the hints aim at where you're stuck, without fixing it for you. |
 | **Intuition** | The key observations and how to discover the approach, without code. |
 | **Debug** | For code that fails (WA, TLE, RE): points to the bug, gives a breaking test, lists edge cases. |
 | **Refine** | For code that works: a better algorithm if one exists, cleaner code, and *why* each change is better. |
 | **Solution** | The full approach, proof sketch, complexity and reference code. Locked until you've tried: after a set number of minutes on the problem (20 by default), or after your first submission. You choose the rule and the minutes in settings. |
 
-**Debug and Refine attach your code** on Codeforces, AtCoder and LeetCode when you're signed in: your newest failing (Debug) or accepted (Refine) submission, plus the failing test on Codeforces and LeetCode. Elsewhere, the prompt ends with `My code:` so you can paste it.
+**Hint, Debug and Refine attach your code** on Codeforces, AtCoder and LeetCode when you're signed in: your latest attempt (Hint), your newest failing submission (Debug) or your newest accepted one (Refine), plus the failing test on Codeforces and LeetCode for Debug and Refine. Elsewhere, Debug and Refine end with `My code:` so you can paste it; Hint just goes without code.
 
 ## Privacy
 
 - No backend, no account, no API keys, no analytics.
 - Problem text goes only to the AI site you choose, in a tab you can see.
-- Your own latest submission is read only on your click in Debug/Refine (you can turn that off), or to unlock Solution early.
+- Your own latest submission is read only on your click in Hint, Debug or Refine (you can turn that off), or to unlock Solution if you chose "on first submit".
 - On Codeforces contest pages, your own submission list (not your code) is checked to notice a running virtual contest.
 - When you first opened each problem is kept on your device, for the Solution lock.
 - On AI sites the extension does nothing unless that tab was opened by your click. It never reads your conversations.
@@ -93,7 +93,7 @@ CP Sidekick is meant for practice and upsolving. While a contest is running, the
 |---|---|
 | How should it help? | The six modes above |
 | AI assistant | ChatGPT, Claude, Gemini, Google AI Mode |
-| Attach my latest submission | On by default. Debug and Refine add your newest code for the problem. |
+| Attach my latest submission | On by default. Hint, Debug and Refine add your newest code for the problem (Hint only when you have one). |
 | Code language | No preference (default), C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin. The AI writes code in it, and LeetCode starter code matches it. |
 | Send automatically | Off by default: the prompt is filled in and you press Enter. (Debug and Refine without attached code never send; Google AI Mode always runs right away.) |
 | Keyboard shortcut | Shows whether it's actually set (browsers skip a suggested shortcut that clashes with another), with a button to change it. |
@@ -110,7 +110,7 @@ CP Sidekick is meant for practice and upsolving. While a contest is running, the
 | Math | LaTeX from MathJax | LaTeX from KaTeX | HTML (`10^6`) | LaTeX from KaTeX | LaTeX as written |
 | Limits / difficulty | time, memory, file I/O | time, memory | difficulty | time, memory | time |
 | Extras | interactive-problem note, image links | constraints section | starter code (your language, else the editor's) | constraints section | constraints section |
-| Your latest submission (Debug/Refine) | ✓ with failing test | ✓ (verdict only) | ✓ with failing test | – | – |
+| Your latest submission (Hint, Debug, Refine) | ✓ with failing test | ✓ (verdict only) | ✓ with failing test | – | – |
 
 Problem tags, ratings and editorials are never included, so they can't spoil the problem.
 

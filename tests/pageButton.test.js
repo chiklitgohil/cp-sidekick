@@ -30,6 +30,7 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
   const { window } = dom;
   const saved = { mode: "hints", provider: "claude", ...stored };
   const sent = [];
+  const wants = []; // what each latestSubmission call asked for
   const local = {};
   if (seenAgoMs !== null) local.tryFirst = { "test:judge.test/problem/A": { t: Date.now() - seenAgoMs } };
   window.chrome = {
@@ -63,7 +64,7 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
   };
   window.document.execCommand = () => true; // clipboard fallback
 
-  for (const file of ["src/shared/providers.js", "src/promptBuilder.js", "src/shared/settings.js", "src/shared/tryFirst.js"]) {
+  for (const file of ["src/shared/providers.js", "src/promptBuilder.js", "src/shared/settings.js", "src/shared/tryFirst.js", "src/platforms/submissions.js"]) {
     window.eval(read(file));
   }
   window.CPSidekick.platforms = {
@@ -72,7 +73,14 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
       matches: (url) => url.startsWith("https://judge.test/problem/"),
       extract: async () => PROBLEM,
       liveContest: async () => (typeof live === "function" ? live() : live),
-      ...(latest === undefined ? {} : { latestSubmission: async () => latest })
+      ...(latest === undefined
+        ? {}
+        : {
+            latestSubmission: async (_doc, _url, options) => {
+              wants.push(options?.want);
+              return latest;
+            }
+          })
     }
   };
   window.eval(read("src/content.js"));
@@ -87,7 +95,7 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
   };
   const openChats = () => sent.filter((m) => m.type === "CP_SIDEKICK_OPEN_CHAT");
   const settle = () => new Promise((r) => setTimeout(r, 30));
-  return { window, doc, el, saved, sent, local, openChats, settle };
+  return { window, doc, el, saved, sent, local, wants, openChats, settle };
 };
 
 test("split button: label shows mode and AI; menu is closed", async (t) => {
@@ -181,6 +189,45 @@ test("live contest: both halves are disabled and the menu can't open", async (t)
   assert.equal(el.main.textContent, "AI off: contest is live");
   el.toggle.click();
   assert.equal(el.menu.hidden, true);
+});
+
+// ---- 1.3.0: Hint attaches your latest attempt ----
+
+test("Hint attaches your latest attempt when there is one, and still sends in one click", async (t) => {
+  const latest = { ok: true, code: "int main(){ return 1; }", lang: "C++", verdict: "Wrong answer" };
+  const { window, el, wants, openChats, settle } = await setup({ stored: { autoSend: true }, latest });
+  t.after(() => window.close());
+  el.main.click();
+  await settle();
+  assert.deepEqual(wants, ["latest"]);
+  const [chat] = openChats();
+  assert.match(chat.prompt, /My current attempt is at the end/);
+  assert.match(chat.prompt, /int main\(\)\{ return 1; \}/);
+  assert.equal(chat.autoSend, true, "never waits for a paste");
+  assert.equal(chat.waitForCode, false);
+  assert.match(el.main.textContent, /with your attempt/);
+});
+
+test("Hint with no attempt (or signed out) is the plain Hint, with no complaint", async (t) => {
+  const { window, el, openChats, settle } = await setup({ latest: { ok: false, reason: "not-signed-in" } });
+  t.after(() => window.close());
+  el.main.click();
+  await settle();
+  const [chat] = openChats();
+  assert.doesNotMatch(chat.prompt, /My code|My current attempt/);
+  assert.equal(chat.waitForCode, false);
+  assert.equal(el.main.textContent, "Opened Claude");
+});
+
+test("Hint doesn't look for your attempt when attaching is off", async (t) => {
+  const latest = { ok: true, code: "x" };
+  const { window, el, wants, openChats, settle } = await setup({ stored: { attachSubmission: false }, latest });
+  t.after(() => window.close());
+  el.main.click();
+  await settle();
+  assert.deepEqual(wants, []);
+  assert.doesNotMatch(openChats()[0].prompt, /My code/);
+  assert.equal(el.main.textContent, "Opened Claude");
 });
 
 // ---- 1.3.0: try-first Solution lock and timer pill ----

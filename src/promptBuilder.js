@@ -7,6 +7,8 @@
   // Ordered roughly by how much they give away.
   // needsCode: the prompt ends with "My code:" and is never auto-sent, so the user
   // can paste their code at the end of the same message first.
+  // usesAttempt: attaches the user's latest submission when there is one, as context,
+  // but never waits for a paste (Hint stays one click).
   const MODES = {
     understand: {
       label: "Understand",
@@ -22,7 +24,10 @@
       hint: "one nudge at a time",
       description: "Small nudges or guiding questions, one at a time. No spoilers.",
       instruction:
-        "Give me hints only, one at a time, starting with the smallest useful nudge. A hint can be a guiding question. Do not reveal the full solution or write code unless I explicitly ask. After each hint, wait for my reply."
+        "Give me hints only, one at a time, starting with the smallest useful nudge. A hint can be a guiding question. Do not reveal the full solution or write code unless I explicitly ask. After each hint, wait for my reply.",
+      usesAttempt: true,
+      attemptInstruction:
+        "My current attempt is at the end. Use it to aim your hints at where my thinking goes wrong, but do not fix my code, point out the exact bug, or rewrite it."
     },
     intuition: {
       label: "Intuition",
@@ -74,6 +79,8 @@
   // Short on purpose: "Hint · Claude". Sits in the corner of the problem page.
   const buttonLabel = (mode, aiLabel) => `${modeFor(mode).short} · ${aiLabel}`;
   const needsCode = (mode) => Boolean(modeFor(mode).needsCode);
+  // Modes that attach the user's latest submission when they can (Hint, Debug, Refine).
+  const usesCode = (mode) => Boolean(modeFor(mode).needsCode || modeFor(mode).usesAttempt);
 
   const section = (title, body) => (clean(body) ? `${title}:\n${clean(body)}` : "");
 
@@ -112,7 +119,7 @@
     return value.length > limit ? `${value.slice(0, limit)}\n...(truncated)` : value;
   };
 
-  // The user's own submission, attached by Debug / Refine.
+  // The user's own submission, attached by Hint (as context), Debug and Refine.
   // { lang, verdict, code, failingTest?: { index, input, expected, output, checker } }
   const formatSubmission = (submission, slim) => {
     const label = [submission.lang, submission.verdict].filter(Boolean).join(", ");
@@ -160,7 +167,14 @@
     }
 
     const modeConfig = modeFor(mode);
-    const attached = modeConfig.needsCode && clean(submission?.code) ? submission : null;
+    const usesCodeHere = Boolean(modeConfig.needsCode || modeConfig.usesAttempt);
+    // Hint gets the attempt without the failing test, so it stays a nudge, not a debug.
+    const attached =
+      usesCodeHere && clean(submission?.code)
+        ? modeConfig.needsCode
+          ? submission
+          : { ...submission, failingTest: null }
+        : null;
     // The attached code's own language wins over the preference.
     const languageLine =
       modeConfig.writesCode && codeLanguage && !attached ? `When you write code, use ${codeLanguage}.` : "";
@@ -186,12 +200,14 @@
 
     // Code modes: the user's own code replaces the starter code.
     const starter =
-      problem.starterCode?.code && !modeConfig.needsCode
+      problem.starterCode?.code && !modeConfig.needsCode && !attached
         ? section(`Starter code (${problem.starterCode.lang})`, problem.starterCode.code)
         : "";
 
     const prompt = [
-      `I'm practicing competitive programming. ${modeConfig.instruction}`,
+      `I'm practicing competitive programming. ${modeConfig.instruction}${
+        attached && modeConfig.attemptInstruction ? ` ${modeConfig.attemptInstruction}` : ""
+      }`,
       languageLine,
       "Math is written in LaTeX.",
       remarks.join(" "),
@@ -219,7 +235,8 @@
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-    if (!modeConfig.needsCode) return prompt;
+    // Hint: the attempt is context only; without one the prompt is complete as is.
+    if (!modeConfig.needsCode) return attached ? `${prompt}\n\n${formatSubmission(attached, slim)}` : prompt;
     // With an attached submission the prompt is complete; otherwise it ends where
     // the user pastes their code, and the cursor is left right there.
     return attached ? `${prompt}\n\n${formatSubmission(attached, slim)}` : `${prompt}\n\nMy code:\n`;
@@ -231,8 +248,9 @@
   NS.buildPrompt = buildPrompt;
   NS.buttonLabel = buttonLabel;
   NS.needsCode = needsCode;
+  NS.usesCode = usesCode;
 
   if (typeof module !== "undefined") {
-    module.exports = { buildPrompt, buttonLabel, needsCode, resolveMode, MODES, LEGACY_MODES, DEFAULT_MODE };
+    module.exports = { buildPrompt, buttonLabel, needsCode, usesCode, resolveMode, MODES, LEGACY_MODES, DEFAULT_MODE };
   }
 })();

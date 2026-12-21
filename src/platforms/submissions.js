@@ -22,7 +22,8 @@
     return finished[0] || null;
   };
 
-  const wantFor = (mode) => (mode === "refine" ? "accepted" : "failing");
+  // Debug: newest failing; Refine: newest accepted; Hint: whatever you submitted last.
+  const wantFor = (mode) => (mode === "refine" ? "accepted" : mode === "hints" ? "latest" : "failing");
 
   // Normalizes line endings and strips trailing whitespace at the end.
   const cleanCode = (code) => String(code || "").replace(/\r\n?/g, "\n").replace(/\s+$/, "");

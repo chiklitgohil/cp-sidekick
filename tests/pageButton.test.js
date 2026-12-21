@@ -19,10 +19,10 @@ const PROBLEM = {
 };
 
 // live: a value, or a function called on every check (for retries).
-// seenAgoMs: the problem was first opened this long ago (Solution lock).
+// spentMs: time already spent on the problem (the clock; Solution lock).
 // latest: what latestSubmission returns (omit for a judge without it).
-const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {}) => {
-  const dom = new JSDOM("<!doctype html><html><body><main>problem</main></body></html>", {
+const setup = async ({ stored = {}, live = false, spentMs = null, latest, flushReply = { ok: true, connected: false } } = {}) => {
+  const dom = new JSDOM("<!doctype html><html><head><title>Problem - 1A - TestJudge</title></head><body><main>problem</main></body></html>", {
     url: "https://judge.test/problem/A",
     runScripts: "outside-only",
     pretendToBeVisual: true
@@ -32,7 +32,10 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
   const sent = [];
   const wants = []; // what each latestSubmission call asked for
   const local = {};
-  if (seenAgoMs !== null) local.tryFirst = { "test:judge.test/problem/A": { t: Date.now() - seenAgoMs } };
+  if (spentMs !== null) {
+    const now = Date.now();
+    local.tryFirst = { "test:judge.test/problem/A": { t: now - spentMs - 3600000, a: spentMs, l: now } };
+  }
   window.chrome = {
     runtime: {
       id: "test",
@@ -40,6 +43,7 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
       sendMessage: (message, cb) => {
         sent.push(message);
         if (message.type === "CP_SIDEKICK_OPEN_CHAT") cb({ ok: true });
+        else if (message.type === "CP_SIDEKICK_LOG_FLUSH") cb(flushReply);
         else cb({ ok: true });
       },
       onMessage: { addListener() {} }
@@ -64,7 +68,15 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
   };
   window.document.execCommand = () => true; // clipboard fallback
 
-  for (const file of ["src/shared/providers.js", "src/promptBuilder.js", "src/shared/settings.js", "src/shared/tryFirst.js", "src/platforms/submissions.js"]) {
+  for (const file of [
+    "src/shared/providers.js",
+    "src/promptBuilder.js",
+    "src/shared/settings.js",
+    "src/shared/tryFirst.js",
+    "src/shared/problemLog.js",
+    "src/platforms/submissions.js",
+    "src/logForm.js"
+  ]) {
     window.eval(read(file));
   }
   window.CPSidekick.platforms = {
@@ -72,7 +84,9 @@ const setup = async ({ stored = {}, live = false, seenAgoMs = null, latest } = {
       id: "test",
       matches: (url) => url.startsWith("https://judge.test/problem/"),
       extract: async () => PROBLEM,
+      name: "TestJudge",
       liveContest: async () => (typeof live === "function" ? live() : live),
+      logInfo: async () => ({ rating: 1200, tags: ["greedy"] }),
       ...(latest === undefined
         ? {}
         : {
@@ -117,7 +131,7 @@ test("main click asks with the current mode, in one click", async (t) => {
 });
 
 test("▾ opens the mode menu with all modes and the current one checked", async (t) => {
-  const { window, doc, el } = await setup({ stored: { mode: "intuition" }, seenAgoMs: 60 * 60000 });
+  const { window, doc, el } = await setup({ stored: { mode: "intuition" }, spentMs: 60 * 60000 });
   t.after(() => window.close());
   el.toggle.click();
   assert.equal(el.menu.hidden, false);
@@ -244,11 +258,11 @@ test("time rule: Solution is locked on a fresh problem; the button looks locked 
 });
 
 test("time rule: the minutes come from settings, and it unlocks when they're up", async (t) => {
-  const custom = await setup({ stored: { mode: "solution", solutionLockMinutes: 45 }, seenAgoMs: 5 * 60000 });
+  const custom = await setup({ stored: { mode: "solution", solutionLockMinutes: 45 }, spentMs: 5 * 60000 });
   t.after(() => custom.window.close());
   assert.equal(custom.el.main.textContent, "🔒 Solution · 40 min");
 
-  const later = await setup({ stored: { mode: "solution" }, seenAgoMs: 21 * 60000 });
+  const later = await setup({ stored: { mode: "solution" }, spentMs: 21 * 60000 });
   t.after(() => later.window.close());
   assert.equal(later.el.main.textContent, "Solution · Claude");
   assert.equal(later.el.root.dataset.locked, undefined);
@@ -287,7 +301,7 @@ test("submit rule: locked until your first submission, then unlocked and remembe
   const latest = { ok: true, code: "int main(){}", verdict: "Wrong answer" };
   const { window, el, local, openChats, settle } = await setup({
     stored: { mode: "solution", solutionUnlock: "submit" },
-    seenAgoMs: 60 * 60000,
+    spentMs: 60 * 60000,
     latest
   });
   t.after(() => window.close());
@@ -320,8 +334,8 @@ test("submit rule on a judge that can't check submissions falls back to the time
   assert.equal(el.main.textContent, "🔒 Solution · 20 min");
 });
 
-test("timer pill shows the time since the problem was first opened", async (t) => {
-  const { window, doc } = await setup({ seenAgoMs: (12 * 60 + 5) * 1000 });
+test("timer pill shows the time spent on the problem", async (t) => {
+  const { window, doc } = await setup({ spentMs: (12 * 60 + 5) * 1000 });
   t.after(() => window.close());
   const pill = doc.querySelector(".cp-sidekick-timer");
   assert.equal(pill.hidden, false);
@@ -354,4 +368,98 @@ test("running virtual contest: both halves are disabled", async (t) => {
   assert.equal(el.main.textContent, "AI off: virtual contest running");
   assert.equal(el.main.disabled, true);
   assert.equal(el.toggle.disabled, true);
+});
+
+// ---- Problem log ----
+
+const openLog = async (ctx) => {
+  ctx.el.toggle.click();
+  ctx.el.menu.querySelector("[data-action='log']").click();
+  await ctx.settle();
+  return ctx.doc.querySelector(".cp-sidekick-log");
+};
+
+test("📋 Log this problem: form prefilled from the page; Save stores a row with the title linked", async (t) => {
+  const ctx = await setup({ spentMs: 31 * 60000 + 5000 });
+  t.after(() => ctx.window.close());
+  // Ask twice in Hint first: "Help used".
+  ctx.el.main.click();
+  await ctx.settle();
+  ctx.el.main.click();
+  await ctx.settle();
+
+  const form = await openLog(ctx);
+  assert.ok(form, "form opens");
+  assert.equal(ctx.el.menu.hidden, true);
+  const link = form.querySelector(".cp-sidekick-log-summary a");
+  assert.equal(link.textContent, "Problem - 1A - TestJudge");
+  assert.equal(link.href, "https://judge.test/problem/A");
+  assert.match(form.querySelector(".cp-sidekick-log-summary span").textContent, /TestJudge · 1200/);
+
+  const field = (label) =>
+    Array.from(form.querySelectorAll(".cp-sidekick-log-field")).find((f) => f.querySelector(".cp-sidekick-log-label").textContent === label);
+  assert.equal(field("Duration (min)").querySelector("input").value, "31");
+  assert.equal(field("Help used").querySelector("input").value, "Hint ×2");
+  assert.equal(field("Judge tags"), undefined, "off by default");
+
+  Array.from(field("Status").querySelectorAll("button")).find((b) => b.textContent === "Solved").click();
+  field("Mistake").querySelector("textarea").value = "forgot long long";
+  field("Topic").querySelector("input").value = "greedy";
+  form.querySelector(".cp-sidekick-log-save").click();
+  await ctx.settle();
+
+  assert.equal(ctx.doc.querySelector(".cp-sidekick-log"), null, "closes after saving");
+  assert.equal(ctx.el.main.textContent, "Logged ✓");
+  const [row] = JSON.parse(JSON.stringify(ctx.local.problemLog));
+  assert.deepEqual(row.values.problem, { text: "Problem - 1A - TestJudge", url: "https://judge.test/problem/A" });
+  assert.equal(row.values.status, "Solved");
+  assert.equal(row.values.mistake, "forgot long long");
+  assert.equal(row.values.topic, "greedy");
+  assert.equal(row.values.rating, "1200");
+  assert.equal(row.values.duration, 31);
+  assert.equal(row.values.platform, "TestJudge");
+  assert.ok(ctx.sent.some((m) => m.type === "CP_SIDEKICK_LOG_FLUSH"), "asks the background to send it");
+});
+
+test("log: the button says whether the row reached the sheet", async (t) => {
+  const sent = await setup({ flushReply: { ok: true, connected: true, sent: 1 } });
+  t.after(() => sent.window.close());
+  (await openLog(sent)).querySelector(".cp-sidekick-log-save").click();
+  await sent.settle();
+  assert.equal(sent.el.main.textContent, "Logged ✓ Added to your sheet");
+
+  const queued = await setup({ flushReply: { ok: false, connected: true, error: "network" } });
+  t.after(() => queued.window.close());
+  (await openLog(queued)).querySelector(".cp-sidekick-log-save").click();
+  await queued.settle();
+  assert.match(queued.el.main.textContent, /it will retry/);
+});
+
+test("log: Escape closes an untouched form; site shortcuts don't see keys typed in it", async (t) => {
+  const ctx = await setup();
+  t.after(() => ctx.window.close());
+  let siteSawKey = false;
+  ctx.doc.addEventListener("keydown", () => (siteSawKey = true));
+  const form = await openLog(ctx);
+  form.querySelector("textarea").dispatchEvent(new ctx.window.KeyboardEvent("keydown", { key: "a", bubbles: true }));
+  assert.equal(siteSawKey, false);
+  form.dispatchEvent(new ctx.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(ctx.doc.querySelector(".cp-sidekick-log"), null);
+});
+
+test("timer pill: click pauses and resumes the clock", async (t) => {
+  const ctx = await setup({ spentMs: 5 * 60000 });
+  t.after(() => ctx.window.close());
+  const pill = ctx.doc.querySelector(".cp-sidekick-timer");
+  assert.equal(pill.tagName, "BUTTON");
+  assert.match(pill.textContent, /^⏱ 5:0\d$/);
+  pill.click();
+  await ctx.settle();
+  assert.match(pill.textContent, /^⏸ 5:0\d$/);
+  assert.equal(pill.getAttribute("aria-pressed"), "true");
+  assert.equal(ctx.local.tryFirst["test:judge.test/problem/A"].p, true);
+  pill.click();
+  await ctx.settle();
+  assert.match(pill.textContent, /^⏱/);
+  assert.equal(ctx.local.tryFirst["test:judge.test/problem/A"].p, undefined);
 });

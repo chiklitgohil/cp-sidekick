@@ -82,7 +82,12 @@
   let settings = { ...NS.settings.DEFAULTS };
   let platform = null;
   let currentUrl = "";
-  let liveContest = false;
+  // Contest check result: false (fine), "live", "virtual", or "unknown" (couldn't check:
+  // the button offers a retry and stays off until the check succeeds).
+  let contestState = false;
+  // "Try first" lock for Solution: when this problem was first opened, and whether a
+  // submission already unlocked it.
+  let lock = { key: null, firstSeen: undefined, unlocked: false };
   let busy = false;
   let messageTimer = null;
 
@@ -121,24 +126,88 @@
   const bar = document.createElement("div");
   bar.className = "cp-sidekick-bar";
   bar.append(button, toggle);
-  root.append(menu, bar);
+
+  // Timer pill, left of the button: time since this problem was first opened
+  // (remembered per problem, so it keeps counting across reloads). Left, not above
+  // (the ▾ menu opens upward) or inside (the label is busy enough): the row is
+  // pinned to the right, so the button never moves as the pill appears or grows.
+  // A quiet readout, not a control: role "timer" is not announced every second.
+  const timer = document.createElement("span");
+  timer.className = "cp-sidekick-timer";
+  timer.setAttribute("role", "timer");
+  timer.title = "Time since you first opened this problem";
+  timer.hidden = true;
+
+  const row = document.createElement("div");
+  row.className = "cp-sidekick-row";
+  row.append(timer, bar);
+  root.append(menu, row);
 
   const aiName = () => NS.providers.buttonName(settings.provider);
+
+  // How Solution unlocks here: "submit" needs a judge that can check your submissions
+  // (Codeforces, AtCoder, LeetCode); on the others the time rule applies.
+  const lockRule = () => (settings.solutionUnlock === "submit" && platform?.latestSubmission ? "submit" : "time");
+  // Milliseconds until Solution unlocks by time (0 = available).
+  const solutionLockMs = () =>
+    NS.tryFirst
+      ? NS.tryFirst.remainingMs({ firstSeen: lock.firstSeen, minutes: settings.solutionLockMinutes, unlocked: lock.unlocked })
+      : 0;
+  const lockMinutes = () => NS.tryFirst.minutesLeft(solutionLockMs());
+  const isLocked = (mode) => {
+    if (NS.resolveMode(mode) !== "solution" || !NS.tryFirst || lock.unlocked) return false;
+    return lockRule() === "submit" || solutionLockMs() > 0;
+  };
+  const lockedFor = () => (lockRule() === "submit" ? "until your first submission" : `for ${lockMinutes()} more min`);
+
+  const updateTimer = () => {
+    const show = Boolean(platform && NS.tryFirst && Number.isFinite(lock.firstSeen));
+    timer.hidden = !show;
+    if (show) {
+      const elapsed = NS.tryFirst.formatElapsed(Date.now() - lock.firstSeen);
+      timer.textContent = `⏱ ${elapsed}`;
+      timer.setAttribute("aria-label", `${elapsed} on this problem`);
+    }
+  };
+
+  const CONTEST_OFF = {
+    live: ["AI off: contest is live", "CP Sidekick is off while this contest is running. Please follow the contest's rules."],
+    virtual: ["AI off: virtual contest running", "CP Sidekick is off while your virtual participation in this contest is running."]
+  };
 
   const render = () => {
     root.hidden = !platform;
     if (!platform) closeMenu();
+    updateTimer();
     if (messageTimer) return;
-    if (liveContest) {
+    root.removeAttribute("data-locked");
+    if (CONTEST_OFF[contestState]) {
       closeMenu();
-      label.textContent = "AI off: contest is live";
-      button.title = "CP Sidekick is disabled while this contest is running.";
+      [label.textContent, button.title] = CONTEST_OFF[contestState];
       button.disabled = true;
+      toggle.disabled = true;
+      return;
+    }
+    if (contestState === "unknown") {
+      // Fail closed: no asking until we know the contest isn't live. Clicking retries.
+      closeMenu();
+      label.textContent = "Can't check contest status · Retry";
+      button.title = "CP Sidekick couldn't check whether this contest is running, so it's off for now. Click to check again.";
+      button.disabled = false;
       toggle.disabled = true;
       return;
     }
     button.disabled = false;
     toggle.disabled = false;
+    if (isLocked(settings.mode)) {
+      root.dataset.locked = "true";
+      label.textContent = lockRule() === "submit" ? "🔒 Solution · submit first" : `🔒 Solution · ${lockMinutes()} min`;
+      button.title =
+        lockRule() === "submit"
+          ? "Solution unlocks after your first submission for this problem. Already submitted? Click to check. Use ▾ for a hint meanwhile."
+          : `Solution unlocks after ${settings.solutionLockMinutes} minutes on this problem. Use ▾ for a hint meanwhile.`;
+      return;
+    }
     label.textContent = NS.buttonLabel(settings.mode, aiName());
     button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.promptModes[NS.resolveMode(settings.mode)].label}). Use ▾ to pick another mode.`;
   };
@@ -171,13 +240,25 @@
       item.setAttribute("aria-checked", String(id === current));
       item.dataset.mode = id;
 
+      // One line per mode: name and a short hint. The full description is the tooltip.
+      const locked = isLocked(id);
       const name = document.createElement("span");
       name.className = "cp-sidekick-item-name";
       name.textContent = mode.label;
       const desc = document.createElement("span");
       desc.className = "cp-sidekick-item-desc";
-      desc.textContent = mode.description;
+      desc.textContent = mode.hint || "";
+      item.title = mode.description;
       item.append(name, desc);
+      if (locked) {
+        const badge = document.createElement("span");
+        badge.className = "cp-sidekick-lock";
+        badge.textContent = lockRule() === "submit" ? "🔒 submit first" : `🔒 ${lockMinutes()} min`;
+        item.appendChild(badge);
+        item.dataset.locked = "true";
+        item.title = `Locked ${lockedFor()}. Try a hint first. ${mode.description}`;
+        item.setAttribute("aria-description", `Locked ${lockedFor()}`);
+      }
       menu.appendChild(item);
     });
 
@@ -250,13 +331,47 @@
     }
   };
 
+  // "submit" rule: unlocks once the judge shows a submission of yours for this problem.
+  const unlockBySubmission = async () => {
+    label.textContent = "Checking your submissions…";
+    const found = await platform.latestSubmission(document, location.href, { want: "latest" }).catch(() => null);
+    if (!found?.ok) return found || { ok: false };
+    lock = { ...lock, unlocked: true };
+    if (lock.key) NS.tryFirst.markUnlocked(lock.key);
+    return found;
+  };
+
+  // Returns true when Solution may be asked now; otherwise explains on the button.
+  const passLock = async (mode) => {
+    if (!isLocked(mode)) return true;
+    if (lockRule() === "time") {
+      flash(`Solution unlocks in ${lockMinutes()} min. Try a hint (▾) meanwhile.`);
+      return false;
+    }
+    const found = await unlockBySubmission();
+    if (found.ok) return true;
+    flash(
+      found.reason === "not-signed-in"
+        ? "Solution unlocks after your first submission. Sign in so it can be checked."
+        : "Solution unlocks after your first submission. Try a hint (▾) meanwhile."
+    );
+    return false;
+  };
+
   const onClick = async () => {
-    if (busy || liveContest || !platform) return;
+    if (busy || !platform) return;
+    if (contestState === "unknown") {
+      checkContest(currentUrl);
+      return;
+    }
+    if (contestState) return;
     busy = true;
     closeMenu();
     try {
       await settingsReady;
       const { mode, codeLanguage } = settings;
+
+      if (!(await passLock(mode))) return;
       // Fast: extractors cache network results from the prefetch on page load.
       const problem = await platform.extract(document, location.href, { codeLanguage });
       if (!problem.ok) {
@@ -267,19 +382,22 @@
       // Debug / Refine: attach the user's latest submission for this problem, if the
       // judge supports it and the setting is on. Fetched on click (never cached), so it's
       // always the newest. Anything that fails falls back to "paste your code".
+      // Hint also attaches your latest attempt when there is one, as context only:
+      // nothing is said when there's none, and it never waits for a paste.
       let submission = null;
       let attachNote = "";
+      const forHint = !NS.needsCode(mode);
       if (NS.needsCode(mode) && !settings.attachSubmission && platform.latestSubmission) {
         // Say so, otherwise it looks like attaching is broken.
         attachNote = ATTACH_NOTES.off;
-      } else if (NS.needsCode(mode) && settings.attachSubmission && platform.latestSubmission) {
-        label.textContent = "Getting your code…";
+      } else if (NS.usesCode(mode) && settings.attachSubmission && platform.latestSubmission) {
+        label.textContent = forHint ? "Looking for your attempt…" : "Getting your code…";
         const found = await platform
           .latestSubmission(document, location.href, { want: NS.submissions?.wantFor(mode) || "failing" })
           .catch(() => null);
         if (found?.ok) {
           submission = found;
-        } else {
+        } else if (!forHint) {
           attachNote = ATTACH_NOTES[found?.reason] || ATTACH_NOTES.default;
           console.info("[CP Sidekick] Code not attached:", found?.reason || "error", found?.detail || "");
         }
@@ -313,7 +431,7 @@
       if (result?.ok) {
         flash(
           submission
-            ? `Opened ${provider.label} with your code`
+            ? `Opened ${provider.label} with your ${forHint ? "attempt" : "code"}`
             : attachNote
               ? `Opened ${provider.label} (${attachNote})`
               : `Opened ${provider.label}`
@@ -333,12 +451,30 @@
     }
   };
 
+  // Normalizes what a platform's liveContest returns (true is the older "live").
+  const toContestState = (value) =>
+    value === true ? "live" : ["live", "virtual", "unknown"].includes(value) ? value : false;
+
+  const checkContest = (checkedUrl) => {
+    if (!platform?.liveContest) return;
+    if (contestState === "unknown") label.textContent = "Checking contest status…";
+    Promise.resolve(platform.liveContest(document, checkedUrl))
+      .then((value) => toContestState(value))
+      .catch(() => "unknown")
+      .then((state) => {
+        if (checkedUrl !== currentUrl) return;
+        contestState = state;
+        render();
+      });
+  };
+
   // Called on load and whenever the URL changes.
   const onUrlChange = () => {
     if (location.href === currentUrl) return;
     currentUrl = location.href;
     platform = findPlatform(currentUrl);
-    liveContest = false;
+    contestState = false;
+    lock = { key: null, firstSeen: undefined, unlocked: false };
     render();
     updateTheme();
     if (!platform) return;
@@ -348,13 +484,20 @@
     settingsReady
       .then(() => platform.extract(document, checkedUrl, { codeLanguage: settings.codeLanguage }))
       .catch(() => {});
-    Promise.resolve(platform.liveContest?.(document, checkedUrl))
-      .then((live) => {
-        if (checkedUrl !== currentUrl) return;
-        liveContest = Boolean(live);
-        render();
-      })
-      .catch(() => {});
+    checkContest(checkedUrl);
+
+    // Remember when this problem was first opened (for the Solution lock).
+    if (NS.tryFirst) {
+      const key = NS.tryFirst.problemKey(platform, checkedUrl);
+      NS.tryFirst
+        .recordSeen(key)
+        .then((seen) => {
+          if (checkedUrl !== currentUrl) return;
+          lock = { key, ...seen };
+          render();
+        })
+        .catch(() => {});
+    }
   };
 
   button.addEventListener("click", () => {
@@ -430,6 +573,13 @@
   onUrlChange();
   window.addEventListener("popstate", onUrlChange);
   setInterval(onUrlChange, URL_POLL_MS);
+  // Ticks the timer pill every second, and the lock countdown every 30 seconds.
+  let ticks = 0;
+  setInterval(() => {
+    updateTimer();
+    ticks = (ticks + 1) % 30;
+    if (ticks === 0 && !busy && platform) render();
+  }, 1000);
 
   // Re-check the theme when the site switches theme (class/style/data attributes),
   // when stylesheets are added (e.g. Dark Reader), or when the OS theme changes.

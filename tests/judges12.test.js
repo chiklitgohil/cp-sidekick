@@ -115,7 +115,7 @@ test("CodeChef: live contest from the contest API (unix seconds), practice never
   const during = { time: { start: 1000, end: 2000, current: 1500 } };
   const after = { time: { start: 1000, end: 2000, current: 2500 } };
   const calls = [];
-  assert.equal(await codechef.liveContest(null, contestUrl, { fetchImpl: jsonFetch(during, calls) }), true);
+  assert.equal(await codechef.liveContest(null, contestUrl, { fetchImpl: jsonFetch(during, calls) }), "live");
   assert.equal(calls[0], "https://www.codechef.com/api/contests/START200D");
 
   codechef._clearCache();
@@ -123,7 +123,7 @@ test("CodeChef: live contest from the contest API (unix seconds), practice never
 
   codechef._clearCache();
   const noCurrent = { time: { start: 1000, end: 2000 } };
-  assert.equal(await codechef.liveContest(null, contestUrl, { fetchImpl: jsonFetch(noCurrent), now: 1500 * 1000 }), true);
+  assert.equal(await codechef.liveContest(null, contestUrl, { fetchImpl: jsonFetch(noCurrent), now: 1500 * 1000 }), "live");
 
   assert.equal(await codechef.liveContest(null, CC_URL, { fetchImpl: jsonFetch(during) }), false, "practice");
 
@@ -131,5 +131,7 @@ test("CodeChef: live contest from the contest API (unix seconds), practice never
   const failing = async () => {
     throw new Error("offline");
   };
-  assert.equal(await codechef.liveContest(null, contestUrl, { fetchImpl: failing }), false, "fails open");
+  assert.equal(await codechef.liveContest(null, contestUrl, { fetchImpl: failing }), "unknown", "fails closed");
+  // A retry after an "unknown" asks again (the failure isn't cached).
+  assert.equal(await codechef.liveContest(null, contestUrl, { fetchImpl: jsonFetch(after) }), false, "retry");
 });

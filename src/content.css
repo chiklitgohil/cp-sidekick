@@ -28,6 +28,12 @@
   --sk-menu-hover: #f2f6f5;
   --sk-accent: #0f766e;
   --sk-radius: 4px;
+  /* Locked Solution: a dimmed, dashed "not yet" look. */
+  --sk-locked-bg: #eef2f1;
+  --sk-locked-text: #4a5f5d;
+  --sk-locked-edge: #6f8784;
+  --sk-badge-bg: #fdecc8;
+  --sk-badge-text: #7c4a03;
 
   position: fixed;
   right: 16px;
@@ -50,6 +56,52 @@
   --sk-menu-line: #5b7774;
   --sk-menu-hover: #1f2f2d;
   --sk-accent: #2dd4bf;
+  --sk-locked-bg: #1a2524;
+  --sk-locked-text: #a3b8b5;
+  --sk-locked-edge: #5b7774;
+  --sk-badge-bg: #3b2a0c;
+  --sk-badge-text: #fcd34d;
+}
+
+/* ---- Row: timer pill + split button ---- */
+
+#cp-sidekick .cp-sidekick-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* A status readout, so it should not look like a second button: no button fill
+   or button shadow, muted text, a hairline edge, slightly shorter than the button
+   and centred on it. Still opaque, so it stays readable over any page. */
+#cp-sidekick .cp-sidekick-timer {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--sk-menu-line) 55%, transparent);
+  border-radius: 999px;
+  background: var(--sk-menu-bg);
+  color: var(--sk-menu-muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+
+#cp-sidekick .cp-sidekick-timer[hidden] {
+  display: none;
+}
+
+/* On very narrow windows the button gets the room. */
+@media (max-width: 420px) {
+  #cp-sidekick .cp-sidekick-timer {
+    display: none;
+  }
 }
 
 /* ---- The split button ---- */
@@ -121,6 +173,18 @@
   color: #cbd5e1;
 }
 
+/* Locked Solution as the default mode: dimmed and dashed, so it reads as "not yet". */
+#cp-sidekick[data-locked="true"] .cp-sidekick-main:not(:disabled) {
+  border: 1px dashed var(--sk-locked-edge);
+  border-right: 0;
+  background: var(--sk-locked-bg);
+  color: var(--sk-locked-text);
+}
+
+#cp-sidekick[data-locked="true"] .cp-sidekick-main:hover:not(:disabled) {
+  background: var(--sk-menu-hover);
+}
+
 /* ---- The mode menu (opens upward) ---- */
 
 #cp-sidekick .cp-sidekick-menu {
@@ -128,7 +192,7 @@
   right: 0;
   bottom: calc(100% + 6px);
   display: block;
-  width: 290px;
+  width: 280px;
   max-height: calc(100vh - 90px);
   overflow-y: auto;
   padding: 4px;
@@ -153,7 +217,7 @@
 #cp-sidekick .cp-sidekick-more {
   display: block;
   width: 100%;
-  padding: 7px 8px 7px 10px;
+  padding: 6px 8px 6px 10px;
   border-left: 3px solid transparent;
   border-radius: var(--sk-radius);
   color: var(--sk-menu-text);
@@ -175,8 +239,16 @@
   background: var(--sk-menu-hover);
 }
 
+/* One line per mode: name, short hint, and (for a locked Solution) a badge on the right. */
+#cp-sidekick .cp-sidekick-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
 #cp-sidekick .cp-sidekick-item-name {
-  display: block;
+  display: inline;
+  flex: none;
   color: inherit;
   font-weight: 700;
 }
@@ -187,12 +259,45 @@
 }
 
 #cp-sidekick .cp-sidekick-item-desc {
-  display: block;
-  margin-top: 1px;
+  display: inline;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   color: var(--sk-menu-muted);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Locked Solution in the menu: dimmed, with an amber "Locked" badge. */
+#cp-sidekick .cp-sidekick-item[data-locked="true"] {
+  border: 1px dashed var(--sk-locked-edge);
+  border-left-width: 3px;
+  background: var(--sk-locked-bg);
+  opacity: 0.8;
+}
+
+#cp-sidekick .cp-sidekick-item[data-locked="true"] .cp-sidekick-item-name {
+  color: var(--sk-locked-text);
+}
+
+#cp-sidekick .cp-sidekick-item[data-locked="true"] .cp-sidekick-item-desc {
+  font-style: italic;
+}
+
+#cp-sidekick .cp-sidekick-lock {
+  display: inline-block;
+  flex: none;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: var(--sk-radius);
+  background: var(--sk-badge-bg);
+  color: var(--sk-badge-text);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
 }
 
 #cp-sidekick .cp-sidekick-more {

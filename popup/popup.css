@@ -340,6 +340,7 @@ legend + .row {
 
 .switch:focus-visible,
 select:focus-visible,
+.minutes input:focus-visible,
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--accent);
@@ -356,6 +357,52 @@ select {
   color: var(--text);
   font: inherit;
   cursor: pointer;
+}
+
+/* Step 1's "🔒 Solution unlocks after [20] min on a problem" line. */
+.unlock-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.unlock-line label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.unlock-line select {
+  padding: 2px 4px;
+  font-size: 12px;
+}
+
+/* "20 min" field next to the Solution unlock rule. */
+.minutes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.minutes[hidden] {
+  display: none;
+}
+
+.minutes input {
+  width: 48px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .ghost {

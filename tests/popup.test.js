@@ -118,10 +118,15 @@ test("popup: 6 mode tiles, 4 AI choices, preview and description follow the sele
   assert.equal(saved.mode, "debug");
 });
 
-test("popup: attach is only active for Debug and Refine", async () => {
-  const { doc, pick } = await loadPopup({ mode: "hints" });
+test("popup: attach is active for Hint, Debug and Refine only", async () => {
+  const { doc, pick } = await loadPopup({ mode: "understand" });
   assert.equal(doc.getElementById("attachSubmission").disabled, true);
   assert.equal(doc.getElementById("attachRow").classList.contains("disabled"), true);
+  pick("mode", "hints");
+  assert.equal(doc.getElementById("attachSubmission").disabled, false);
+  assert.match(doc.getElementById("attachNote").textContent, /latest attempt/);
+  pick("mode", "intuition");
+  assert.equal(doc.getElementById("attachSubmission").disabled, true);
   pick("mode", "refine");
   assert.equal(doc.getElementById("attachSubmission").disabled, false);
 });
@@ -157,4 +162,33 @@ test("welcome tab shows the steps", async () => {
   const { doc } = await loadPopup({}, { search: "?welcome=1" });
   assert.equal(doc.getElementById("welcome").hidden, false);
   assert.ok(doc.body.classList.contains("tab"));
+});
+
+test("popup: Solution unlocks by time (minutes field) or by first submission; no 'off'", async () => {
+  const { window, doc, saved } = await loadPopup();
+  const rule = doc.getElementById("solutionUnlock");
+  const minutes = doc.getElementById("solutionLockMinutes");
+  const field = doc.getElementById("lockMinutesField");
+  const change = (el, value) => {
+    el.value = value;
+    el.dispatchEvent(new window.Event("change", { bubbles: true }));
+  };
+  assert.deepEqual(Array.from(rule.options).map((o) => o.value), ["time", "submit"]);
+  assert.equal(rule.value, "time");
+  assert.equal(minutes.value, "20");
+  assert.equal(field.hidden, false);
+
+  change(minutes, "45");
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(saved.solutionLockMinutes, 45);
+  change(minutes, "0");
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(saved.solutionLockMinutes, 1, "clamped");
+  assert.equal(minutes.value, "1");
+
+  change(rule, "submit");
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(saved.solutionUnlock, "submit");
+  assert.equal(field.hidden, true);
+  assert.match(doc.getElementById("unlockLine").title, /CSES and CodeChef/);
 });

@@ -33,6 +33,17 @@
         <legend><span class="step-no">1</span> How should it help? <span class="legend-hint" aria-hidden="true">fewer spoilers → full answer</span></legend>
         <div id="modes" class="tiles" role="radiogroup" aria-label="Help mode"></div>
         <p id="modeDesc" class="desc" aria-live="polite"></p>
+        <p class="unlock-line" id="unlockLine">
+          <label for="solutionUnlock">🔒 Solution unlocks</label>
+          <select id="solutionUnlock" aria-label="When Solution unlocks">
+            <option value="time">after</option>
+            <option value="submit">on first submit</option>
+          </select>
+          <span class="minutes" id="lockMinutesField">
+            <input type="number" id="solutionLockMinutes" min="1" max="240" step="1" inputmode="numeric" aria-label="Minutes on a problem before Solution unlocks">
+            <span>min</span>
+          </span>
+        </p>
       </fieldset>
 
       <!-- 2. AI assistant. -->

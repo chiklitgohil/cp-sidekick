@@ -17,6 +17,10 @@
     attachRow: $("attachRow"),
     attachNote: $("attachNote"),
     codeLanguage: $("codeLanguage"),
+    solutionUnlock: $("solutionUnlock"),
+    unlockLine: $("unlockLine"),
+    solutionLockMinutes: $("solutionLockMinutes"),
+    lockMinutesField: $("lockMinutesField"),
     shortcutState: $("shortcutState"),
     shortcutNote: $("shortcutNote"),
     shortcutButton: $("shortcutButton"),
@@ -137,14 +141,27 @@
     els.providerNote.hidden = !provider.note;
     els.providerNote.textContent = provider.note || "";
 
-    // Attach: only Debug and Refine use it. Kept visible (so it's discoverable), dimmed otherwise.
-    els.attachRow.classList.toggle("disabled", !codeMode);
-    els.attach.disabled = !codeMode;
-    els.attachNote.textContent = codeMode ? "Your newest code here, when you're signed in." : "Used by Debug and Refine.";
-    els.attachRow.title = "Codeforces, AtCoder and LeetCode: Debug adds your newest failing submission, Refine your newest accepted one.";
+    // Attach: Hint, Debug and Refine use it. Kept visible (so it's discoverable), dimmed otherwise.
+    const attachMode = NS.usesCode(modeId);
+    els.attachRow.classList.toggle("disabled", !attachMode);
+    els.attach.disabled = !attachMode;
+    els.attachNote.textContent = !attachMode
+      ? "Used by Hint, Debug and Refine."
+      : codeMode
+        ? "Your newest code here, when you're signed in."
+        : "Your latest attempt, if any, to aim the hints.";
+    els.attachRow.title =
+      "Codeforces, AtCoder and LeetCode: Hint adds your latest attempt (if any) to aim its nudges, Debug your newest failing submission, Refine your newest accepted one.";
 
     // Auto-send: Google AI Mode always runs right away; Debug/Refine without attached
     // code always wait for the user's paste.
+    // Solution lock: the minutes field only matters for the time rule.
+    const byTime = current.solutionUnlock === "time";
+    els.lockMinutesField.hidden = !byTime;
+    els.unlockLine.title = byTime
+      ? "Solution stays locked on each problem until you've spent this long on it. A nudge to try first."
+      : `Checked when you click Solution. CSES and CodeChef can't be checked, so they unlock after ${current.solutionLockMinutes} min.`;
+
     els.autoSend.disabled = urlHandoff || (codeMode && !current.attachSubmission);
     els.autoSendRow.classList.toggle("disabled", els.autoSend.disabled);
     els.autoSendNote.textContent = urlHandoff
@@ -206,6 +223,9 @@
     });
     els.codeLanguage.value = settings.codeLanguage;
 
+    els.solutionUnlock.value = settings.solutionUnlock;
+    els.solutionLockMinutes.value = String(settings.solutionLockMinutes);
+
     render();
 
     document.addEventListener("change", (event) => {
@@ -215,6 +235,13 @@
       else if (target.id === "autoSend") save({ autoSend: target.checked });
       else if (target.id === "attachSubmission") save({ attachSubmission: target.checked });
       else if (target.id === "codeLanguage") save({ codeLanguage: target.value });
+      else if (target.id === "solutionUnlock") save({ solutionUnlock: target.value });
+      else if (target.id === "solutionLockMinutes") {
+        // Any whole number of minutes from 1 to 240; out-of-range values are clamped.
+        const minutes = NS.settings.clampMinutes(target.value) ?? current.solutionLockMinutes;
+        target.value = String(minutes);
+        save({ solutionLockMinutes: minutes });
+      }
     });
   });
 

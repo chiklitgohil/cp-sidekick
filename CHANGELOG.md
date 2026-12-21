@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.0 (2026-12-21)
+
+Shaped by feedback from the competitive programming community: CP Sidekick is for practice and upsolving, and it should nudge you to try first.
+
+### Added
+
+- **Hint sees your attempt.** If you've already submitted something on Codeforces, AtCoder or LeetCode, Hint attaches your latest attempt so its nudges aim at where your thinking goes wrong. It's told not to fix your code or point out the exact bug, and the failing test isn't included. With no attempt (or on CSES and CodeChef) Hint works as before, and it never waits for a paste. Uses the "Attach my latest submission" setting.
+- **Try first: Solution is locked until you've tried.** In settings, right under the mode tiles ("🔒 Solution unlocks …"), pick the rule:
+  - **After a set time:** any number of minutes on the problem (1 to 240, 20 by default).
+  - **After my first submission:** checked on Codeforces, AtCoder and LeetCode when you click. CSES and CodeChef can't be checked, so they use the time rule.
+
+  While locked, the button turns dimmed and dashed ("🔒 Solution · 12 min" or "🔒 Solution · submit first"), and Solution in the ▾ menu is dimmed and dashed, with an amber "🔒 12 min" badge. Hint and the other modes are always available.
+- **Tidier mode menu:** one line per mode (name and a short hint, such as "Hint · one nudge at a time"), with the full description in the tooltip. It's about half as tall.
+- **Timer pill:** a ⏱ pill next to the button shows how long since you first opened the problem. It's remembered per problem, so it keeps counting after a reload. It's styled as a quiet readout rather than a second button, sits left of the button so the button never moves, and hides on very narrow windows.
+- **Codeforces virtual contests:** the button switches off during your running virtual participation, detected from your own submissions once you've submitted in it.
+
+### Changed
+
+- **The contest check fails closed.** If CP Sidekick can't check whether a contest is running (for example a network error, or the contest info is missing), the button stays off and shows "Can't check contest status · Retry" instead of allowing it. Applies to Codeforces, AtCoder, LeetCode and CodeChef contest pages.
+- **Honest wording:** the README and store listing describe the contest check as a reminder to follow contest rules, not anti-cheat, since it runs in your browser.
+- Privacy policy updated: when you first opened each problem is kept on your device for the Solution lock, and Codeforces contest pages check your own submission list (not your code) for virtual contests.
+
+### Developer
+
+- `liveContest` now returns `false`, `"live"`, `"virtual"` or `"unknown"`. Platforms can provide `problemKey(url)`. The lock lives in `src/shared/tryFirst.js`.
+
 ## 1.2.0 (2026-12-04)
 
 ### Added

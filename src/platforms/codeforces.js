@@ -5,7 +5,11 @@
 //     id, name,
 //     matches(url)            -> boolean: is this a problem page?
 //     extract(doc, url)       -> Promise<problem | { ok: false, reason }>
-//     liveContest(doc, url)   -> Promise<boolean>: is a contest for this problem running now?
+//     liveContest(doc, url)   -> Promise<false | "live" | "virtual" | "unknown">:
+//                                false = practice is fine; "live" = the contest is running;
+//                                "virtual" = your virtual participation is running;
+//                                "unknown" = couldn't check (the button stays off until a retry).
+//     problemKey(url)         -> optional stable id for the problem (used by the Solution lock)
 //   }
 // Add the file to the judge content_scripts entry in manifest.json.
 (function () {
@@ -119,12 +123,54 @@
     return Number(match[1]);
   };
 
-  // The background script checks the public contest.list API (cached, fails open).
-  const liveContest = async (_doc, url) => {
+  // Signed-in handle from the header ("Enter | Register" when signed out).
+  const signedInHandle = (doc) =>
+    doc?.querySelector?.(".lang-chooser a[href^='/profile/']")?.getAttribute("href")?.split("/profile/")[1] || null;
+
+  // A running virtual participation in this contest, from your own submissions:
+  // each one made during a virtual contest carries participantType "VIRTUAL" and the
+  // participation's start time. So it's detected from your first submission on; before
+  // that there is no public signal (contest.standings can't be filtered by handle).
+  // Best effort: any error means "not detected".
+  const virtualRunning = async (doc, url, id, durationSeconds, { fetchImpl, now = Date.now() } = {}) => {
+    if (!/\/contest\/\d+\//i.test(url || "") || !Number.isFinite(durationSeconds)) return false;
+    const handle = signedInHandle(doc);
+    if (!handle) return false;
+    try {
+      const doFetch = fetchImpl || NS.pageFetch || globalThis.fetch;
+      const origin = new URL(url).origin;
+      const res = await doFetch(`${origin}/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=100`, {
+        credentials: "include"
+      });
+      const json = await res.json();
+      if (json?.status !== "OK" || !Array.isArray(json.result)) return false;
+      const nowSec = now / 1000;
+      return json.result.some((s) => {
+        const author = s?.author;
+        const start = Number(author?.startTimeSeconds);
+        return (
+          s.contestId === id &&
+          author?.participantType === "VIRTUAL" &&
+          Number.isFinite(start) &&
+          nowSec >= start &&
+          nowSec < start + durationSeconds
+        );
+      });
+    } catch (_error) {
+      return false;
+    }
+  };
+
+  // The background script checks the public contest.list API (cached). If it can't be
+  // reached, the answer is "unknown" and the page keeps the button off (fails closed).
+  const liveContest = async (doc, url, options = {}) => {
     const id = contestId(url);
     if (!id || !NS.sendMessage) return false;
     const status = await NS.sendMessage({ type: NS.MSG.CONTEST_STATUS, contestId: id });
-    return Boolean(status?.live);
+    if (!status?.known) return "unknown";
+    if (status.live) return "live";
+    if (await virtualRunning(doc, url, id, status.durationSeconds, options)) return "virtual";
+    return false;
   };
 
   // ---- Latest submission (Debug / Refine) ----
@@ -176,8 +222,7 @@
     const ref = problemRef(url);
     if (!ref) return S.fail("not-a-problem");
 
-    // Signed-in handle from the header ("Enter | Register" when signed out).
-    const handle = doc.querySelector(".lang-chooser a[href^='/profile/']")?.getAttribute("href")?.split("/profile/")[1];
+    const handle = signedInHandle(doc);
     const csrf = doc.querySelector("meta[name='X-Csrf-Token']")?.getAttribute("content");
     if (!handle || !csrf) return S.fail("not-signed-in");
 
@@ -228,6 +273,11 @@
     contestId,
     liveContest,
     latestSubmission,
+    problemKey: (url) => {
+      const ref = problemRef(url);
+      return ref ? `${ref.contestId}${ref.index}` : null;
+    },
+    _virtualRunning: virtualRunning,
     extract: async (doc, url) => extract(doc, url),
     _problemRef: problemRef
   };

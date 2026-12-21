@@ -123,7 +123,8 @@
     name: "CSES",
     matches: (url) => TASK_URL.test(url || ""),
     extract: async (doc, url) => extract(doc, url),
-    liveContest: async () => false
+    liveContest: async () => false,
+    problemKey: (url) => /\/task\/(\d+)/i.exec(url || "")?.[1] || null
   };
 
   if (typeof module !== "undefined") module.exports = NS.platforms.cses;

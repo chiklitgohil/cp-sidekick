@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.0 (2026-12-21)
+
+Shaped by feedback from the competitive programming community: CP Sidekick is for practice and upsolving, and it should nudge you to try first.
+
+### Added
+
+- **Try first: Solution is locked until you've tried.** It unlocks after 20 minutes on the problem, or as soon as you've submitted it once (Codeforces, AtCoder and LeetCode check your submissions when you click). The button and the ▾ menu show how long is left; Hint and the other modes are always available. Change it or turn it off in settings under "Unlock Solution after" (off, 10, 20 or 30 minutes).
+- **Codeforces virtual contests:** the button switches off during your running virtual participation, detected from your own submissions once you've submitted in it.
+
+### Changed
+
+- **The contest check fails closed.** If CP Sidekick can't check whether a contest is running (for example a network error, or the contest info is missing), the button stays off and shows "Can't check contest status · Retry" instead of allowing it. Applies to Codeforces, AtCoder, LeetCode and CodeChef contest pages.
+- **Honest wording:** the README and store listing describe the contest check as a reminder to follow contest rules, not anti-cheat, since it runs in your browser.
+- Privacy policy updated: when you first opened each problem is kept on your device for the Solution lock, and Codeforces contest pages check your own submission list (not your code) for virtual contests.
+
+### Developer
+
+- `liveContest` now returns `false`, `"live"`, `"virtual"` or `"unknown"`. Platforms can provide `problemKey(url)`. The lock lives in `src/shared/tryFirst.js`.
+
 ## 1.2.0 (2026-12-04)
 
 ### Added

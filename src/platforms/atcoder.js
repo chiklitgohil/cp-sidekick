@@ -219,7 +219,16 @@
     name: "AtCoder",
     matches: (url) => TASK_URL.test(url || ""),
     extract: async (doc, url) => extract(doc, url),
-    liveContest: async (doc) => isLive(contestWindow(doc || document)),
+    // No contest times on the page means it couldn't be checked: "unknown" (fails closed).
+    liveContest: async (doc) => {
+      const window = contestWindow(doc || document);
+      if (window.start === null || window.end === null) return "unknown";
+      return isLive(window) ? "live" : false;
+    },
+    problemKey: (url) => {
+      const m = TASK_PARTS.exec(url || "");
+      return m ? `${m[1]}/${m[2]}`.toLowerCase() : null;
+    },
     latestSubmission,
     contestWindow,
     isLive

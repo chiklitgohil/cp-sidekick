@@ -158,3 +158,17 @@ test("welcome tab shows the steps", async () => {
   assert.equal(doc.getElementById("welcome").hidden, false);
   assert.ok(doc.body.classList.contains("tab"));
 });
+
+test("popup: 'Unlock Solution after' offers off/10/20/30 minutes and saves a number", async () => {
+  const { window, doc, saved } = await loadPopup();
+  const select = doc.getElementById("solutionLock");
+  assert.deepEqual(
+    Array.from(select.options).map((o) => o.value),
+    ["0", "10", "20", "30"]
+  );
+  assert.equal(select.value, "20");
+  select.value = "0";
+  select.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(saved.solutionLock, 0);
+});

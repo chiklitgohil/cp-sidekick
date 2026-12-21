@@ -17,6 +17,7 @@
     attachRow: $("attachRow"),
     attachNote: $("attachNote"),
     codeLanguage: $("codeLanguage"),
+    solutionLock: $("solutionLock"),
     shortcutState: $("shortcutState"),
     shortcutNote: $("shortcutNote"),
     shortcutButton: $("shortcutButton"),
@@ -206,6 +207,14 @@
     });
     els.codeLanguage.value = settings.codeLanguage;
 
+    NS.settings.SOLUTION_LOCK_OPTIONS.forEach((minutes) => {
+      const option = document.createElement("option");
+      option.value = String(minutes);
+      option.textContent = minutes ? `${minutes} minutes` : "Right away (off)";
+      els.solutionLock.appendChild(option);
+    });
+    els.solutionLock.value = String(settings.solutionLock);
+
     render();
 
     document.addEventListener("change", (event) => {
@@ -215,6 +224,7 @@
       else if (target.id === "autoSend") save({ autoSend: target.checked });
       else if (target.id === "attachSubmission") save({ attachSubmission: target.checked });
       else if (target.id === "codeLanguage") save({ codeLanguage: target.value });
+      else if (target.id === "solutionLock") save({ solutionLock: Number(target.value) });
     });
   });
 

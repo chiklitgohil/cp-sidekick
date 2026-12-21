@@ -105,7 +105,7 @@ test("nothing available yet asks the user to retry", async () => {
   assert.match(result.reason, /try again/);
 });
 
-test("live contest check uses the contest info API and fails open", async () => {
+test("live contest check uses the contest info API and fails closed", async () => {
   const contestUrl = "https://leetcode.com/contest/weekly-contest-400/problems/minimum-number-of-chairs/";
   const info = { contest: { start_time: 1717295400, duration: 5400 } };
   const calls = [];
@@ -114,7 +114,7 @@ test("live contest check uses the contest info API and fails open", async () => 
     return { ok: true, json: async () => info };
   };
 
-  assert.equal(await leetcode.liveContest(null, contestUrl, { fetchImpl, now: 1717295400 * 1000 + 60000 }), true);
+  assert.equal(await leetcode.liveContest(null, contestUrl, { fetchImpl, now: 1717295400 * 1000 + 60000 }), "live");
   assert.equal(await leetcode.liveContest(null, contestUrl, { fetchImpl, now: (1717295400 + 5400) * 1000 }), false);
   assert.equal(calls.length, 1, "contest info is cached");
   assert.equal(calls[0], "https://leetcode.com/contest/api/info/weekly-contest-400/");
@@ -125,5 +125,10 @@ test("live contest check uses the contest info API and fails open", async () => 
   const failing = async () => {
     throw new Error("offline");
   };
-  assert.equal(await leetcode.liveContest(null, contestUrl, { fetchImpl: failing }), false);
+  assert.equal(await leetcode.liveContest(null, contestUrl, { fetchImpl: failing }), "unknown", "fails closed");
+  assert.equal(
+    await leetcode.liveContest(null, contestUrl, { fetchImpl, now: (1717295400 + 5400) * 1000 }),
+    false,
+    "a retry asks again"
+  );
 });

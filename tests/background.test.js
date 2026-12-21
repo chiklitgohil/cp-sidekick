@@ -118,7 +118,33 @@ test("parseLiveContestIds picks contests in the CODING phase", () => {
   assert.equal(parseLiveContestIds({ status: "FAILED" }), null);
 });
 
-test("contest status: live, not live, and fail-open on network error", async () => {
+test("contest status includes the contest's length (for virtual contests); unknown isn't cached", async () => {
+  const realFetch = global.fetch;
+  _memory.delete("contests:live");
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    if (calls === 1) throw new Error("offline");
+    return {
+      ok: true,
+      json: async () => ({ status: "OK", result: [{ id: 2000, phase: "FINISHED", durationSeconds: 7200 }] })
+    };
+  };
+  try {
+    assert.deepEqual(await handleMessage({ type: MSG.CONTEST_STATUS, contestId: 2000 }), { live: false, known: false });
+    assert.deepEqual(await handleMessage({ type: MSG.CONTEST_STATUS, contestId: 2000 }), {
+      live: false,
+      known: true,
+      durationSeconds: 7200
+    });
+    assert.equal(calls, 2, "the failed fetch was retried, not cached");
+  } finally {
+    global.fetch = realFetch;
+    _memory.delete("contests:live");
+  }
+});
+
+test("contest status: live, not live, and unknown on network error", async () => {
   const realFetch = global.fetch;
   let calls = 0;
   global.fetch = async () => {

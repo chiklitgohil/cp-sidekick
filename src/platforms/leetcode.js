@@ -152,8 +152,12 @@
     const info = await contestCache.get(parts.contestSlug);
     const start = Number(info?.contest?.start_time) * 1000;
     const duration = Number(info?.contest?.duration) * 1000;
-    if (!Number.isFinite(start) || !Number.isFinite(duration) || duration <= 0) return false; // fail open
-    return now >= start && now < start + duration;
+    if (!Number.isFinite(start) || !Number.isFinite(duration) || duration <= 0) {
+      // Couldn't check: the button stays off until a retry succeeds (fails closed).
+      contestCache.delete(parts.contestSlug);
+      return "unknown";
+    }
+    return now >= start && now < start + duration ? "live" : false;
   };
 
   // ---- Latest submission (Debug / Refine) ----
@@ -234,6 +238,7 @@
     extract,
     liveContest,
     latestSubmission,
+    problemKey: (url) => parseUrl(url)?.slug?.toLowerCase() || null,
     _clearCache: () => {
       questionCache.clear();
       contestCache.clear();

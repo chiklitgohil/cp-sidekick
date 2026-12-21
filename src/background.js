@@ -138,6 +138,16 @@ const parseLiveContestIds = (json) => {
   return json.result.filter((c) => c.phase === "CODING").map((c) => c.id);
 };
 
+// Contest lengths (seconds) by id, so a running virtual participation can be detected.
+const parseContestDurations = (json) => {
+  if (json?.status !== "OK" || !Array.isArray(json.result)) return {};
+  const durations = {};
+  json.result.forEach((c) => {
+    if (Number.isFinite(c?.id) && Number.isFinite(c?.durationSeconds)) durations[c.id] = c.durationSeconds;
+  });
+  return durations;
+};
+
 const fetchLiveContestIds = async () => {
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), CONTEST_FETCH_TIMEOUT_MS) : null;
@@ -147,7 +157,9 @@ const fetchLiveContestIds = async () => {
       signal: controller?.signal
     });
     if (!response.ok) return null;
-    return parseLiveContestIds(await response.json());
+    const json = await response.json();
+    const ids = parseLiveContestIds(json);
+    return ids ? { ids, durations: parseContestDurations(json) } : null;
   } catch (_error) {
     return null;
   } finally {
@@ -161,12 +173,16 @@ const contestStatus = async (message) => {
 
   let cache = await storeGet("contests:live");
   if (!cache || Date.now() - cache.fetchedAt > CONTEST_CACHE_TTL_MS) {
-    const ids = await fetchLiveContestIds();
-    if (!ids) return { live: false, known: false }; // fail open: never block on a network error
-    cache = { ids, fetchedAt: Date.now() };
+    const list = await fetchLiveContestIds();
+    // Unknown: the page keeps the button off until a retry succeeds (fails closed).
+    if (!list) return { live: false, known: false };
+    cache = { ids: list.ids, durations: list.durations, fetchedAt: Date.now() };
     await storeSet("contests:live", cache);
   }
-  return { live: cache.ids.includes(contestId), known: true };
+  const status = { live: cache.ids.includes(contestId), known: true };
+  const duration = cache.durations?.[contestId];
+  if (Number.isFinite(duration)) status.durationSeconds = duration;
+  return status;
 };
 
 // Full settings page in a tab, next to the problem (from the page button's menu).
@@ -236,5 +252,5 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
 });
 
 if (typeof module !== "undefined") {
-  module.exports = { MSG, handleMessage, forwardCommand, parseLiveContestIds, PENDING_TTL_MS, _memory: memory };
+  module.exports = { MSG, handleMessage, forwardCommand, parseLiveContestIds, parseContestDurations, PENDING_TTL_MS, _memory: memory };
 }

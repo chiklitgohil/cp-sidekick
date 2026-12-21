@@ -82,7 +82,12 @@
   let settings = { ...NS.settings.DEFAULTS };
   let platform = null;
   let currentUrl = "";
-  let liveContest = false;
+  // Contest check result: false (fine), "live", "virtual", or "unknown" (couldn't check:
+  // the button offers a retry and stays off until the check succeeds).
+  let contestState = false;
+  // "Try first" lock for Solution: when this problem was first opened, and whether a
+  // submission already unlocked it.
+  let lock = { key: null, firstSeen: undefined, unlocked: false };
   let busy = false;
   let messageTimer = null;
 
@@ -125,20 +130,46 @@
 
   const aiName = () => NS.providers.buttonName(settings.provider);
 
+  // Milliseconds until Solution unlocks on this problem (0 = available).
+  const solutionLockMs = () =>
+    NS.tryFirst
+      ? NS.tryFirst.remainingMs({ firstSeen: lock.firstSeen, minutes: settings.solutionLock, unlocked: lock.unlocked })
+      : 0;
+  const lockMinutes = () => NS.tryFirst.minutesLeft(solutionLockMs());
+  const isLocked = (mode) => NS.resolveMode(mode) === "solution" && solutionLockMs() > 0;
+
+  const CONTEST_OFF = {
+    live: ["AI off: contest is live", "CP Sidekick is off while this contest is running. Please follow the contest's rules."],
+    virtual: ["AI off: virtual contest running", "CP Sidekick is off while your virtual participation in this contest is running."]
+  };
+
   const render = () => {
     root.hidden = !platform;
     if (!platform) closeMenu();
     if (messageTimer) return;
-    if (liveContest) {
+    if (CONTEST_OFF[contestState]) {
       closeMenu();
-      label.textContent = "AI off: contest is live";
-      button.title = "CP Sidekick is disabled while this contest is running.";
+      [label.textContent, button.title] = CONTEST_OFF[contestState];
       button.disabled = true;
+      toggle.disabled = true;
+      return;
+    }
+    if (contestState === "unknown") {
+      // Fail closed: no asking until we know the contest isn't live. Clicking retries.
+      closeMenu();
+      label.textContent = "Can't check contest status · Retry";
+      button.title = "CP Sidekick couldn't check whether this contest is running, so it's off for now. Click to check again.";
+      button.disabled = false;
       toggle.disabled = true;
       return;
     }
     button.disabled = false;
     toggle.disabled = false;
+    if (isLocked(settings.mode)) {
+      label.textContent = `Solution locked · ${lockMinutes()} min`;
+      button.title = `Solution unlocks after ${settings.solutionLock} minutes on this problem, or once you've submitted it. Use ▾ for a hint meanwhile.`;
+      return;
+    }
     label.textContent = NS.buttonLabel(settings.mode, aiName());
     button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.promptModes[NS.resolveMode(settings.mode)].label}). Use ▾ to pick another mode.`;
   };
@@ -171,12 +202,16 @@
       item.setAttribute("aria-checked", String(id === current));
       item.dataset.mode = id;
 
+      const locked = isLocked(id);
       const name = document.createElement("span");
       name.className = "cp-sidekick-item-name";
-      name.textContent = mode.label;
+      name.textContent = locked ? `${mode.label} 🔒` : mode.label;
       const desc = document.createElement("span");
       desc.className = "cp-sidekick-item-desc";
-      desc.textContent = mode.description;
+      desc.textContent = locked
+        ? `Unlocks in ${lockMinutes()} min, or once you've submitted. Try first!`
+        : mode.description;
+      if (locked) item.dataset.locked = "true";
       item.append(name, desc);
       menu.appendChild(item);
     });
@@ -250,13 +285,34 @@
     }
   };
 
+  // Solution is locked by time: a submission for this problem unlocks it now.
+  const unlockBySubmission = async () => {
+    if (!platform.latestSubmission) return false;
+    label.textContent = "Checking your submissions…";
+    const found = await platform.latestSubmission(document, location.href, { want: "latest" }).catch(() => null);
+    if (!found?.ok) return false;
+    lock = { ...lock, unlocked: true };
+    if (lock.key) NS.tryFirst.markUnlocked(lock.key);
+    return true;
+  };
+
   const onClick = async () => {
-    if (busy || liveContest || !platform) return;
+    if (busy || !platform) return;
+    if (contestState === "unknown") {
+      checkContest(currentUrl);
+      return;
+    }
+    if (contestState) return;
     busy = true;
     closeMenu();
     try {
       await settingsReady;
       const { mode, codeLanguage } = settings;
+
+      if (isLocked(mode) && !(await unlockBySubmission())) {
+        flash(`Solution unlocks in ${lockMinutes()} min, or once you submit. Try a hint (▾) meanwhile.`);
+        return;
+      }
       // Fast: extractors cache network results from the prefetch on page load.
       const problem = await platform.extract(document, location.href, { codeLanguage });
       if (!problem.ok) {
@@ -333,12 +389,30 @@
     }
   };
 
+  // Normalizes what a platform's liveContest returns (true is the older "live").
+  const toContestState = (value) =>
+    value === true ? "live" : ["live", "virtual", "unknown"].includes(value) ? value : false;
+
+  const checkContest = (checkedUrl) => {
+    if (!platform?.liveContest) return;
+    if (contestState === "unknown") label.textContent = "Checking contest status…";
+    Promise.resolve(platform.liveContest(document, checkedUrl))
+      .then((value) => toContestState(value))
+      .catch(() => "unknown")
+      .then((state) => {
+        if (checkedUrl !== currentUrl) return;
+        contestState = state;
+        render();
+      });
+  };
+
   // Called on load and whenever the URL changes.
   const onUrlChange = () => {
     if (location.href === currentUrl) return;
     currentUrl = location.href;
     platform = findPlatform(currentUrl);
-    liveContest = false;
+    contestState = false;
+    lock = { key: null, firstSeen: undefined, unlocked: false };
     render();
     updateTheme();
     if (!platform) return;
@@ -348,13 +422,20 @@
     settingsReady
       .then(() => platform.extract(document, checkedUrl, { codeLanguage: settings.codeLanguage }))
       .catch(() => {});
-    Promise.resolve(platform.liveContest?.(document, checkedUrl))
-      .then((live) => {
-        if (checkedUrl !== currentUrl) return;
-        liveContest = Boolean(live);
-        render();
-      })
-      .catch(() => {});
+    checkContest(checkedUrl);
+
+    // Remember when this problem was first opened (for the Solution lock).
+    if (NS.tryFirst) {
+      const key = NS.tryFirst.problemKey(platform, checkedUrl);
+      NS.tryFirst
+        .recordSeen(key)
+        .then((seen) => {
+          if (checkedUrl !== currentUrl) return;
+          lock = { key, ...seen };
+          render();
+        })
+        .catch(() => {});
+    }
   };
 
   button.addEventListener("click", () => {
@@ -430,6 +511,10 @@
   onUrlChange();
   window.addEventListener("popstate", onUrlChange);
   setInterval(onUrlChange, URL_POLL_MS);
+  // Keeps the Solution lock's countdown current.
+  setInterval(() => {
+    if (!busy && platform) render();
+  }, 30000);
 
   // Re-check the theme when the site switches theme (class/style/data attributes),
   // when stylesheets are added (e.g. Dark Reader), or when the OS theme changes.

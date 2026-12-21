@@ -22,7 +22,7 @@ One click on a problem page opens ChatGPT, Claude, Gemini or Google AI Mode with
 - **Six ways to help**, from "give away nothing" to "full solution": Understand, Hint, Intuition, Debug, Refine, Solution.
 - **Your AI opens next to the problem** with the statement, samples, limits and (for Debug/Refine) your latest submission already in the prompt.
 
-It is not an AI solver. Like rubber-duck debugging, the point is that *you* find the answer. Tags, ratings and editorials are never sent, and the button turns itself off during live contests.
+It is not an AI solver. Like rubber-duck debugging, the point is that *you* find the answer. Tags, ratings and editorials are never sent, **Solution stays locked until you've tried** (20 minutes on the problem or one submission, adjustable), and the button switches off on live contest problems.
 
 ## Install
 
@@ -63,7 +63,7 @@ Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+
 | **Intuition** | The key observations and how to discover the approach, without code. |
 | **Debug** | For code that fails (WA, TLE, RE): points to the bug, gives a breaking test, lists edge cases. |
 | **Refine** | For code that works: a better algorithm if one exists, cleaner code, and *why* each change is better. |
-| **Solution** | The full approach, proof sketch, complexity and reference code, for after you've tried. |
+| **Solution** | The full approach, proof sketch, complexity and reference code. Locked until you've spent 20 minutes on the problem or submitted it (change or turn off in settings). |
 
 **Debug and Refine attach your code** on Codeforces, AtCoder and LeetCode when you're signed in: your newest failing (Debug) or accepted (Refine) submission, plus the failing test on Codeforces and LeetCode. Elsewhere, the prompt ends with `My code:` so you can paste it.
 
@@ -71,14 +71,18 @@ Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+
 
 - No backend, no account, no API keys, no analytics.
 - Problem text goes only to the AI site you choose, in a tab you can see.
-- Your own latest submission is read only on your click in Debug/Refine, and you can turn that off.
+- Your own latest submission is read only on your click in Debug/Refine (you can turn that off), or to unlock Solution early.
+- On Codeforces contest pages, your own submission list (not your code) is checked to notice a running virtual contest.
+- When you first opened each problem is kept on your device, for the Solution lock.
 - On AI sites the extension does nothing unless that tab was opened by your click. It never reads your conversations.
 
 Full policy: [PRIVACY.md](PRIVACY.md).
 
 ## Live contests
 
-While a contest is running, the button is disabled on that contest's problems ("AI off: contest is live") on Codeforces, AtCoder, LeetCode and CodeChef. Please follow the rules of every contest, platform and school you take part in.
+CP Sidekick is meant for practice and upsolving. While a contest is running, the button is off on that contest's problems on Codeforces, AtCoder, LeetCode and CodeChef, and on Codeforces also during your own virtual contest. If it can't check, it stays off until you retry.
+
+**This is a reminder, not anti-cheat.** It runs in your browser, so anyone determined can get around it, just as anyone can copy a problem into a chat by hand. Please follow the rules of every contest, platform and school you take part in.
 
 ## More details
 
@@ -126,13 +130,13 @@ Problem tags, ratings and editorials are never included, so they can't spoil the
 <details>
 <summary><b>Live-contest detection</b></summary>
 
-- **Codeforces:** rounds in the coding phase, from the public `contest.list` API, cached for 10 minutes.
+- **Codeforces:** rounds in the coding phase, from the public `contest.list` API, cached for 10 minutes. **Virtual contests:** detected from your own submissions once you've submitted at least once in it (Codeforces offers no other signal to extensions).
 - **AtCoder:** the contest's start and end times on the task page. Permanent practice contests are ignored.
 - **LeetCode:** weekly and biweekly contest problem pages, from LeetCode's contest info.
 - **CodeChef:** contest problem pages (for example Starters), from CodeChef's contest times. Practice problems are never blocked.
 - **CSES:** no rated contests, so never blocked.
 
-If a check can't be completed (network error), the button stays enabled. Gym and virtual participation are not detected.
+If a check can't be completed (for example a network error), the button stays off and shows **Retry**. Gym contests are not checked.
 
 </details>
 

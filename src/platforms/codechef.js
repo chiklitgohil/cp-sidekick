@@ -117,10 +117,14 @@
     const time = (await contestCache.get(parts.contest))?.time;
     const start = Number(time?.start);
     const end = Number(time?.end);
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return false; // fail open
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+      // Couldn't check: the button stays off until a retry succeeds (fails closed).
+      contestCache.delete(parts.contest);
+      return "unknown";
+    }
     // Prefer CodeChef's own clock when given (unix seconds).
     const current = Number.isFinite(Number(time.current)) ? Number(time.current) : now / 1000;
-    return current >= start && current < end;
+    return current >= start && current < end ? "live" : false;
   };
 
   NS.platforms.codechef = {
@@ -129,6 +133,7 @@
     matches: (url) => Boolean(parseUrl(url)),
     extract,
     liveContest,
+    problemKey: (url) => parseUrl(url)?.code || null,
     _markdownToText: markdownToText,
     _clearCache: () => {
       problemCache.clear();

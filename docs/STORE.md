@@ -73,7 +73,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > • Intuition: the key observations, no code
 > • Debug: your failing code (attached automatically when you're signed in) to find the bug and a test that breaks it
 > • Refine: your working code for a better approach, cleaner code, and why
-> • Solution: for when you've already tried
+> • Solution: the full answer, unlocked once you've spent 20 minutes on the problem or submitted it
 >
 > WORKS WITH YOUR AI
 > ChatGPT, Claude, Gemini or Google AI Mode. Choose once in settings; no dialogs on every click. The button text always tells you what will happen, and it adapts to light and dark sites.
@@ -81,8 +81,8 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > CLEAN PROMPTS
 > Statements, input/output formats, constraints, samples and notes are extracted cleanly, with math kept as LaTeX. Problem tags and ratings are never included, so nothing is spoiled.
 >
-> RESPECTS CONTESTS
-> The button turns itself off while a Codeforces, AtCoder, LeetCode or CodeChef contest is running.
+> FOR PRACTICE, NOT CONTESTS
+> The button switches off on live contest problems (Codeforces, AtCoder, LeetCode, CodeChef) and during your Codeforces virtual contests. It's a reminder to follow contest rules, not anti-cheat.
 >
 > SHORTCUT
 > Alt+K (Mac: Control+Shift+K) does the same as clicking the button.
@@ -120,9 +120,9 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission) and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
+| `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission, Solution lock), when each problem was first opened (for the Solution lock, on the device only), and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
 | `clipboardWrite` | Copies the prompt to the clipboard as a backup, so the user can paste it if the AI site's page has changed. |
-| Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. In Debug/Refine mode, on the user's click, reads the user's own latest submission for that problem (with their existing sign-in) to include their code. |
+| Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. On contest pages, when the user is signed in, reads the user's own recent submission list (not code) to detect a running virtual contest. In Debug/Refine mode, on the user's click, reads the user's own latest submission for that problem (with their existing sign-in) to include their code. |
 | Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. In Debug/Refine mode, on the user's click, reads the user's own latest submission for that task. |
 | Host: `leetcode.com` | Reads the problem from LeetCode (the same API the page uses), and contest times for the live-contest check. LeetCode is a single-page app, so the script runs on the site and only shows its button on problem pages. In Debug/Refine mode, on the user's click, reads the user's own latest submission. |
 | Host: `cses.fi` | Reads the task statement on CSES task pages. |

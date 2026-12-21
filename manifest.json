@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CP Sidekick",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "One click from a Codeforces, AtCoder, LeetCode, CSES or CodeChef problem to learning-first AI help: ChatGPT, Claude, Gemini, Google.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -55,6 +55,7 @@
         "src/shared/providers.js",
         "src/promptBuilder.js",
         "src/shared/settings.js",
+        "src/shared/tryFirst.js",
         "src/platforms/domText.js",
         "src/platforms/submissions.js",
         "src/platforms/codeforces.js",

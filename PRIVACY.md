@@ -18,7 +18,7 @@ CP Sidekick is a browser extension that turns a competitive programming problem 
 | Contest schedule | The Codeforces public API, the AtCoder task page, the LeetCode and CodeChef contest APIs | To disable the button while a contest for that problem is running |
 | The name of the language selected in LeetCode's code editor | The LeetCode problem page | To include matching starter code |
 | **Your own latest submission for this problem** (code, language, verdict, and the failing test when the judge shows it) | Codeforces, AtCoder or LeetCode, using your existing sign-in there | Only when you click in **Debug** or **Refine** mode with "Attach my latest submission" on (the default), to include your code in the prompt |
-| **Whether you've submitted this problem** | Codeforces, AtCoder or LeetCode, using your existing sign-in there | Only when you click **Solution** while it's still locked, to unlock it early if you've already submitted |
+| **Whether you've submitted this problem** | Codeforces, AtCoder or LeetCode, using your existing sign-in there | Only if you chose "unlock Solution after my first submission", and only when you click **Solution** while it's locked |
 | **Your own recent submission list on Codeforces** (contest, time and participation type, not your code) | The Codeforces API, using your existing sign-in | When you open a problem on a `/contest/…` page while signed in, to switch the button off during your running virtual contest |
 | Your Codeforces handle | The Codeforces page header | To look up your submissions |
 

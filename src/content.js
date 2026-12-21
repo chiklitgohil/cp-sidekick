@@ -126,17 +126,41 @@
   const bar = document.createElement("div");
   bar.className = "cp-sidekick-bar";
   bar.append(button, toggle);
-  root.append(menu, bar);
+
+  // Timer pill, left of the button: time since this problem was first opened
+  // (remembered per problem, so it keeps counting across reloads).
+  const timer = document.createElement("span");
+  timer.className = "cp-sidekick-timer";
+  timer.title = "Time since you first opened this problem";
+  timer.hidden = true;
+
+  const row = document.createElement("div");
+  row.className = "cp-sidekick-row";
+  row.append(timer, bar);
+  root.append(menu, row);
 
   const aiName = () => NS.providers.buttonName(settings.provider);
 
-  // Milliseconds until Solution unlocks on this problem (0 = available).
+  // How Solution unlocks here: "submit" needs a judge that can check your submissions
+  // (Codeforces, AtCoder, LeetCode); on the others the time rule applies.
+  const lockRule = () => (settings.solutionUnlock === "submit" && platform?.latestSubmission ? "submit" : "time");
+  // Milliseconds until Solution unlocks by time (0 = available).
   const solutionLockMs = () =>
     NS.tryFirst
-      ? NS.tryFirst.remainingMs({ firstSeen: lock.firstSeen, minutes: settings.solutionLock, unlocked: lock.unlocked })
+      ? NS.tryFirst.remainingMs({ firstSeen: lock.firstSeen, minutes: settings.solutionLockMinutes, unlocked: lock.unlocked })
       : 0;
   const lockMinutes = () => NS.tryFirst.minutesLeft(solutionLockMs());
-  const isLocked = (mode) => NS.resolveMode(mode) === "solution" && solutionLockMs() > 0;
+  const isLocked = (mode) => {
+    if (NS.resolveMode(mode) !== "solution" || !NS.tryFirst || lock.unlocked) return false;
+    return lockRule() === "submit" || solutionLockMs() > 0;
+  };
+  const lockedFor = () => (lockRule() === "submit" ? "until your first submission" : `for ${lockMinutes()} more min`);
+
+  const updateTimer = () => {
+    const show = Boolean(platform && NS.tryFirst && Number.isFinite(lock.firstSeen));
+    timer.hidden = !show;
+    if (show) timer.textContent = `⏱ ${NS.tryFirst.formatElapsed(Date.now() - lock.firstSeen)}`;
+  };
 
   const CONTEST_OFF = {
     live: ["AI off: contest is live", "CP Sidekick is off while this contest is running. Please follow the contest's rules."],
@@ -146,7 +170,9 @@
   const render = () => {
     root.hidden = !platform;
     if (!platform) closeMenu();
+    updateTimer();
     if (messageTimer) return;
+    root.removeAttribute("data-locked");
     if (CONTEST_OFF[contestState]) {
       closeMenu();
       [label.textContent, button.title] = CONTEST_OFF[contestState];
@@ -166,8 +192,12 @@
     button.disabled = false;
     toggle.disabled = false;
     if (isLocked(settings.mode)) {
-      label.textContent = `Solution locked · ${lockMinutes()} min`;
-      button.title = `Solution unlocks after ${settings.solutionLock} minutes on this problem, or once you've submitted it. Use ▾ for a hint meanwhile.`;
+      root.dataset.locked = "true";
+      label.textContent = lockRule() === "submit" ? "🔒 Solution · submit first" : `🔒 Solution · ${lockMinutes()} min`;
+      button.title =
+        lockRule() === "submit"
+          ? "Solution unlocks after your first submission for this problem. Already submitted? Click to check. Use ▾ for a hint meanwhile."
+          : `Solution unlocks after ${settings.solutionLockMinutes} minutes on this problem. Use ▾ for a hint meanwhile.`;
       return;
     }
     label.textContent = NS.buttonLabel(settings.mode, aiName());
@@ -205,13 +235,20 @@
       const locked = isLocked(id);
       const name = document.createElement("span");
       name.className = "cp-sidekick-item-name";
-      name.textContent = locked ? `${mode.label} 🔒` : mode.label;
+      name.textContent = mode.label;
+      if (locked) {
+        const badge = document.createElement("span");
+        badge.className = "cp-sidekick-lock";
+        badge.textContent = "🔒 Locked";
+        name.appendChild(badge);
+      }
       const desc = document.createElement("span");
       desc.className = "cp-sidekick-item-desc";
-      desc.textContent = locked
-        ? `Unlocks in ${lockMinutes()} min, or once you've submitted. Try first!`
-        : mode.description;
-      if (locked) item.dataset.locked = "true";
+      desc.textContent = locked ? `Locked ${lockedFor()}. Try a hint first.` : mode.description;
+      if (locked) {
+        item.dataset.locked = "true";
+        item.setAttribute("aria-description", `Locked ${lockedFor()}`);
+      }
       item.append(name, desc);
       menu.appendChild(item);
     });
@@ -285,15 +322,31 @@
     }
   };
 
-  // Solution is locked by time: a submission for this problem unlocks it now.
+  // "submit" rule: unlocks once the judge shows a submission of yours for this problem.
   const unlockBySubmission = async () => {
-    if (!platform.latestSubmission) return false;
     label.textContent = "Checking your submissions…";
     const found = await platform.latestSubmission(document, location.href, { want: "latest" }).catch(() => null);
-    if (!found?.ok) return false;
+    if (!found?.ok) return found || { ok: false };
     lock = { ...lock, unlocked: true };
     if (lock.key) NS.tryFirst.markUnlocked(lock.key);
-    return true;
+    return found;
+  };
+
+  // Returns true when Solution may be asked now; otherwise explains on the button.
+  const passLock = async (mode) => {
+    if (!isLocked(mode)) return true;
+    if (lockRule() === "time") {
+      flash(`Solution unlocks in ${lockMinutes()} min. Try a hint (▾) meanwhile.`);
+      return false;
+    }
+    const found = await unlockBySubmission();
+    if (found.ok) return true;
+    flash(
+      found.reason === "not-signed-in"
+        ? "Solution unlocks after your first submission. Sign in so it can be checked."
+        : "Solution unlocks after your first submission. Try a hint (▾) meanwhile."
+    );
+    return false;
   };
 
   const onClick = async () => {
@@ -309,10 +362,7 @@
       await settingsReady;
       const { mode, codeLanguage } = settings;
 
-      if (isLocked(mode) && !(await unlockBySubmission())) {
-        flash(`Solution unlocks in ${lockMinutes()} min, or once you submit. Try a hint (▾) meanwhile.`);
-        return;
-      }
+      if (!(await passLock(mode))) return;
       // Fast: extractors cache network results from the prefetch on page load.
       const problem = await platform.extract(document, location.href, { codeLanguage });
       if (!problem.ok) {
@@ -511,10 +561,13 @@
   onUrlChange();
   window.addEventListener("popstate", onUrlChange);
   setInterval(onUrlChange, URL_POLL_MS);
-  // Keeps the Solution lock's countdown current.
+  // Ticks the timer pill every second, and the lock countdown every 30 seconds.
+  let ticks = 0;
   setInterval(() => {
-    if (!busy && platform) render();
-  }, 30000);
+    updateTimer();
+    ticks = (ticks + 1) % 30;
+    if (ticks === 0 && !busy && platform) render();
+  }, 1000);
 
   // Re-check the theme when the site switches theme (class/style/data attributes),
   // when stylesheets are added (e.g. Dark Reader), or when the OS theme changes.

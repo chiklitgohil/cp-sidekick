@@ -62,13 +62,22 @@
           <input type="checkbox" class="switch" id="attachSubmission">
         </label>
 
-        <label class="row" for="solutionLock" title="Solution stays locked until you've spent this long on a problem, or have submitted it. A nudge to try first, not a hard lock.">
+        <div class="row" title="Solution stays locked on each problem until you've tried. A nudge to try first, not a hard lock.">
           <span class="row-text">
-            <span class="row-title">Unlock Solution after</span>
-            <span class="row-note">Or once you've submitted.</span>
+            <label class="row-title" for="solutionUnlock">🔒 Unlock Solution</label>
+            <span class="row-note" id="solutionUnlockNote"></span>
           </span>
-          <select id="solutionLock"></select>
-        </label>
+          <span class="row-controls">
+            <select id="solutionUnlock" aria-label="When Solution unlocks">
+              <option value="time">After a set time</option>
+              <option value="submit">After my first submission</option>
+            </select>
+            <span class="minutes" id="lockMinutesField">
+              <input type="number" id="solutionLockMinutes" min="1" max="240" step="1" inputmode="numeric" aria-label="Minutes before Solution unlocks">
+              <span aria-hidden="true">min</span>
+            </span>
+          </span>
+        </div>
 
         <label class="row" for="codeLanguage" title="The language the AI writes code in, and LeetCode starter code.">
           <span class="row-title">Code language</span>

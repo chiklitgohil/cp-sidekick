@@ -30,12 +30,21 @@ const leetcode = require("../src/platforms/leetcode.js");
 const cses = require("../src/platforms/cses.js");
 const codechef = require("../src/platforms/codechef.js");
 
-test("solutionLock setting: 20 minutes by default, only offered values are kept", () => {
-  assert.equal(settings.DEFAULTS.solutionLock, 20);
-  assert.equal(settings.sanitize({}).solutionLock, 20);
-  assert.equal(settings.sanitize({ solutionLock: 0 }).solutionLock, 0);
-  assert.equal(settings.sanitize({ solutionLock: "30" }).solutionLock, 30);
-  assert.equal(settings.sanitize({ solutionLock: 7 }).solutionLock, 20);
+test("Solution unlock settings: by time (20 min) by default; no 'off'; minutes clamped to 1-240", () => {
+  assert.equal(settings.DEFAULTS.solutionUnlock, "time");
+  assert.equal(settings.DEFAULTS.solutionLockMinutes, 20);
+  assert.equal(settings.sanitize({ solutionUnlock: "submit" }).solutionUnlock, "submit");
+  assert.equal(settings.sanitize({ solutionUnlock: "off" }).solutionUnlock, "time");
+  assert.equal(settings.sanitize({ solutionLockMinutes: "45" }).solutionLockMinutes, 45);
+  assert.equal(settings.sanitize({ solutionLockMinutes: 0 }).solutionLockMinutes, 1);
+  assert.equal(settings.sanitize({ solutionLockMinutes: 999 }).solutionLockMinutes, 240);
+  assert.equal(settings.sanitize({ solutionLockMinutes: "abc" }).solutionLockMinutes, 20);
+});
+
+test("timer pill format", () => {
+  assert.equal(tryFirst.formatElapsed(0), "0:00");
+  assert.equal(tryFirst.formatElapsed(65 * 1000), "1:05");
+  assert.equal(tryFirst.formatElapsed((3600 + 2 * 60 + 9) * 1000), "1:02:09");
 });
 
 test("problem keys: the same problem under different URLs shares one key", () => {

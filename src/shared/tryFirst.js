@@ -1,5 +1,6 @@
-// "Try first": the Solution mode stays locked until you've spent some time on the
-// problem (settings.solutionLock minutes) or have submitted it at least once.
+// "Try first": the Solution mode stays locked until you've tried. Depending on
+// settings.solutionUnlock: after settings.solutionLockMinutes on the problem ("time"),
+// or after your first submission for it ("submit").
 //
 // Remembers when each problem was first opened, in chrome.storage.local:
 //   "tryFirst" -> { "<platform>:<key>": { t: firstOpenedMs, u?: true (unlocked) } }
@@ -9,9 +10,6 @@
 
   const STORAGE_KEY = "tryFirst";
   const MAX_ENTRIES = 500;
-  // Minutes offered in settings; 0 = off.
-  const LOCK_OPTIONS = [0, 10, 20, 30];
-  const DEFAULT_LOCK = 20;
 
   // Stable id for a problem: the platform's own key when it has one (so
   // /problemset/problem/1/A and /contest/1/problem/A match), else the URL path.
@@ -42,6 +40,15 @@
 
   // Whole minutes for display, rounded up ("1 min" until the very end).
   const minutesLeft = (ms) => Math.max(1, Math.ceil(ms / 60000));
+
+  // Time since the problem was first opened, for the timer pill: "4:05", "1:02:09".
+  const formatElapsed = (ms) => {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+  };
 
   const storage = () => {
     try {
@@ -102,7 +109,7 @@
     await writeAll(prune(entries));
   };
 
-  NS.tryFirst = { LOCK_OPTIONS, DEFAULT_LOCK, STORAGE_KEY, MAX_ENTRIES, problemKey, remainingMs, minutesLeft, prune, recordSeen, markUnlocked };
+  NS.tryFirst = { STORAGE_KEY, MAX_ENTRIES, problemKey, remainingMs, minutesLeft, formatElapsed, prune, recordSeen, markUnlocked };
 
   if (typeof module !== "undefined") module.exports = NS.tryFirst;
 })();

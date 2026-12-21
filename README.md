@@ -22,7 +22,7 @@ One click on a problem page opens ChatGPT, Claude, Gemini or Google AI Mode with
 - **Six ways to help**, from "give away nothing" to "full solution": Understand, Hint, Intuition, Debug, Refine, Solution.
 - **Your AI opens next to the problem** with the statement, samples, limits and (for Debug/Refine) your latest submission already in the prompt.
 
-It is not an AI solver. Like rubber-duck debugging, the point is that *you* find the answer. Tags, ratings and editorials are never sent, **Solution stays locked until you've tried** (20 minutes on the problem or one submission, adjustable), and the button switches off on live contest problems.
+It is not an AI solver. Like rubber-duck debugging, the point is that *you* find the answer. Tags, ratings and editorials are never sent, **Solution stays locked until you've tried** (after a time you choose, 20 minutes by default, or after your first submission), and the button switches off on live contest problems. A small ⏱ timer next to the button shows how long you've been on the problem.
 
 ## Install
 
@@ -63,7 +63,7 @@ Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+
 | **Intuition** | The key observations and how to discover the approach, without code. |
 | **Debug** | For code that fails (WA, TLE, RE): points to the bug, gives a breaking test, lists edge cases. |
 | **Refine** | For code that works: a better algorithm if one exists, cleaner code, and *why* each change is better. |
-| **Solution** | The full approach, proof sketch, complexity and reference code. Locked until you've spent 20 minutes on the problem or submitted it (change or turn off in settings). |
+| **Solution** | The full approach, proof sketch, complexity and reference code. Locked until you've tried: after a set number of minutes on the problem (20 by default), or after your first submission. You choose the rule and the minutes in settings. |
 
 **Debug and Refine attach your code** on Codeforces, AtCoder and LeetCode when you're signed in: your newest failing (Debug) or accepted (Refine) submission, plus the failing test on Codeforces and LeetCode. Elsewhere, the prompt ends with `My code:` so you can paste it.
 

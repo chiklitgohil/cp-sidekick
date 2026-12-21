@@ -17,7 +17,10 @@
     attachRow: $("attachRow"),
     attachNote: $("attachNote"),
     codeLanguage: $("codeLanguage"),
-    solutionLock: $("solutionLock"),
+    solutionUnlock: $("solutionUnlock"),
+    solutionUnlockNote: $("solutionUnlockNote"),
+    solutionLockMinutes: $("solutionLockMinutes"),
+    lockMinutesField: $("lockMinutesField"),
     shortcutState: $("shortcutState"),
     shortcutNote: $("shortcutNote"),
     shortcutButton: $("shortcutButton"),
@@ -146,6 +149,13 @@
 
     // Auto-send: Google AI Mode always runs right away; Debug/Refine without attached
     // code always wait for the user's paste.
+    // Solution lock: the minutes field only matters for the time rule.
+    const byTime = current.solutionUnlock === "time";
+    els.lockMinutesField.hidden = !byTime;
+    els.solutionUnlockNote.textContent = byTime
+      ? `After ${current.solutionLockMinutes} min on a problem.`
+      : `Checked when you click. CSES and CodeChef use ${current.solutionLockMinutes} min.`;
+
     els.autoSend.disabled = urlHandoff || (codeMode && !current.attachSubmission);
     els.autoSendRow.classList.toggle("disabled", els.autoSend.disabled);
     els.autoSendNote.textContent = urlHandoff
@@ -207,13 +217,8 @@
     });
     els.codeLanguage.value = settings.codeLanguage;
 
-    NS.settings.SOLUTION_LOCK_OPTIONS.forEach((minutes) => {
-      const option = document.createElement("option");
-      option.value = String(minutes);
-      option.textContent = minutes ? `${minutes} minutes` : "Right away (off)";
-      els.solutionLock.appendChild(option);
-    });
-    els.solutionLock.value = String(settings.solutionLock);
+    els.solutionUnlock.value = settings.solutionUnlock;
+    els.solutionLockMinutes.value = String(settings.solutionLockMinutes);
 
     render();
 
@@ -224,7 +229,13 @@
       else if (target.id === "autoSend") save({ autoSend: target.checked });
       else if (target.id === "attachSubmission") save({ attachSubmission: target.checked });
       else if (target.id === "codeLanguage") save({ codeLanguage: target.value });
-      else if (target.id === "solutionLock") save({ solutionLock: Number(target.value) });
+      else if (target.id === "solutionUnlock") save({ solutionUnlock: target.value });
+      else if (target.id === "solutionLockMinutes") {
+        // Any whole number of minutes from 1 to 240; out-of-range values are clamped.
+        const minutes = NS.settings.clampMinutes(target.value) ?? current.solutionLockMinutes;
+        target.value = String(minutes);
+        save({ solutionLockMinutes: minutes });
+      }
     });
   });
 

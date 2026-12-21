@@ -73,7 +73,9 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > • Intuition: the key observations, no code
 > • Debug: your failing code (attached automatically when you're signed in) to find the bug and a test that breaks it
 > • Refine: your working code for a better approach, cleaner code, and why
-> • Solution: the full answer, unlocked once you've spent 20 minutes on the problem or submitted it
+> • Solution: the full answer, unlocked once you've tried (after a time you choose, or after your first submission)
+>
+> A small timer next to the button shows how long you've been on the problem.
 >
 > WORKS WITH YOUR AI
 > ChatGPT, Claude, Gemini or Google AI Mode. Choose once in settings; no dialogs on every click. The button text always tells you what will happen, and it adapts to light and dark sites.

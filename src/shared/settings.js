@@ -5,8 +5,16 @@
   // Languages offered for "Code language". "" means no preference.
   const CODE_LANGUAGES = ["C++", "Python", "Java", "C", "C#", "JavaScript", "Go", "Rust", "Kotlin"];
 
-  // "Try first": minutes on a problem before Solution unlocks (0 = off). A submission unlocks it sooner.
-  const SOLUTION_LOCK_OPTIONS = [0, 10, 20, 30];
+  // "Try first": Solution unlocks either after a set time on the problem ("time"),
+  // or after your first submission for it ("submit"). There's no "off".
+  const SOLUTION_UNLOCK = ["time", "submit"];
+  const LOCK_MINUTES = { min: 1, max: 240 };
+
+  const clampMinutes = (value) => {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return null;
+    return Math.min(LOCK_MINUTES.max, Math.max(LOCK_MINUTES.min, n));
+  };
 
   const DEFAULTS = Object.freeze({
     provider: "chatgpt",
@@ -17,8 +25,9 @@
     codeLanguage: "",
     // Debug / Refine: attach the user's latest submission for this problem.
     attachSubmission: true,
-    // Solution stays locked for this many minutes on a problem, or until you submit.
-    solutionLock: 20
+    // How Solution unlocks on a problem, and after how many minutes in "time" mode.
+    solutionUnlock: "time",
+    solutionLockMinutes: 20
   });
 
   const sanitize = (raw = {}) => ({
@@ -28,7 +37,8 @@
     autoSend: typeof raw.autoSend === "boolean" ? raw.autoSend : DEFAULTS.autoSend,
     codeLanguage: CODE_LANGUAGES.includes(raw.codeLanguage) ? raw.codeLanguage : DEFAULTS.codeLanguage,
     attachSubmission: typeof raw.attachSubmission === "boolean" ? raw.attachSubmission : DEFAULTS.attachSubmission,
-    solutionLock: SOLUTION_LOCK_OPTIONS.includes(Number(raw.solutionLock)) ? Number(raw.solutionLock) : DEFAULTS.solutionLock
+    solutionUnlock: SOLUTION_UNLOCK.includes(raw.solutionUnlock) ? raw.solutionUnlock : DEFAULTS.solutionUnlock,
+    solutionLockMinutes: clampMinutes(raw.solutionLockMinutes) ?? DEFAULTS.solutionLockMinutes
   });
 
   const load = () =>
@@ -61,7 +71,7 @@
     }
   };
 
-  NS.settings = { DEFAULTS, CODE_LANGUAGES, SOLUTION_LOCK_OPTIONS, sanitize, load, save, onChange };
+  NS.settings = { DEFAULTS, CODE_LANGUAGES, SOLUTION_UNLOCK, LOCK_MINUTES, clampMinutes, sanitize, load, save, onChange };
 
   if (typeof module !== "undefined") module.exports = NS.settings;
 })();

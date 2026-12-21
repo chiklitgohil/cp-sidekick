@@ -159,16 +159,31 @@ test("welcome tab shows the steps", async () => {
   assert.ok(doc.body.classList.contains("tab"));
 });
 
-test("popup: 'Unlock Solution after' offers off/10/20/30 minutes and saves a number", async () => {
+test("popup: Solution unlocks by time (minutes field) or by first submission; no 'off'", async () => {
   const { window, doc, saved } = await loadPopup();
-  const select = doc.getElementById("solutionLock");
-  assert.deepEqual(
-    Array.from(select.options).map((o) => o.value),
-    ["0", "10", "20", "30"]
-  );
-  assert.equal(select.value, "20");
-  select.value = "0";
-  select.dispatchEvent(new window.Event("change", { bubbles: true }));
+  const rule = doc.getElementById("solutionUnlock");
+  const minutes = doc.getElementById("solutionLockMinutes");
+  const field = doc.getElementById("lockMinutesField");
+  const change = (el, value) => {
+    el.value = value;
+    el.dispatchEvent(new window.Event("change", { bubbles: true }));
+  };
+  assert.deepEqual(Array.from(rule.options).map((o) => o.value), ["time", "submit"]);
+  assert.equal(rule.value, "time");
+  assert.equal(minutes.value, "20");
+  assert.equal(field.hidden, false);
+
+  change(minutes, "45");
   await new Promise((r) => setTimeout(r, 10));
-  assert.equal(saved.solutionLock, 0);
+  assert.equal(saved.solutionLockMinutes, 45);
+  change(minutes, "0");
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(saved.solutionLockMinutes, 1, "clamped");
+  assert.equal(minutes.value, "1");
+
+  change(rule, "submit");
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(saved.solutionUnlock, "submit");
+  assert.equal(field.hidden, true);
+  assert.match(doc.getElementById("solutionUnlockNote").textContent, /CSES and CodeChef/);
 });

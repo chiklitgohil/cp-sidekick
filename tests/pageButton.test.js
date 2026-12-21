@@ -109,7 +109,7 @@ test("main click asks with the current mode, in one click", async (t) => {
 });
 
 test("▾ opens the mode menu with all modes and the current one checked", async (t) => {
-  const { window, doc, el } = await setup({ stored: { mode: "intuition", solutionLock: 0 } });
+  const { window, doc, el } = await setup({ stored: { mode: "intuition" }, seenAgoMs: 60 * 60000 });
   t.after(() => window.close());
   el.toggle.click();
   assert.equal(el.menu.hidden, false);
@@ -183,35 +183,64 @@ test("live contest: both halves are disabled and the menu can't open", async (t)
   assert.equal(el.menu.hidden, true);
 });
 
-// ---- 1.3.0: try-first Solution lock ----
+// ---- 1.3.0: try-first Solution lock and timer pill ----
 
-test("Solution is locked on a fresh problem: the button says so and a click doesn't ask", async (t) => {
+test("time rule: Solution is locked on a fresh problem; the button looks locked and a click doesn't ask", async (t) => {
   const { window, el, openChats, settle } = await setup({ stored: { mode: "solution" } });
   t.after(() => window.close());
-  assert.equal(el.main.textContent, "Solution locked · 20 min");
+  assert.equal(el.main.textContent, "🔒 Solution · 20 min");
+  assert.equal(el.root.dataset.locked, "true");
   el.main.click();
   await settle();
   assert.equal(openChats().length, 0);
-  assert.match(el.main.textContent, /Solution unlocks in 20 min, or once you submit/);
+  assert.match(el.main.textContent, /Solution unlocks in 20 min/);
 });
 
-test("the ▾ menu marks Solution as locked; other modes still ask", async (t) => {
+test("time rule: the minutes come from settings, and it unlocks when they're up", async (t) => {
+  const custom = await setup({ stored: { mode: "solution", solutionLockMinutes: 45 }, seenAgoMs: 5 * 60000 });
+  t.after(() => custom.window.close());
+  assert.equal(custom.el.main.textContent, "🔒 Solution · 40 min");
+
+  const later = await setup({ stored: { mode: "solution" }, seenAgoMs: 21 * 60000 });
+  t.after(() => later.window.close());
+  assert.equal(later.el.main.textContent, "Solution · Claude");
+  assert.equal(later.el.root.dataset.locked, undefined);
+  later.el.main.click();
+  await later.settle();
+  assert.equal(later.openChats().length, 1);
+});
+
+test("time rule: a submission does not unlock early", async (t) => {
+  const latest = { ok: true, code: "x", verdict: "OK" };
+  const { window, el, openChats, settle } = await setup({ stored: { mode: "solution" }, latest });
+  t.after(() => window.close());
+  el.main.click();
+  await settle();
+  assert.equal(openChats().length, 0);
+});
+
+test("the ▾ menu shows Solution dimmed with a Locked badge; other modes still ask", async (t) => {
   const { window, el, openChats, settle } = await setup();
   t.after(() => window.close());
   el.toggle.click();
   const solution = el.menu.querySelector("[data-mode='solution']");
   assert.equal(solution.dataset.locked, "true");
-  assert.match(solution.textContent, /Solution 🔒/);
-  assert.match(solution.textContent, /Unlocks in 20 min/);
+  assert.equal(solution.querySelector(".cp-sidekick-lock").textContent, "🔒 Locked");
+  assert.match(solution.textContent, /Locked for 20 more min/);
   el.menu.querySelector("[data-mode='hints']").click();
   await settle();
   assert.equal(openChats().length, 1);
 });
 
-test("Solution unlocks once you've submitted, and that's remembered", async (t) => {
+test("submit rule: locked until your first submission, then unlocked and remembered", async (t) => {
   const latest = { ok: true, code: "int main(){}", verdict: "Wrong answer" };
-  const { window, el, local, openChats, settle } = await setup({ stored: { mode: "solution" }, latest });
+  const { window, el, local, openChats, settle } = await setup({
+    stored: { mode: "solution", solutionUnlock: "submit" },
+    seenAgoMs: 60 * 60000,
+    latest
+  });
   t.after(() => window.close());
+  assert.equal(el.main.textContent, "🔒 Solution · submit first", "time doesn't unlock it");
   el.main.click();
   await settle();
   assert.equal(openChats().length, 1);
@@ -219,16 +248,33 @@ test("Solution unlocks once you've submitted, and that's remembered", async (t) 
   assert.equal(local.tryFirst["test:judge.test/problem/A"].u, true);
 });
 
-test("Solution unlocks after the set time, or right away when the lock is off", async (t) => {
-  const later = await setup({ stored: { mode: "solution" }, seenAgoMs: 21 * 60000 });
-  t.after(() => later.window.close());
-  assert.equal(later.el.main.textContent, "Solution · Claude");
+test("submit rule: no submission yet, or signed out, keeps it locked with a reason", async (t) => {
+  const none = await setup({ stored: { mode: "solution", solutionUnlock: "submit" }, latest: { ok: false, reason: "no-submissions" } });
+  t.after(() => none.window.close());
+  none.el.main.click();
+  await none.settle();
+  assert.equal(none.openChats().length, 0);
+  assert.match(none.el.main.textContent, /after your first submission/);
 
-  const off = await setup({ stored: { mode: "solution", solutionLock: 0 } });
-  t.after(() => off.window.close());
-  off.el.main.click();
-  await off.settle();
-  assert.equal(off.openChats().length, 1);
+  const out = await setup({ stored: { mode: "solution", solutionUnlock: "submit" }, latest: { ok: false, reason: "not-signed-in" } });
+  t.after(() => out.window.close());
+  out.el.main.click();
+  await out.settle();
+  assert.match(out.el.main.textContent, /Sign in so it can be checked/);
+});
+
+test("submit rule on a judge that can't check submissions falls back to the time rule", async (t) => {
+  const { window, el } = await setup({ stored: { mode: "solution", solutionUnlock: "submit" } });
+  t.after(() => window.close());
+  assert.equal(el.main.textContent, "🔒 Solution · 20 min");
+});
+
+test("timer pill shows the time since the problem was first opened", async (t) => {
+  const { window, doc } = await setup({ seenAgoMs: (12 * 60 + 5) * 1000 });
+  t.after(() => window.close());
+  const pill = doc.querySelector(".cp-sidekick-timer");
+  assert.equal(pill.hidden, false);
+  assert.match(pill.textContent, /^⏱ 12:0[5-6]$/);
 });
 
 // ---- 1.3.0: stricter contest guard ----

@@ -28,6 +28,12 @@
   --sk-menu-hover: #f2f6f5;
   --sk-accent: #0f766e;
   --sk-radius: 4px;
+  /* Locked Solution: a dimmed, dashed "not yet" look. */
+  --sk-locked-bg: #eef2f1;
+  --sk-locked-text: #4a5f5d;
+  --sk-locked-edge: #6f8784;
+  --sk-badge-bg: #fdecc8;
+  --sk-badge-text: #7c4a03;
 
   position: fixed;
   right: 16px;
@@ -50,6 +56,36 @@
   --sk-menu-line: #5b7774;
   --sk-menu-hover: #1f2f2d;
   --sk-accent: #2dd4bf;
+  --sk-locked-bg: #1a2524;
+  --sk-locked-text: #a3b8b5;
+  --sk-locked-edge: #5b7774;
+  --sk-badge-bg: #3b2a0c;
+  --sk-badge-text: #fcd34d;
+}
+
+/* ---- Row: timer pill + split button ---- */
+
+#cp-sidekick .cp-sidekick-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#cp-sidekick .cp-sidekick-timer {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--sk-menu-line);
+  border-radius: 999px;
+  background: var(--sk-menu-bg);
+  color: var(--sk-menu-text);
+  box-shadow: var(--sk-shadow);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
 }
 
 /* ---- The split button ---- */
@@ -119,6 +155,18 @@
   border-color: #475569;
   background: #1e293b;
   color: #cbd5e1;
+}
+
+/* Locked Solution as the default mode: dimmed and dashed, so it reads as "not yet". */
+#cp-sidekick[data-locked="true"] .cp-sidekick-main:not(:disabled) {
+  border: 1px dashed var(--sk-locked-edge);
+  border-right: 0;
+  background: var(--sk-locked-bg);
+  color: var(--sk-locked-text);
+}
+
+#cp-sidekick[data-locked="true"] .cp-sidekick-main:hover:not(:disabled) {
+  background: var(--sk-menu-hover);
 }
 
 /* ---- The mode menu (opens upward) ---- */
@@ -193,6 +241,34 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
+}
+
+/* Locked Solution in the menu: dimmed, with an amber "Locked" badge. */
+#cp-sidekick .cp-sidekick-item[data-locked="true"] {
+  border: 1px dashed var(--sk-locked-edge);
+  border-left-width: 3px;
+  background: var(--sk-locked-bg);
+  opacity: 0.8;
+}
+
+#cp-sidekick .cp-sidekick-item[data-locked="true"] .cp-sidekick-item-name {
+  color: var(--sk-locked-text);
+}
+
+#cp-sidekick .cp-sidekick-item[data-locked="true"] .cp-sidekick-item-desc {
+  font-style: italic;
+}
+
+#cp-sidekick .cp-sidekick-lock {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: var(--sk-radius);
+  background: var(--sk-badge-bg);
+  color: var(--sk-badge-text);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
 }
 
 #cp-sidekick .cp-sidekick-more {

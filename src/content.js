@@ -147,6 +147,10 @@
 
   // How Solution unlocks here: "submit" needs a judge that can check your submissions
   // (Codeforces, AtCoder, LeetCode); on the others the time rule applies.
+  // The mode in use: the saved one if it's switched on, else the first one that is.
+  const currentMode = () => NS.pickEnabled(settings.mode);
+  const modeName = (mode) => NS.modeFor(mode).short;
+
   const lockRule = () => (settings.solutionUnlock === "submit" && platform?.latestSubmission ? "submit" : "time");
   // Milliseconds until Solution unlocks by time (0 = available).
   const spentMs = () => (NS.tryFirst ? NS.tryFirst.liveSpentMs(lock) : 0);
@@ -155,8 +159,9 @@
       ? NS.tryFirst.remainingMs({ spentMs: spentMs(), minutes: settings.solutionLockMinutes, unlocked: lock.unlocked })
       : 0;
   const lockMinutes = () => NS.tryFirst.minutesLeft(solutionLockMs());
+  // Solution, and any of your own buttons marked "Lock until I've tried".
   const isLocked = (mode) => {
-    if (NS.resolveMode(mode) !== "solution" || !NS.tryFirst || lock.unlocked) return false;
+    if (!NS.modeFor(mode)?.locked || !NS.tryFirst || lock.unlocked) return false;
     return lockRule() === "submit" || solutionLockMs() > 0;
   };
   const lockedFor = () => (lockRule() === "submit" ? "until your first submission" : `for ${lockMinutes()} more min`);
@@ -205,17 +210,19 @@
     }
     button.disabled = false;
     toggle.disabled = false;
-    if (isLocked(settings.mode)) {
+    const mode = currentMode();
+    if (isLocked(mode)) {
       root.dataset.locked = "true";
-      label.textContent = lockRule() === "submit" ? "🔒 Solution · submit first" : `🔒 Solution · ${lockMinutes()} min`;
+      const name = modeName(mode);
+      label.textContent = lockRule() === "submit" ? `🔒 ${name} · submit first` : `🔒 ${name} · ${lockMinutes()} min`;
       button.title =
         lockRule() === "submit"
-          ? "Solution unlocks after your first submission for this problem. Already submitted? Click to check. Use ▾ for a hint meanwhile."
-          : `Solution unlocks after ${settings.solutionLockMinutes} minutes on this problem. Use ▾ for a hint meanwhile.`;
+          ? `${name} unlocks after your first submission for this problem. Already submitted? Click to check. Use ▾ for a hint meanwhile.`
+          : `${name} unlocks after ${settings.solutionLockMinutes} minutes on this problem. Use ▾ for a hint meanwhile.`;
       return;
     }
-    label.textContent = NS.buttonLabel(settings.mode, aiName());
-    button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.promptModes[NS.resolveMode(settings.mode)].label}). Use ▾ to pick another mode.`;
+    label.textContent = NS.buttonLabel(mode, aiName());
+    button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.modeFor(mode).label}). Use ▾ to pick another mode.`;
   };
 
   // ---- Mode menu ----
@@ -230,7 +237,7 @@
   }
 
   const buildMenu = () => {
-    const current = NS.resolveMode(settings.mode);
+    const current = currentMode();
     menu.replaceChildren();
 
     const heading = document.createElement("div");
@@ -238,7 +245,9 @@
     heading.textContent = `Ask ${aiName()} to…`;
     menu.appendChild(heading);
 
-    Object.entries(NS.promptModes).forEach(([id, mode]) => {
+    // The buttons switched on, in the user's order.
+    NS.enabledModes().forEach((id) => {
+      const mode = NS.promptModes[id];
       const item = document.createElement("button");
       item.type = "button";
       item.className = "cp-sidekick-item";
@@ -297,7 +306,7 @@
 
   const pickMode = (modeId) => {
     closeMenu();
-    if (!NS.promptModes[modeId]) return;
+    if (!NS.enabledModes().includes(modeId)) return;
     // Becomes the new default, so the button keeps showing what you last used.
     settings = { ...settings, mode: modeId };
     NS.settings.save({ mode: modeId });
@@ -361,16 +370,17 @@
   // Returns true when Solution may be asked now; otherwise explains on the button.
   const passLock = async (mode) => {
     if (!isLocked(mode)) return true;
+    const name = modeName(mode);
     if (lockRule() === "time") {
-      flash(`Solution unlocks in ${lockMinutes()} min. Try a hint (▾) meanwhile.`);
+      flash(`${name} unlocks in ${lockMinutes()} min. Try a hint (▾) meanwhile.`);
       return false;
     }
     const found = await unlockBySubmission();
     if (found.ok) return true;
     flash(
       found.reason === "not-signed-in"
-        ? "Solution unlocks after your first submission. Sign in so it can be checked."
-        : "Solution unlocks after your first submission. Try a hint (▾) meanwhile."
+        ? `${name} unlocks after your first submission. Sign in so it can be checked.`
+        : `${name} unlocks after your first submission. Try a hint (▾) meanwhile.`
     );
     return false;
   };
@@ -386,7 +396,8 @@
     closeMenu();
     try {
       await settingsReady;
-      const { mode, codeLanguage } = settings;
+      const { codeLanguage } = settings;
+      const mode = currentMode();
 
       if (!(await passLock(mode))) return;
       // Fast: extractors cache network results from the prefetch on page load.
@@ -410,7 +421,7 @@
       } else if (NS.usesCode(mode) && settings.attachSubmission && platform.latestSubmission) {
         label.textContent = forHint ? "Looking for your attempt…" : "Getting your code…";
         const found = await platform
-          .latestSubmission(document, location.href, { want: NS.submissions?.wantFor(mode) || "failing" })
+          .latestSubmission(document, location.href, { want: NS.modeFor(mode).want || (NS.needsCode(mode) ? "failing" : "latest") })
           .catch(() => null);
         if (found?.ok) {
           submission = found;
@@ -666,12 +677,17 @@
   }
   document.body.appendChild(root);
 
-  const settingsReady = NS.settings.load().then((loaded) => {
+  // Your buttons (on/off, order, edited prompts, your own) load with the settings.
+  const settingsReady = Promise.all([NS.settings.load(), NS.modes ? NS.modes.load().catch(() => null) : null]).then(([loaded]) => {
     settings = loaded;
     render();
   });
   NS.settings.onChange((loaded) => {
     settings = loaded;
+    render();
+  });
+  NS.modes?.onChange(() => {
+    if (!menu.hidden) buildMenu();
     render();
   });
 

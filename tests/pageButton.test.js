@@ -54,6 +54,10 @@ const setup = async ({ stored = {}, live = false, spentMs = null, latest, flushR
         set: (patch, cb) => {
           Object.assign(saved, patch);
           cb && cb();
+        },
+        remove: (keys, cb) => {
+          for (const key of [].concat(keys)) delete saved[key];
+          cb && cb();
         }
       },
       local: {
@@ -72,6 +76,7 @@ const setup = async ({ stored = {}, live = false, spentMs = null, latest, flushR
     "src/shared/providers.js",
     "src/promptBuilder.js",
     "src/shared/settings.js",
+    "src/shared/modes.js",
     "src/shared/tryFirst.js",
     "src/shared/problemLog.js",
     "src/platforms/submissions.js",
@@ -462,4 +467,65 @@ test("timer pill: click pauses and resumes the clock", async (t) => {
   await ctx.settle();
   assert.match(pill.textContent, /^⏱/);
   assert.equal(ctx.local.tryFirst["test:judge.test/problem/A"].p, undefined);
+});
+
+// ---- Your buttons (1.5) ----
+
+const MY_SETUP = {
+  modes: {
+    order: ["socratic", "u_edge", "hints", "understand", "intuition", "debug", "refine", "solution"],
+    on: { socratic: true, u_edge: true, understand: false },
+    custom: [{ id: "u_edge", label: "Edge cases", hint: "tests to try", code: "none", lock: false }]
+  },
+  "prompt:u_edge": "List the edge cases I should test, without solving it.",
+  "prompt:hints": "One tiny hint only."
+};
+
+test("the ▾ menu shows your buttons, in your order; switched-off ones are gone", async (t) => {
+  const { window, el } = await setup({ stored: MY_SETUP });
+  t.after(() => window.close());
+  el.toggle.click();
+  const ids = Array.from(el.menu.querySelectorAll("[data-mode]")).map((b) => b.dataset.mode);
+  assert.deepEqual(ids, ["socratic", "u_edge", "hints", "intuition", "debug", "refine", "solution"]);
+  const edge = el.menu.querySelector("[data-mode='u_edge']");
+  assert.equal(edge.querySelector(".cp-sidekick-item-name").textContent, "Edge cases");
+  assert.equal(edge.querySelector(".cp-sidekick-item-desc").textContent, "tests to try");
+});
+
+test("your own button asks with your prompt; an edited built-in uses your text", async (t) => {
+  const ctx = await setup({ stored: MY_SETUP });
+  t.after(() => ctx.window.close());
+  ctx.el.toggle.click();
+  ctx.el.menu.querySelector("[data-mode='u_edge']").click();
+  await ctx.settle();
+  assert.equal(ctx.saved.mode, "u_edge", "becomes the default");
+  assert.match(ctx.openChats()[0].prompt, /^I'm practicing competitive programming. List the edge cases I should test, without solving it./);
+  await new Promise((r) => setTimeout(r, 4100)); // the "Opened" note clears
+  assert.equal(ctx.el.main.textContent, "Edge cases · Claude");
+
+  ctx.el.toggle.click();
+  ctx.el.menu.querySelector("[data-mode='hints']").click();
+  await ctx.settle();
+  assert.match(ctx.openChats()[1].prompt, /One tiny hint only./);
+});
+
+test("a saved mode that's switched off falls back to the first one on", async (t) => {
+  const { window, el } = await setup({ stored: { ...MY_SETUP, mode: "understand" } });
+  t.after(() => window.close());
+  assert.equal(el.main.textContent, "Socratic · Claude");
+});
+
+test("your own button marked 'Lock until I've tried' is locked like Solution", async (t) => {
+  const locked = {
+    modes: { on: {}, custom: [{ id: "u_full", label: "Answer", code: "none", lock: true }] },
+    "prompt:u_full": "Give me the full answer.",
+    mode: "u_full"
+  };
+  const { window, el, openChats, settle } = await setup({ stored: locked });
+  t.after(() => window.close());
+  assert.equal(el.main.textContent, "🔒 Answer · 20 min");
+  el.main.click();
+  await settle();
+  assert.equal(openChats().length, 0);
+  assert.match(el.main.textContent, /Answer unlocks in 20 min/);
 });

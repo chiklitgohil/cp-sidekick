@@ -55,11 +55,12 @@ It is not an AI solver. Like rubber-duck debugging, the point is that *you* find
 2. Click the button in the bottom-right corner. It shows the mode and the AI, for example **Hint · Claude**.
 3. Your AI opens in the next tab with the prompt filled in. Press Enter, or turn on auto-send in settings.
 
-Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>). Settings live in the toolbar icon's popup.
+Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>). Quick settings live in the toolbar icon's popup; **⚙ Buttons & prompts** there opens the full settings page.
 
 | Mode | What the AI does |
 |---|---|
 | **Understand** | Restates the problem simply and walks through the samples. No solution ideas. |
+| **Socratic** (off by default) | Only guiding questions, one at a time, so you reach the idea yourself. Switch it on in Buttons & prompts. |
 | **Hint** (default) | Small nudges or guiding questions, one at a time, and waits for your reply. If you've already submitted something, your latest attempt is attached so the hints aim at where you're stuck, without fixing it for you. |
 | **Intuition** | The key observations and how to discover the approach, without code. |
 | **Debug** | For code that fails (WA, TLE, RE): points to the bug, gives a breaking test, lists edge cases. |
@@ -85,6 +86,18 @@ CP Sidekick is meant for practice and upsolving. While a contest is running, the
 
 **This is a reminder, not anti-cheat.** It runs in your browser, so anyone determined can get around it, just as anyone can copy a problem into a chat by hand. Please follow the rules of every contest, platform and school you take part in.
 
+## Your own buttons and prompts
+
+Open **⚙ Buttons & prompts** from the popup.
+
+- **Switch buttons on or off** and put them in order. Up to 9 can be on at once; the popup and the ▾ menu show only those.
+- **Edit any built-in prompt.** You change what it asks; the problem, samples and limits are still added. A preview shows the full prompt, and **Reset to default** brings back the built-in (which then keeps getting improvements).
+- **Add up to 5 of your own**: a name (shown on the button), a short hint for the menu, the prompt, and:
+  - **Your code:** don't include it, attach your latest attempt if there is one (like Hint), or attach your failing code / wait for a paste (like Debug).
+  - **Lock until I've tried:** uses the same rule as Solution.
+
+Your own buttons work everywhere the built-ins do: the ▾ menu, the popup, Alt+K, the contest guard and the problem log's "Help used".
+
 ## Problem log
 
 Pick **📋 Log this problem** in the ▾ menu on a problem page. A short form opens with the date, the problem (its page title, linked), platform, rating, minutes spent and help used already filled in. You add the status, difficulty, topic, mistake and key insight, then Save.
@@ -106,7 +119,7 @@ Ratings and tags go into your log only. They are never put into an AI prompt.
 | How should it help? | The six modes above |
 | AI assistant | ChatGPT, Claude, Gemini, Google AI Mode |
 | Attach my latest submission | On by default. Hint, Debug and Refine add your newest code for the problem (Hint only when you have one). |
-| Code language | No preference (default), C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin. The AI writes code in it, and LeetCode starter code matches it. |
+| Code language (settings page, "More") | No preference (default), C++, Python, Java, C, C#, JavaScript, Go, Rust, Kotlin. The AI writes code in it, and LeetCode starter code matches it. |
 | Send automatically | Off by default: the prompt is filled in and you press Enter. (Debug and Refine without attached code never send; Google AI Mode always runs right away.) |
 | Keyboard shortcut | Shows whether it's actually set (browsers skip a suggested shortcut that clashes with another), with a button to change it. |
 

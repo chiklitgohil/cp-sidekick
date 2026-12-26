@@ -1,0 +1,179 @@
+/* Settings page additions on top of log.css (same tokens). */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 16px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tabs a {
+  padding: 6px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  border-color: var(--line);
+}
+
+.access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--amber-bg);
+  color: var(--amber-text);
+}
+
+.access[hidden] {
+  display: none;
+}
+
+.access button {
+  border-color: var(--amber-text);
+  background: transparent;
+  color: var(--amber-text);
+  font-weight: 600;
+}
+
+/* ---- Buttons & prompts ---- */
+
+.modes {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mode {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+}
+
+.mode[data-on="false"] .mode-name {
+  opacity: 0.6;
+}
+
+.mode-name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.mode-name .note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.lock {
+  font-size: 12px;
+}
+
+.badge.own {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.badge.edited {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.editor {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+.editor .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+
+@media (max-width: 560px) {
+  .editor .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.editor label {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.editor label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.editor .prompt-label .note {
+  font-weight: 400;
+}
+
+.editor textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.45 inherit;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.counter {
+  justify-self: end;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.preview {
+  max-height: 320px;
+  white-space: pre-wrap;
+}
+
+.inline-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}

@@ -28,6 +28,9 @@
         <p>Pick how it should help and which AI to use below. You can change this any time from the toolbar icon.</p>
       </section>
 
+      <!-- Shown only when the browser hasn't allowed CP Sidekick on a judge site. -->
+      <div id="accessBanner" class="access" role="status" hidden></div>
+
       <!-- 1. Help mode: what you change most often, so it comes first. -->
       <fieldset class="step">
         <legend><span class="step-no">1</span> How should it help? <span class="legend-hint" aria-hidden="true">fewer spoilers → full answer</span></legend>
@@ -73,11 +76,6 @@
           <input type="checkbox" class="switch" id="attachSubmission">
         </label>
 
-        <label class="row" for="codeLanguage" title="The language the AI writes code in, and LeetCode starter code.">
-          <span class="row-title">Code language</span>
-          <select id="codeLanguage"></select>
-        </label>
-
         <div class="row">
           <span class="row-text">
             <span class="row-title">Keyboard shortcut</span>
@@ -92,7 +90,8 @@
 
       <footer class="footer">
         <span class="links">
-          <a href="../options/log.html" target="_blank" rel="noopener" title="Your practice log, Google Sheet connection and columns">📋 Problem log</a>
+          <a href="../options/settings.html#buttons" target="_blank" rel="noopener" title="Turn buttons on or off, edit their prompts, add your own, code language">⚙ Buttons &amp; prompts</a>
+          <a href="../options/settings.html#log" target="_blank" rel="noopener" title="Your practice log, Google Sheet connection and columns">📋 Problem log</a>
           <a href="https://github.com/chiklitgohil/cp-sidekick/issues" target="_blank" rel="noopener">Report a problem</a>
           <a id="rateLink" href="#" target="_blank" rel="noopener" hidden>Rate CP Sidekick</a>
         </span>
@@ -102,6 +101,8 @@
     <script src="../src/shared/providers.js"></script>
     <script src="../src/promptBuilder.js"></script>
     <script src="../src/shared/settings.js"></script>
+    <script src="../src/shared/modes.js"></script>
+    <script src="../src/shared/access.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

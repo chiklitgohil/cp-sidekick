@@ -471,3 +471,49 @@ kbd {
 [hidden] {
   display: none !important;
 }
+
+.unlock-line[hidden] {
+  display: none;
+}
+
+/* "CP Sidekick can't run on CSES yet. [Allow]" */
+.access {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 12px;
+}
+
+.access[hidden] {
+  display: none;
+}
+
+.access button {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid #78350f;
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: #78350f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .access {
+    background: #422006;
+    color: #fde68a;
+  }
+
+  .access button {
+    border-color: #fde68a;
+    background: transparent;
+    color: #fde68a;
+  }
+}

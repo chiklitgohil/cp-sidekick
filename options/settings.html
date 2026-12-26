@@ -3,22 +3,44 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CP Sidekick · Problem log</title>
+    <title>CP Sidekick · Settings</title>
     <link rel="icon" href="../icons/icon-32.png">
     <link rel="stylesheet" href="log.css">
+    <link rel="stylesheet" href="settings.css">
   </head>
   <body>
     <main class="page">
       <header class="top">
         <img src="../icons/icon-48.png" alt="" width="32" height="32">
         <div>
-          <h1>Problem log</h1>
-          <p class="sub">Log a problem from the ▾ menu on its page: "📋 Log this problem". Rows are kept here, and can go to your own Google Sheet.</p>
+          <h1>CP Sidekick settings</h1>
+          <p class="sub">The AI, help mode and auto-send are in the toolbar popup. This page has everything else.</p>
         </div>
       </header>
 
+      <nav class="tabs" aria-label="Settings sections">
+        <a href="#buttons">⚙ Buttons &amp; prompts</a>
+        <a href="#log">📋 Problem log</a>
+        <a href="#general">More</a>
+      </nav>
+
+      <!-- Shown only when the browser hasn't allowed CP Sidekick on a judge site. -->
+      <div id="accessBanner" class="access" role="status" hidden></div>
+
+      <!-- Buttons & prompts -->
+      <section class="card" id="buttons" aria-labelledby="buttonsTitle">
+        <h2 id="buttonsTitle">Buttons &amp; prompts</h2>
+        <p class="note">Choose which buttons appear in the ▾ menu and the popup, put them in order, and edit what each one asks. Add up to <span data-limit="custom"></span> of your own. Up to <span data-limit="enabled"></span> can be on at once.</p>
+        <p id="buttonsSummary" class="state"></p>
+        <ol id="modeList" class="modes"></ol>
+        <div class="actions">
+          <button type="button" id="addButton" class="primary">+ Add your own button</button>
+        </div>
+        <p id="buttonsStatus" class="status" role="status"></p>
+      </section>
+
       <!-- 1. The log itself: always works, no setup. -->
-      <section class="card" aria-labelledby="logTitle">
+      <section class="card" id="log" aria-labelledby="logTitle">
         <h2 id="logTitle">Your log</h2>
         <p id="logSummary" class="note">Nothing logged yet.</p>
         <div class="actions">
@@ -99,10 +121,24 @@
         </div>
         <p id="fieldsStatus" class="status" role="status"></p>
       </section>
+
+      <!-- More -->
+      <section class="card" id="general" aria-labelledby="generalTitle">
+        <h2 id="generalTitle">More</h2>
+        <label class="inline-field" for="codeLanguage">
+          <span><strong>Code language</strong> <span class="note">The language the AI writes code in, and LeetCode starter code.</span></span>
+          <select id="codeLanguage"></select>
+        </label>
+        <p id="generalStatus" class="status" role="status"></p>
+      </section>
     </main>
     <script src="../src/shared/providers.js"></script>
     <script src="../src/promptBuilder.js"></script>
+    <script src="../src/shared/settings.js"></script>
+    <script src="../src/shared/modes.js"></script>
+    <script src="../src/shared/access.js"></script>
     <script src="../src/shared/problemLog.js"></script>
+    <script src="buttons.js"></script>
     <script src="log.js"></script>
   </body>
 </html>

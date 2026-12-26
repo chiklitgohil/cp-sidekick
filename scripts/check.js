@@ -72,11 +72,11 @@ for (const provider of Object.values(globalThis.CPSidekick.providers.all)) {
 }
 
 // Extension pages and everything they load (the problem log page is linked from the popup).
-for (const page of [manifest.action.default_popup, "options/log.html"]) {
+for (const page of [manifest.action.default_popup, manifest.options_ui.page]) {
   const html = fs.readFileSync(path.join(root, page), "utf8");
   for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (/^(https?:|#)/.test(match[1])) continue; // external links and anchors
-    referenced.push(path.posix.join(path.posix.dirname(page), match[1]));
+    referenced.push(path.posix.join(path.posix.dirname(page), match[1].replace(/#.*$/, "")));
   }
 }
 

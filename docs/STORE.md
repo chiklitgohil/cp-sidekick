@@ -122,7 +122,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission, Solution lock), time spent on each problem (for the timer and the Solution lock, on the device only), the user's problem log and its column setup, and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
+| `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission, Solution lock, which buttons are shown and any prompts the user edited or wrote), time spent on each problem (for the timer and the Solution lock, on the device only), the user's problem log and its column setup, and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
 | `clipboardWrite` | Copies the prompt to the clipboard as a backup, so the user can paste it if the AI site's page has changed. |
 | Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. On contest pages, when the user is signed in, reads the user's own recent submission list (not code) to detect a running virtual contest. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission for that problem (with their existing sign-in) to include their code. |
 | Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission for that task. |

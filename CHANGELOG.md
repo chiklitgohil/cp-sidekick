@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 (unreleased)
+
+### Added
+
+- **Your own buttons and prompts** on the new settings page (⚙ Buttons & prompts in the popup):
+  - Switch any button on or off and reorder them. Up to 9 can be on; the popup tiles and the ▾ menu show only those, in your order. At least one stays on.
+  - Edit any built-in prompt, with a live preview of the full prompt. Reset to default brings the built-in back (and its future improvements).
+  - Add up to 5 of your own: a name, a short hint, the prompt, what to do with your code (nothing; your latest attempt; your failing code or a paste), and "Lock until I've tried" (the Solution rule). They work in the menu, the popup, Alt+K, the contest guard and the problem log.
+- **Socratic** mode: only guiding questions, one at a time. Off by default; switch it on in Buttons & prompts.
+- **"Allow" for judges the browser hasn't allowed.** Firefox doesn't grant sites added in an update (CSES and CodeChef came in 1.2.0), and Chrome or Edge can be set to "On click", so the button only appeared after clicking the toolbar icon. The toolbar icon now shows a "!", and the popup and settings page offer a one-click Allow.
+
+### Changed
+
+- One full settings page: Buttons & prompts, the Problem log (moved here), and Code language (moved from the popup to keep it short).
+- Settings saved by 1.0 as "socratic" (which was today's Hint) are read as Hint once, so Socratic doesn't appear for those users by surprise.
+
+## 1.4.0 (unreleased)
 
 ### Added
 

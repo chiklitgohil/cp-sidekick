@@ -191,13 +191,30 @@ test("clicking outside closes the menu", async (t) => {
   assert.equal(el.menu.hidden, true);
 });
 
-test("'other settings' opens the settings tab via the background", async (t) => {
+test("the menu's ⚙ opens all settings via the background", async (t) => {
   const { window, el, sent } = await setup();
   t.after(() => window.close());
   el.toggle.click();
-  el.menu.querySelector("[data-action='settings']").click();
+  const gear = el.menu.querySelector(".cp-sidekick-menu-foot [data-action='settings']");
+  assert.equal(gear.getAttribute("aria-label"), "All settings");
+  assert.ok(gear.querySelector("svg path"), "drawn as an icon");
+  gear.click();
   assert.equal(sent.at(-1).type, "CP_SIDEKICK_OPEN_SETTINGS");
   assert.equal(el.menu.hidden, true);
+});
+
+test("menu: modes are numbered; a number key picks that mode and focus returns to ▾", async (t) => {
+  const { window, doc, el, settle, openChats, saved } = await setup();
+  t.after(() => window.close());
+  el.toggle.click();
+  const keys = Array.from(el.menu.querySelectorAll(".cp-sidekick-key")).map((k) => k.textContent);
+  assert.deepEqual(keys, ["1", "2", "3", "4", "5", "6"]);
+  doc.activeElement.dispatchEvent(new window.KeyboardEvent("keydown", { key: "3", bubbles: true }));
+  await settle();
+  assert.equal(el.menu.hidden, true);
+  assert.equal(doc.activeElement, el.toggle);
+  assert.equal(saved.mode, "intuition", "3 = Intuition");
+  assert.equal(openChats().length, 1);
 });
 
 test("live contest: both halves are disabled and the menu can't open", async (t) => {

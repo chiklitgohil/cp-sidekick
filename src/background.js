@@ -189,8 +189,9 @@ const contestStatus = async (message) => {
 };
 
 // Full settings page in a tab, next to the problem (from the page button's menu).
+// The full settings page, next to the problem tab.
 const openSettings = async (sender) => {
-  const props = { url: chrome.runtime.getURL("popup/popup.html?tab=1"), active: true };
+  const props = { url: chrome.runtime.getURL("options/settings.html"), active: true };
   if (typeof sender?.tab?.index === "number") props.index = sender.tab.index + 1;
   const tab = await createTab(props);
   return { ok: Boolean(tab) };

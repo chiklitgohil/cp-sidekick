@@ -48,12 +48,14 @@ const loadSettings = async (options) => {
     "src/shared/modes.js",
     "src/shared/access.js",
     "src/shared/problemLog.js",
+    "popup/popup.js",
+    "options/settings.js",
     "options/buttons.js",
     "options/log.js"
   ]) {
     window.eval(fs.readFileSync(path.join(root, file), "utf8"));
   }
-  await window.CPSidekick._buttonsReady;
+  await Promise.all([window.CPSidekick._buttonsReady, window.CPSidekick._settingsReady, window.CPSidekick._popupReady]);
   const settle = () => new Promise((r) => setTimeout(r, 20));
   await settle();
   const doc = window.document;
@@ -72,7 +74,7 @@ test("settings page: every built-in listed in order; Socratic off; limits shown"
   assert.equal(row("Socratic").querySelector(".switch").checked, false);
   assert.equal(row("Hint").querySelector(".switch").checked, true);
   assert.ok(row("Solution").querySelector(".lock"), "Solution shows its lock");
-  assert.equal(doc.getElementById("buttonsSummary").textContent, "6 of 9 buttons on · 0 of 5 of your own");
+  assert.equal(doc.getElementById("modesSummary").textContent, "6 of 9 modes on · 0 of 5 of your own");
 });
 
 test("settings page: switch Socratic on, reorder, and the last button can't be switched off", async () => {
@@ -89,7 +91,7 @@ test("settings page: switch Socratic on, reorder, and the last button can't be s
 
   const only = await loadSettings({ sync: { modes: { on: { understand: false, hints: true, intuition: false, debug: false, refine: false, solution: false } } } });
   assert.equal(only.row("Hint").querySelector(".switch").disabled, true);
-  assert.equal(only.doc.getElementById("buttonsSummary").textContent.startsWith("1 of 9"), true);
+  assert.equal(only.doc.getElementById("modesSummary").textContent.startsWith("1 of 9"), true);
 });
 
 test("settings page: edit a built-in prompt, see it marked Edited, reset it", async () => {
@@ -111,7 +113,7 @@ test("settings page: edit a built-in prompt, see it marked Edited, reset it", as
 
 test("settings page: add your own button, name it, choose code and lock, save, delete", async () => {
   const { doc, store, click, row } = await loadSettings();
-  await click(doc.getElementById("addButton"));
+  await click(doc.getElementById("addMode"));
   const custom = store.sync.modes.custom[0];
   assert.match(custom.id, /^u_/);
   assert.equal(store.sync.modes.on[custom.id], true);
@@ -122,31 +124,34 @@ test("settings page: add your own button, name it, choose code and lock, save, d
   doc.getElementById(`lock-${custom.id}`).checked = true;
   doc.getElementById(`prompt-${custom.id}`).value = "List the edge cases I should test.";
   doc.getElementById(`code-${custom.id}`).dispatchEvent(new doc.defaultView.Event("change"));
-  assert.match(row("My button 1").querySelector(".preview").textContent, /My latest attempt is at the end/);
-  await click(Array.from(row("My button 1").querySelectorAll("button")).find((b) => b.textContent === "Save"));
+  assert.match(row("My mode 1").querySelector(".preview").textContent, /My latest attempt is at the end/);
+  await click(Array.from(row("My mode 1").querySelectorAll("button")).find((b) => b.textContent === "Save"));
 
   assert.deepEqual(store.sync.modes.custom[0], { id: custom.id, label: "Edge cases", hint: "tests to try", code: "attempt", lock: true });
   assert.equal(store.sync[`prompt:${custom.id}`], "List the edge cases I should test.");
   assert.equal(row("Edge cases").querySelector(".badge").textContent, "Your own");
 
-  const remove = Array.from(row("Edge cases").querySelectorAll("button")).find((b) => b.textContent === "Delete button");
-  await click(remove);
-  assert.equal(store.sync.modes.custom.length, 1, "first click only asks");
-  await click(remove);
+  // Deletes at once, with Undo instead of "are you sure?".
+  await click(Array.from(row("Edge cases").querySelectorAll("button")).find((b) => b.textContent === "Delete mode"));
   assert.equal(store.sync.modes.custom.length, 0);
   assert.equal(store.sync[`prompt:${custom.id}`], undefined);
+  const undo = Array.from(doc.querySelectorAll("#modesStatus button")).find((b) => b.textContent === "Undo");
+  await click(undo);
+  assert.equal(store.sync.modes.custom[0].label, "Edge cases");
+  assert.equal(store.sync[`prompt:${custom.id}`], "List the edge cases I should test.");
+  assert.ok(row("Edge cases"), "back in the list");
 });
 
 test("settings page: at most 5 of your own; at most 9 on (new ones start off)", async () => {
   const custom = Array.from({ length: 4 }, (_, i) => ({ id: `u_${i}`, label: `B${i}`, code: "none" }));
   const { doc, store, click, row } = await loadSettings({ sync: { modes: { custom, on: { socratic: true } } } });
-  assert.equal(doc.getElementById("buttonsSummary").textContent, "9 of 9 buttons on · 4 of 5 of your own");
-  await click(doc.getElementById("addButton"));
+  assert.equal(doc.getElementById("modesSummary").textContent, "9 of 9 modes on · 4 of 5 of your own");
+  await click(doc.getElementById("addMode"));
   const added = store.sync.modes.custom[4];
   assert.equal(store.sync.modes.on[added.id], false, "no room: added switched off");
-  assert.match(doc.getElementById("buttonsStatus").textContent, /up to 9 can be on/);
-  assert.equal(doc.getElementById("addButton").disabled, true);
-  assert.equal(row("My button 5").querySelector(".switch").disabled, true, "can't switch on a 10th");
+  assert.match(doc.getElementById("modesStatus").textContent, /up to 9 can be on/);
+  assert.equal(doc.getElementById("addMode").disabled, true);
+  assert.equal(row("My mode 5").querySelector(".switch").disabled, true, "can't switch on a 10th");
 });
 
 test("settings page: code language lives here now", async () => {
@@ -210,4 +215,63 @@ test("popup: tiles follow your buttons (up to 9); the unlock line hides when not
   assert.equal(doc.getElementById("preview").textContent, "Edge cases · ChatGPT");
   assert.equal(doc.getElementById("unlockLine").hidden, true);
   assert.equal(doc.getElementById("codeLanguage"), null, "moved to the settings page");
+});
+
+// ---- Sidebar, AI & sending, Site access (UI revamp) ----
+
+test("sidebar: one panel at a time; old addresses still land right", async () => {
+  const { window, doc, settle } = await loadSettings();
+  const visible = () => Array.from(doc.querySelectorAll("[data-panel]")).filter((p) => !p.hidden).map((p) => p.dataset.panel);
+  assert.deepEqual(visible(), ["modes"]);
+  assert.equal(doc.querySelector("[aria-current='page']").dataset.nav, "modes");
+
+  window.location.hash = "#ai";
+  window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+  await settle();
+  assert.deepEqual(visible(), ["ai"]);
+  assert.equal(doc.querySelector("[aria-current='page']").dataset.nav, "ai");
+  assert.equal(doc.activeElement.id, "aiTitle", "focus moves to the panel you picked");
+
+  window.location.hash = "#buttons"; // 1.5 beta's address
+  window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+  await settle();
+  assert.deepEqual(visible(), ["modes"]);
+});
+
+test("AI & sending: the popup's settings work here too", async () => {
+  const { window, doc, store, settle } = await loadSettings();
+  const claude = doc.querySelector("#providers input[value='claude']");
+  assert.ok(claude, "AI choices are drawn");
+  claude.checked = true;
+  claude.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await settle();
+  assert.equal(store.sync.provider, "claude");
+
+  const autoSend = doc.getElementById("autoSend");
+  autoSend.checked = true;
+  autoSend.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await settle();
+  assert.equal(store.sync.autoSend, true);
+  assert.match(doc.getElementById("shortcutState").textContent, /Alt\+K/);
+});
+
+test("Site access: lists every judge, with Allow on the missing one; the sidebar marks it", async () => {
+  const { doc, click, requested } = await loadSettings({ missing: ["cses.fi"] });
+  const judges = Array.from(doc.querySelectorAll("#accessList .judge"));
+  assert.deepEqual(judges.map((j) => j.querySelector("strong").textContent), ["Codeforces", "AtCoder", "LeetCode", "CSES", "CodeChef"]);
+  const cses = judges.find((j) => j.textContent.includes("CSES"));
+  assert.match(cses.textContent, /Not allowed/);
+  assert.equal(doc.getElementById("accessDot").hidden, false);
+  assert.equal(judges.filter((j) => j.querySelector("button")).length, 1);
+  await click(cses.querySelector("button"));
+  assert.deepEqual([...requested()], ["https://cses.fi/*"]);
+  assert.match(doc.getElementById("accessStatus").textContent, /Reload any open CSES page/);
+});
+
+test("the add button says why it's disabled at the limit", async () => {
+  const custom = Array.from({ length: 5 }, (_, i) => ({ id: `u_${i}`, label: `B${i}`, code: "none" }));
+  const { doc } = await loadSettings({ sync: { modes: { custom } } });
+  const add = doc.getElementById("addMode");
+  assert.equal(add.disabled, true);
+  assert.match(add.textContent, /5 is the most/);
 });

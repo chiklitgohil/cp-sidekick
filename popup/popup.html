@@ -3,19 +3,18 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CP Sidekick settings</title>
+    <title>CP Sidekick</title>
+    <link rel="stylesheet" href="../src/shared/ui.css">
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
     <main class="app">
       <header class="topbar">
-        <img src="../icons/icon-48.png" alt="" width="28" height="28">
-        <div class="title">
-          <h1>CP Sidekick</h1>
-          <p class="tagline">Your rubber duck for competitive programming.</p>
-        </div>
+        <img src="../icons/icon-48.png" alt="" width="24" height="24">
+        <h1>CP Sidekick</h1>
         <!-- Live preview of the page button: confirms the choices below at a glance. -->
         <span id="preview" class="preview-button" title="Your button on problem pages"></span>
+        <a class="icon-button" id="allSettings" href="../options/settings.html" target="_blank" rel="noopener" aria-label="All settings" title="All settings: modes, prompts, AI, problem log"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.38.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></a>
       </header>
 
       <section id="welcome" class="welcome" hidden>
@@ -31,14 +30,14 @@
       <!-- Shown only when the browser hasn't allowed CP Sidekick on a judge site. -->
       <div id="accessBanner" class="access" role="status" hidden></div>
 
-      <!-- 1. Help mode: what you change most often, so it comes first. -->
-      <fieldset class="step">
-        <legend><span class="step-no">1</span> How should it help? <span class="legend-hint" aria-hidden="true">fewer spoilers → full answer</span></legend>
-        <div id="modes" class="tiles" role="radiogroup" aria-label="Help mode"></div>
+      <!-- What you change most often comes first. -->
+      <fieldset class="group">
+        <legend>How should it help? <span class="legend-hint" aria-hidden="true">fewer spoilers → full answer</span></legend>
+        <div id="modes" class="tiles" role="radiogroup" aria-label="Mode"></div>
         <p id="modeDesc" class="desc" aria-live="polite"></p>
         <p class="unlock-line" id="unlockLine">
           <label for="solutionUnlock">🔒 Solution unlocks</label>
-          <select id="solutionUnlock" aria-label="When Solution unlocks">
+          <select id="solutionUnlock">
             <option value="time">after</option>
             <option value="submit">on first submit</option>
           </select>
@@ -49,17 +48,14 @@
         </p>
       </fieldset>
 
-      <!-- 2. AI assistant. -->
-      <fieldset class="step">
-        <legend><span class="step-no">2</span> Which AI?</legend>
+      <fieldset class="group">
+        <legend>Which AI?</legend>
         <div id="providers" class="segmented" role="radiogroup" aria-label="AI assistant"></div>
         <p id="providerNote" class="desc" hidden></p>
       </fieldset>
 
-      <!-- 3. Options: set once, rarely changed. -->
-      <fieldset class="step">
-        <legend><span class="step-no">3</span> Options</legend>
-
+      <fieldset class="group">
+        <legend>Sending</legend>
         <label class="row" id="autoSendRow">
           <span class="row-text">
             <span class="row-title">Send automatically</span>
@@ -67,7 +63,6 @@
           </span>
           <input type="checkbox" class="switch" id="autoSend">
         </label>
-
         <label class="row" id="attachRow">
           <span class="row-text">
             <span class="row-title">Attach my latest submission</span>
@@ -75,23 +70,16 @@
           </span>
           <input type="checkbox" class="switch" id="attachSubmission">
         </label>
-
-        <div class="row">
-          <span class="row-text">
-            <span class="row-title">Keyboard shortcut</span>
-            <span class="row-note" id="shortcutNote" hidden></span>
-          </span>
-          <span class="row-controls">
-            <span id="shortcutState" class="shortcut-state"></span>
-            <button type="button" id="shortcutButton" class="ghost" hidden>Change</button>
-          </span>
-        </div>
+        <p class="shortcut-line">
+          <span>Shortcut</span>
+          <span id="shortcutState" class="shortcut-state"></span>
+          <button type="button" id="shortcutButton" class="link" hidden>Change</button>
+          <span class="row-note" id="shortcutNote" hidden></span>
+        </p>
       </fieldset>
 
       <footer class="footer">
         <span class="links">
-          <a href="../options/settings.html#buttons" target="_blank" rel="noopener" title="Turn buttons on or off, edit their prompts, add your own, code language">⚙ Buttons &amp; prompts</a>
-          <a href="../options/settings.html#log" target="_blank" rel="noopener" title="Your practice log, Google Sheet connection and columns">📋 Problem log</a>
           <a href="https://github.com/chiklitgohil/cp-sidekick/issues" target="_blank" rel="noopener">Report a problem</a>
           <a id="rateLink" href="#" target="_blank" rel="noopener" hidden>Rate CP Sidekick</a>
         </span>

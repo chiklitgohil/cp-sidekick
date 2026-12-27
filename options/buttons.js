@@ -1,6 +1,5 @@
-// Settings page: Buttons & prompts (on/off, order, edit prompts, your own buttons),
-// "More" (code language), and the site-access banner. The Problem log is log.js.
-// Requires providers.js, promptBuilder.js, settings.js, modes.js and access.js.
+// Settings page, "Modes & prompts": on/off, order, edit prompts, your own modes.
+// Requires providers.js, promptBuilder.js, settings.js and modes.js.
 (function () {
   const NS = globalThis.CPSidekick;
   const M = NS.modes;
@@ -27,10 +26,27 @@
   let modes = {};
   let enabled = [];
   const open = new Set(); // ids whose editor is open
+  let undoTimer = null;
 
-  const say = (text, tone = "ok") => {
-    $("buttonsStatus").textContent = text;
-    $("buttonsStatus").dataset.tone = tone;
+  // A status line under the list, optionally with one action (Undo).
+  const say = (text, tone = "ok", action = null) => {
+    const status = $("modesStatus");
+    clearTimeout(undoTimer);
+    status.replaceChildren(document.createTextNode(text));
+    status.dataset.tone = tone;
+    if (action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "link";
+      button.textContent = action.label;
+      button.addEventListener("click", () => {
+        clearTimeout(undoTimer);
+        status.replaceChildren();
+        action.run();
+      });
+      status.append(" ", button);
+      undoTimer = setTimeout(() => status.replaceChildren(), action.ms || 8000);
+    }
   };
 
   for (const [key, value] of Object.entries(M.LIMITS)) {
@@ -100,7 +116,7 @@
       fields.lock.checked = custom.lock;
       box.append(
         el("div", { className: "grid" }, [
-          el("label", { for: `name-${id}` }, [el("span", { text: "Button name" }), fields.label]),
+          el("label", { for: `name-${id}` }, [el("span", { text: "Name (shown on the page button)" }), fields.label]),
           el("label", { for: `hint-${id}` }, [el("span", { text: "Short hint (menu)" }), fields.hint]),
           el("label", { for: `code-${id}` }, [el("span", { text: "Your code" }), fields.code]),
           el("label", { className: "check", for: `lock-${id}` }, [fields.lock, el("span", { text: "Lock until I've tried (same rule as Solution)" })])
@@ -127,7 +143,7 @@
     box.append(
       el("label", { className: "prompt-label", for: `prompt-${id}` }, [
         el("span", { text: "What it asks" }),
-        el("span", { className: "note", text: "The problem, samples and limits (and your code, if this button uses it) are added after this." })
+        el("span", { className: "note", text: "The problem, samples and limits (and your code, if this mode uses it) are added after this." })
       ]),
       textarea,
       counter,
@@ -142,7 +158,7 @@
         click: async () => {
           if (custom) {
             const label = fields.label.value.trim();
-            if (!label) return say("Give the button a name.", "error");
+            if (!label) return say("Give the mode a name.", "error");
             const next = {
               ...config,
               custom: config.custom.map((c) =>
@@ -176,25 +192,25 @@
       });
       actions.append(reset);
     } else {
-      const remove = el("button", { type: "button", className: "danger", text: "Delete button" });
-      let armed = null;
+      // Deletes right away, with Undo (no "are you sure?").
+      const remove = el("button", { type: "button", className: "danger", text: "Delete mode" });
       remove.addEventListener("click", async () => {
-        if (!armed) {
-          remove.textContent = "Click again to delete";
-          remove.dataset.armed = "true";
-          armed = setTimeout(() => {
-            armed = null;
-            remove.textContent = "Delete button";
-            delete remove.dataset.armed;
-          }, 4000);
-          return;
-        }
-        clearTimeout(armed);
+        const before = config;
+        const prompt = prompts[id] || "";
         open.delete(id);
         await M.removeCustom(config, id);
         await reload();
         render();
-        say(`${custom.label} deleted.`);
+        say(`${custom.label} deleted.`, "ok", {
+          label: "Undo",
+          run: async () => {
+            await M.saveConfig(before);
+            if (prompt) await M.savePrompt(id, prompt);
+            await reload();
+            render();
+            say(`${custom.label} is back.`);
+          }
+        });
       });
       actions.append(remove);
     }
@@ -208,9 +224,11 @@
     const focusKey = document.activeElement?.dataset?.key;
     list.replaceChildren();
     const onCount = enabled.length;
-    $("buttonsSummary").textContent = `${onCount} of ${M.LIMITS.enabled} buttons on · ${config.custom.length} of ${M.LIMITS.custom} of your own`;
-    $("addButton").disabled = config.custom.length >= M.LIMITS.custom;
-    $("addButton").title = config.custom.length >= M.LIMITS.custom ? `You can have up to ${M.LIMITS.custom} of your own buttons.` : "";
+    const full = config.custom.length >= M.LIMITS.custom;
+    $("modesSummary").textContent = `${onCount} of ${M.LIMITS.enabled} modes on · ${config.custom.length} of ${M.LIMITS.custom} of your own`;
+    $("addMode").disabled = full;
+    // The reason sits next to the disabled control, not only in a tooltip.
+    $("addMode").textContent = full ? `+ Add your own mode (${M.LIMITS.custom} is the most)` : "+ Add your own mode";
 
     config.order.forEach((id, index) => {
       const mode = modes[id];
@@ -222,8 +240,8 @@
       const atLimit = !isOn && onCount >= M.LIMITS.enabled;
       const lastOne = isOn && onCount <= 1;
       toggle.disabled = atLimit || lastOne;
-      if (atLimit) toggle.title = `Up to ${M.LIMITS.enabled} buttons can be on. Turn one off first.`;
-      if (lastOne) toggle.title = "At least one button stays on.";
+      if (atLimit) toggle.title = `Up to ${M.LIMITS.enabled} modes can be on. Turn one off first.`;
+      if (lastOne) toggle.title = "At least one mode stays on.";
       toggle.addEventListener("change", () =>
         persist({ ...config, on: { ...config.on, [id]: toggle.checked } }, `${mode.label} ${toggle.checked ? "on" : "off"}.`)
       );
@@ -267,7 +285,7 @@
     if (focusKey) list.querySelector(`[data-key="${focusKey}"]`)?.focus();
   };
 
-  $("addButton").addEventListener("click", async () => {
+  $("addMode").addEventListener("click", async () => {
     if (config.custom.length >= M.LIMITS.custom) return;
     const id = M.newCustomId();
     const room = enabled.length < M.LIMITS.enabled;
@@ -275,30 +293,14 @@
     await persist(
       {
         ...config,
-        custom: [...config.custom, { id, label: `My button ${config.custom.length + 1}`, hint: "", code: "none", lock: false }],
+        custom: [...config.custom, { id, label: `My mode ${config.custom.length + 1}`, hint: "", code: "none", lock: false }],
         order: [...config.order, id],
         on: { ...config.on, [id]: room }
       },
-      room ? "Button added. Name it and write its prompt." : `Button added but off: up to ${M.LIMITS.enabled} can be on.`
+      room ? "Mode added. Name it and write its prompt." : `Mode added but off: up to ${M.LIMITS.enabled} can be on.`
     );
     $(`name-${id}`)?.select();
   });
-
-  // ---- More: code language ----
-
-  const language = $("codeLanguage");
-  language.append(el("option", { value: "", text: "No preference" }), ...NS.settings.CODE_LANGUAGES.map((l) => el("option", { value: l, text: l })));
-  NS.settings.load().then((settings) => {
-    language.value = settings.codeLanguage;
-  });
-  language.addEventListener("change", async () => {
-    const ok = await NS.settings.save({ codeLanguage: language.value });
-    $("generalStatus").textContent = ok ? "Saved ✓" : "Couldn't save.";
-  });
-
-  // ---- Site access ----
-
-  NS.access?.mountBanner($("accessBanner")).catch(() => {});
 
   const ready = reload().then(render);
   NS._buttonsReady = ready;

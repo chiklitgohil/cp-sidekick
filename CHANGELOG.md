@@ -4,16 +4,22 @@
 
 ### Added
 
-- **Your own buttons and prompts** on the new settings page (⚙ Buttons & prompts in the popup):
+- **Your own modes and prompts** on the new settings page (⚙ in the popup or the ▾ menu, then Modes & prompts):
   - Switch any button on or off and reorder them. Up to 9 can be on; the popup tiles and the ▾ menu show only those, in your order. At least one stays on.
   - Edit any built-in prompt, with a live preview of the full prompt. Reset to default brings the built-in back (and its future improvements).
   - Add up to 5 of your own: a name, a short hint, the prompt, what to do with your code (nothing; your latest attempt; your failing code or a paste), and "Lock until I've tried" (the Solution rule). They work in the menu, the popup, Alt+K, the contest guard and the problem log.
-- **Socratic** mode: only guiding questions, one at a time. Off by default; switch it on in Buttons & prompts.
+- **Socratic** mode: only guiding questions, one at a time. Off by default; switch it on in Modes & prompts.
 - **"Allow" for judges the browser hasn't allowed.** Firefox doesn't grant sites added in an update (CSES and CodeChef came in 1.2.0), and Chrome or Edge can be set to "On click", so the button only appeared after clicking the toolbar icon. The toolbar icon now shows a "!", and the popup and settings page offer a one-click Allow.
 
 ### Changed
 
-- One full settings page: Buttons & prompts, the Problem log (moved here), and Code language (moved from the popup to keep it short).
+- **New settings page** with a sidebar, one panel at a time: Modes & prompts, AI & sending (the popup's settings plus code language), Problem log (moved here), Site access (each judge, with Allow) and About.
+- **One way in: ⚙.** It's in the popup's header and at the foot of the ▾ menu, replacing the separate "Buttons & prompts", "Problem log" and "other settings" links.
+- **Popup:** plain headings instead of numbered steps, the shortcut on one line, and a shorter footer. Code language moved to the settings page.
+- **▾ menu:** modes are numbered; press 1–9 to pick one. Focus returns to ▾ afterwards.
+- **No more "paste your code" message** on the chat page: the empty "My code:" line already says it. The page button only explains a missing attachment when the cause isn't visible (signed out, or attaching turned off).
+- Deleting your own mode happens right away, with **Undo**.
+- The popup and settings page share one set of colours, spacing and controls (`src/shared/ui.css`), all checked for WCAG AA contrast; reduced-motion is respected.
 - Settings saved by 1.0 as "socratic" (which was today's Hint) are read as Hint once, so Socratic doesn't appear for those users by surprise.
 
 ## 1.4.0 (unreleased)

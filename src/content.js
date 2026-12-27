@@ -69,13 +69,12 @@
 
   const MESSAGE_MS = 4000;
 
-  // Why Debug / Refine couldn't attach the user's code (shown on the button after opening).
+  // Why Debug / Refine couldn't attach the user's code, shown on the button after
+  // opening, only when the cause isn't visible: the chat's empty "My code:" line already
+  // says to paste.
   const ATTACH_NOTES = {
     "not-signed-in": "sign in to attach your code",
-    "no-submissions": "no submissions yet, so paste your code",
-    "no-source": "couldn't read your code, so paste it",
-    off: "attaching your code is off in settings",
-    default: "couldn't get your code, so paste it"
+    off: "attaching your code is off in settings"
   };
   const URL_POLL_MS = 1000;
 
@@ -229,6 +228,24 @@
 
   const menuItems = () => Array.from(menu.querySelectorAll("[role='menuitemradio']"));
 
+  // The ⚙ settings icon (same drawing as the popup's and settings page's).
+  const SVG = "http://www.w3.org/2000/svg";
+  const GEAR_PATH =
+    "M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.38.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z";
+  const gearIcon = () => {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", GEAR_PATH);
+    path.setAttribute("fill", "currentColor");
+    svg.appendChild(path);
+    return svg;
+  };
+
   function closeMenu({ focusToggle = false } = {}) {
     if (menu.hidden) return;
     menu.hidden = true;
@@ -245,8 +262,8 @@
     heading.textContent = `Ask ${aiName()} to…`;
     menu.appendChild(heading);
 
-    // The buttons switched on, in the user's order.
-    NS.enabledModes().forEach((id) => {
+    // The modes switched on, in the user's order. Keys 1-9 pick them while the menu is open.
+    NS.enabledModes().forEach((id, index) => {
       const mode = NS.promptModes[id];
       const item = document.createElement("button");
       item.type = "button";
@@ -274,25 +291,36 @@
         item.title = `Locked ${lockedFor()}. Try a hint first. ${mode.description}`;
         item.setAttribute("aria-description", `Locked ${lockedFor()}`);
       }
+      const key = document.createElement("kbd");
+      key.className = "cp-sidekick-key";
+      key.textContent = String(index + 1);
+      key.setAttribute("aria-hidden", "true");
+      item.setAttribute("aria-keyshortcuts", String(index + 1));
+      item.appendChild(key);
       menu.appendChild(item);
     });
 
+    // Footer: the log on the left, all settings (⚙) on the right.
+    const foot = document.createElement("div");
+    foot.className = "cp-sidekick-menu-foot";
     if (NS.problemLog && NS.logForm) {
       const log = document.createElement("button");
       log.type = "button";
       log.className = "cp-sidekick-more cp-sidekick-log-item";
-      log.textContent = "📋 Log this problem…";
+      log.textContent = "📋 Log this problem";
       log.title = "Add this problem to your practice log (and your Google Sheet, if connected)";
       log.dataset.action = "log";
-      menu.appendChild(log);
+      foot.appendChild(log);
     }
-
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "cp-sidekick-more";
-    more.textContent = "AI, auto-send and other settings…";
-    more.dataset.action = "settings";
-    menu.appendChild(more);
+    const gear = document.createElement("button");
+    gear.type = "button";
+    gear.className = "cp-sidekick-gear";
+    gear.dataset.action = "settings";
+    gear.title = "All settings: modes, prompts, AI, problem log";
+    gear.setAttribute("aria-label", "All settings");
+    gear.appendChild(gearIcon());
+    foot.appendChild(gear);
+    menu.appendChild(foot);
   };
 
   const openMenu = () => {
@@ -305,7 +333,8 @@
   };
 
   const pickMode = (modeId) => {
-    closeMenu();
+    // Focus goes back to the ▾, where you were.
+    closeMenu({ focusToggle: true });
     if (!NS.enabledModes().includes(modeId)) return;
     // Becomes the new default, so the button keeps showing what you last used.
     settings = { ...settings, mode: modeId };
@@ -426,7 +455,7 @@
         if (found?.ok) {
           submission = found;
         } else if (!forHint) {
-          attachNote = ATTACH_NOTES[found?.reason] || ATTACH_NOTES.default;
+          attachNote = ATTACH_NOTES[found?.reason] || "";
           console.info("[CP Sidekick] Code not attached:", found?.reason || "error", found?.detail || "");
         }
       }
@@ -645,9 +674,16 @@
     }
     const focusable = Array.from(menu.querySelectorAll("button"));
     const index = focusable.indexOf(document.activeElement);
+    const number = /^[1-9]$/.test(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey ? Number(event.key) : 0;
     if (event.key === "Escape") {
       event.preventDefault();
       closeMenu({ focusToggle: true });
+    } else if (number) {
+      const id = NS.enabledModes()[number - 1];
+      if (id) {
+        event.preventDefault();
+        pickMode(id);
+      }
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;

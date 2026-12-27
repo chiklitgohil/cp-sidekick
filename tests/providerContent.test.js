@@ -193,12 +193,12 @@ test("Gemini: the hidden Quill clipboard editor is never used as the chat box", 
   assert.equal(document.querySelector(".ql-clipboard").textContent, "");
 });
 
-test("Debug / Refine: fills, never sends, and asks for the code to be pasted", async () => {
+test("Debug / Refine: fills, never sends, cursor after 'My code:', no message", async () => {
   const { run, document, stats, composer } = setup({ autoSend: true, waitForCode: true });
   assert.equal(await run(), "awaiting-code");
   assert.equal(composer().textContent, PROMPT);
   assert.equal(stats.sendClicks, 0);
   assert.equal(stats.enters, 0);
-  assert.match(toastText(document), /paste your code under "My code:"/);
+  assert.equal(toastText(document), "", "the empty 'My code:' line is enough");
   assert.equal(document.activeElement, composer(), "cursor is in the chat box");
 });

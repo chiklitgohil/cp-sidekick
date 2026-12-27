@@ -1,6 +1,6 @@
-// Settings popup (toolbar popup, options page, and the welcome tab on install).
-// Layout: 1. help mode  2. AI  3. options, then a live preview of the page button.
-// Saves on every change.
+// Quick settings: the toolbar popup, the welcome tab on install, and the settings
+// page's "AI & sending" panel (which has the same controls, minus the mode tiles and
+// the button preview). Every element is optional. Saves on every change.
 (function () {
   const NS = globalThis.CPSidekick;
   const $ = (id) => document.getElementById(id);
@@ -42,14 +42,14 @@
     edge: "https://microsoftedge.microsoft.com/addons/detail/cp-sidekick/ejicalcnpbjmmajghkgaegfdjcdclfhg"
   };
   const storeLink = isFirefox ? STORE_LINKS.firefox : isEdge ? STORE_LINKS.edge : "";
-  if (storeLink) {
+  if (storeLink && $("rateLink")) {
     $("rateLink").href = storeLink;
     $("rateLink").hidden = false;
   }
 
   // ?welcome=1: first install. ?tab=1: opened from the page button's menu. Both are full tabs.
   const params = new URLSearchParams(location.search);
-  if (params.has("welcome")) $("welcome").hidden = false;
+  if (params.has("welcome") && $("welcome")) $("welcome").hidden = false;
   if (params.has("welcome") || params.has("tab")) document.body.classList.add("tab");
 
   // ---- Keyboard shortcut ----
@@ -134,8 +134,8 @@
     const codeMode = NS.needsCode(modeId);
     const urlHandoff = NS.providers.usesUrlHandoff(provider.id);
 
-    els.modeDesc.textContent = mode.description;
-    els.preview.textContent = NS.buttonLabel(modeId, NS.providers.buttonName(provider.id));
+    if (els.modeDesc) els.modeDesc.textContent = mode.description;
+    if (els.preview) els.preview.textContent = NS.buttonLabel(modeId, NS.providers.buttonName(provider.id));
 
     els.providerNote.hidden = !provider.note;
     els.providerNote.textContent = provider.note || "";
@@ -145,7 +145,7 @@
     els.attachRow.classList.toggle("disabled", !attachMode);
     els.attach.disabled = !attachMode;
     els.attachNote.textContent = !attachMode
-      ? "Used by buttons that read your code."
+      ? "Used by modes that read your code."
       : codeMode
         ? "Your newest code here, when you're signed in."
         : "Your latest attempt, if any.";
@@ -177,6 +177,7 @@
   };
 
   const showStatus = (text) => {
+    if (!els.status) return;
     els.status.textContent = text;
     clearTimeout(statusTimer);
     statusTimer = setTimeout(() => {
@@ -193,8 +194,9 @@
 
   // ---- Initial load ----
 
-  // The buttons switched on (settings page), in their order.
+  // The modes switched on (settings page), in their order.
   const modeTiles = () => {
+    if (!els.modes) return;
     const ids = NS.enabledModes();
     els.modes.dataset.count = String(ids.length);
     choiceGroup(
@@ -245,7 +247,7 @@
   });
 
   // Judges the browser hasn't allowed (e.g. CSES after an update on Firefox).
-  if (NS.access) NS.access.mountBanner($("accessBanner")).catch(() => {});
+  if (NS.access && $("accessBanner")) NS.access.mountBanner($("accessBanner")).catch(() => {});
 
   // For tests.
   NS._popupReady = ready;

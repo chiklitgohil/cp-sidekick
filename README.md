@@ -55,12 +55,12 @@ It is not an AI solver. Like rubber-duck debugging, the point is that *you* find
 2. Click the button in the bottom-right corner. It shows the mode and the AI, for example **Hint · Claude**.
 3. Your AI opens in the next tab with the prompt filled in. Press Enter, or turn on auto-send in settings.
 
-Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>). Quick settings live in the toolbar icon's popup; **⚙ Buttons & prompts** there opens the full settings page.
+Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>). Quick settings live in the toolbar icon's popup; its **⚙** (also at the foot of the ▾ menu) opens all settings. In the ▾ menu, keys **1–9** pick a mode.
 
 | Mode | What the AI does |
 |---|---|
 | **Understand** | Restates the problem simply and walks through the samples. No solution ideas. |
-| **Socratic** (off by default) | Only guiding questions, one at a time, so you reach the idea yourself. Switch it on in Buttons & prompts. |
+| **Socratic** (off by default) | Only guiding questions, one at a time, so you reach the idea yourself. Switch it on in Modes & prompts. |
 | **Hint** (default) | Small nudges or guiding questions, one at a time, and waits for your reply. If you've already submitted something, your latest attempt is attached so the hints aim at where you're stuck, without fixing it for you. |
 | **Intuition** | The key observations and how to discover the approach, without code. |
 | **Debug** | For code that fails (WA, TLE, RE): points to the bug, gives a breaking test, lists edge cases. |
@@ -86,9 +86,9 @@ CP Sidekick is meant for practice and upsolving. While a contest is running, the
 
 **This is a reminder, not anti-cheat.** It runs in your browser, so anyone determined can get around it, just as anyone can copy a problem into a chat by hand. Please follow the rules of every contest, platform and school you take part in.
 
-## Your own buttons and prompts
+## Your own modes and prompts
 
-Open **⚙ Buttons & prompts** from the popup.
+Click **⚙** in the popup (or the ▾ menu), then **Modes & prompts**.
 
 - **Switch buttons on or off** and put them in order. Up to 9 can be on at once; the popup and the ▾ menu show only those.
 - **Edit any built-in prompt.** You change what it asks; the problem, samples and limits are still added. A preview shows the full prompt, and **Reset to default** brings back the built-in (which then keeps getting improvements).
@@ -96,7 +96,7 @@ Open **⚙ Buttons & prompts** from the popup.
   - **Your code:** don't include it, attach your latest attempt if there is one (like Hint), or attach your failing code / wait for a paste (like Debug).
   - **Lock until I've tried:** uses the same rule as Solution.
 
-Your own buttons work everywhere the built-ins do: the ▾ menu, the popup, Alt+K, the contest guard and the problem log's "Help used".
+Your own modes work everywhere the built-ins do: the ▾ menu, the popup, Alt+K, the contest guard and the problem log's "Help used".
 
 ## Problem log
 

@@ -69,13 +69,12 @@
 
   const MESSAGE_MS = 4000;
 
-  // Why Debug / Refine couldn't attach the user's code (shown on the button after opening).
+  // Why Debug / Refine couldn't attach the user's code, shown on the button after
+  // opening, only when the cause isn't visible: the chat's empty "My code:" line already
+  // says to paste.
   const ATTACH_NOTES = {
     "not-signed-in": "sign in to attach your code",
-    "no-submissions": "no submissions yet, so paste your code",
-    "no-source": "couldn't read your code, so paste it",
-    off: "attaching your code is off in settings",
-    default: "couldn't get your code, so paste it"
+    off: "attaching your code is off in settings"
   };
   const URL_POLL_MS = 1000;
 
@@ -147,6 +146,10 @@
 
   // How Solution unlocks here: "submit" needs a judge that can check your submissions
   // (Codeforces, AtCoder, LeetCode); on the others the time rule applies.
+  // The mode in use: the saved one if it's switched on, else the first one that is.
+  const currentMode = () => NS.pickEnabled(settings.mode);
+  const modeName = (mode) => NS.modeFor(mode).short;
+
   const lockRule = () => (settings.solutionUnlock === "submit" && platform?.latestSubmission ? "submit" : "time");
   // Milliseconds until Solution unlocks by time (0 = available).
   const spentMs = () => (NS.tryFirst ? NS.tryFirst.liveSpentMs(lock) : 0);
@@ -155,8 +158,9 @@
       ? NS.tryFirst.remainingMs({ spentMs: spentMs(), minutes: settings.solutionLockMinutes, unlocked: lock.unlocked })
       : 0;
   const lockMinutes = () => NS.tryFirst.minutesLeft(solutionLockMs());
+  // Solution, and any of your own buttons marked "Lock until I've tried".
   const isLocked = (mode) => {
-    if (NS.resolveMode(mode) !== "solution" || !NS.tryFirst || lock.unlocked) return false;
+    if (!NS.modeFor(mode)?.locked || !NS.tryFirst || lock.unlocked) return false;
     return lockRule() === "submit" || solutionLockMs() > 0;
   };
   const lockedFor = () => (lockRule() === "submit" ? "until your first submission" : `for ${lockMinutes()} more min`);
@@ -205,22 +209,42 @@
     }
     button.disabled = false;
     toggle.disabled = false;
-    if (isLocked(settings.mode)) {
+    const mode = currentMode();
+    if (isLocked(mode)) {
       root.dataset.locked = "true";
-      label.textContent = lockRule() === "submit" ? "🔒 Solution · submit first" : `🔒 Solution · ${lockMinutes()} min`;
+      const name = modeName(mode);
+      label.textContent = lockRule() === "submit" ? `🔒 ${name} · submit first` : `🔒 ${name} · ${lockMinutes()} min`;
       button.title =
         lockRule() === "submit"
-          ? "Solution unlocks after your first submission for this problem. Already submitted? Click to check. Use ▾ for a hint meanwhile."
-          : `Solution unlocks after ${settings.solutionLockMinutes} minutes on this problem. Use ▾ for a hint meanwhile.`;
+          ? `${name} unlocks after your first submission for this problem. Already submitted? Click to check. Use ▾ for a hint meanwhile.`
+          : `${name} unlocks after ${settings.solutionLockMinutes} minutes on this problem. Use ▾ for a hint meanwhile.`;
       return;
     }
-    label.textContent = NS.buttonLabel(settings.mode, aiName());
-    button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.promptModes[NS.resolveMode(settings.mode)].label}). Use ▾ to pick another mode.`;
+    label.textContent = NS.buttonLabel(mode, aiName());
+    button.title = `Ask ${NS.providers.get(settings.provider).label} (${NS.modeFor(mode).label}). Use ▾ to pick another mode.`;
   };
 
   // ---- Mode menu ----
 
   const menuItems = () => Array.from(menu.querySelectorAll("[role='menuitemradio']"));
+
+  // The ⚙ settings icon (same drawing as the popup's and settings page's).
+  const SVG = "http://www.w3.org/2000/svg";
+  const GEAR_PATH =
+    "M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.38.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z";
+  const gearIcon = () => {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", GEAR_PATH);
+    path.setAttribute("fill", "currentColor");
+    svg.appendChild(path);
+    return svg;
+  };
 
   function closeMenu({ focusToggle = false } = {}) {
     if (menu.hidden) return;
@@ -230,7 +254,7 @@
   }
 
   const buildMenu = () => {
-    const current = NS.resolveMode(settings.mode);
+    const current = currentMode();
     menu.replaceChildren();
 
     const heading = document.createElement("div");
@@ -238,7 +262,9 @@
     heading.textContent = `Ask ${aiName()} to…`;
     menu.appendChild(heading);
 
-    Object.entries(NS.promptModes).forEach(([id, mode]) => {
+    // The modes switched on, in the user's order. Keys 1-9 pick them while the menu is open.
+    NS.enabledModes().forEach((id, index) => {
+      const mode = NS.promptModes[id];
       const item = document.createElement("button");
       item.type = "button";
       item.className = "cp-sidekick-item";
@@ -265,25 +291,36 @@
         item.title = `Locked ${lockedFor()}. Try a hint first. ${mode.description}`;
         item.setAttribute("aria-description", `Locked ${lockedFor()}`);
       }
+      const key = document.createElement("kbd");
+      key.className = "cp-sidekick-key";
+      key.textContent = String(index + 1);
+      key.setAttribute("aria-hidden", "true");
+      item.setAttribute("aria-keyshortcuts", String(index + 1));
+      item.appendChild(key);
       menu.appendChild(item);
     });
 
+    // Footer: the log on the left, all settings (⚙) on the right.
+    const foot = document.createElement("div");
+    foot.className = "cp-sidekick-menu-foot";
     if (NS.problemLog && NS.logForm) {
       const log = document.createElement("button");
       log.type = "button";
       log.className = "cp-sidekick-more cp-sidekick-log-item";
-      log.textContent = "📋 Log this problem…";
+      log.textContent = "📋 Log this problem";
       log.title = "Add this problem to your practice log (and your Google Sheet, if connected)";
       log.dataset.action = "log";
-      menu.appendChild(log);
+      foot.appendChild(log);
     }
-
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "cp-sidekick-more";
-    more.textContent = "AI, auto-send and other settings…";
-    more.dataset.action = "settings";
-    menu.appendChild(more);
+    const gear = document.createElement("button");
+    gear.type = "button";
+    gear.className = "cp-sidekick-gear";
+    gear.dataset.action = "settings";
+    gear.title = "All settings: modes, prompts, AI, problem log";
+    gear.setAttribute("aria-label", "All settings");
+    gear.appendChild(gearIcon());
+    foot.appendChild(gear);
+    menu.appendChild(foot);
   };
 
   const openMenu = () => {
@@ -296,8 +333,9 @@
   };
 
   const pickMode = (modeId) => {
-    closeMenu();
-    if (!NS.promptModes[modeId]) return;
+    // Focus goes back to the ▾, where you were.
+    closeMenu({ focusToggle: true });
+    if (!NS.enabledModes().includes(modeId)) return;
     // Becomes the new default, so the button keeps showing what you last used.
     settings = { ...settings, mode: modeId };
     NS.settings.save({ mode: modeId });
@@ -361,16 +399,17 @@
   // Returns true when Solution may be asked now; otherwise explains on the button.
   const passLock = async (mode) => {
     if (!isLocked(mode)) return true;
+    const name = modeName(mode);
     if (lockRule() === "time") {
-      flash(`Solution unlocks in ${lockMinutes()} min. Try a hint (▾) meanwhile.`);
+      flash(`${name} unlocks in ${lockMinutes()} min. Try a hint (▾) meanwhile.`);
       return false;
     }
     const found = await unlockBySubmission();
     if (found.ok) return true;
     flash(
       found.reason === "not-signed-in"
-        ? "Solution unlocks after your first submission. Sign in so it can be checked."
-        : "Solution unlocks after your first submission. Try a hint (▾) meanwhile."
+        ? `${name} unlocks after your first submission. Sign in so it can be checked.`
+        : `${name} unlocks after your first submission. Try a hint (▾) meanwhile.`
     );
     return false;
   };
@@ -386,7 +425,8 @@
     closeMenu();
     try {
       await settingsReady;
-      const { mode, codeLanguage } = settings;
+      const { codeLanguage } = settings;
+      const mode = currentMode();
 
       if (!(await passLock(mode))) return;
       // Fast: extractors cache network results from the prefetch on page load.
@@ -410,12 +450,12 @@
       } else if (NS.usesCode(mode) && settings.attachSubmission && platform.latestSubmission) {
         label.textContent = forHint ? "Looking for your attempt…" : "Getting your code…";
         const found = await platform
-          .latestSubmission(document, location.href, { want: NS.submissions?.wantFor(mode) || "failing" })
+          .latestSubmission(document, location.href, { want: NS.modeFor(mode).want || (NS.needsCode(mode) ? "failing" : "latest") })
           .catch(() => null);
         if (found?.ok) {
           submission = found;
         } else if (!forHint) {
-          attachNote = ATTACH_NOTES[found?.reason] || ATTACH_NOTES.default;
+          attachNote = ATTACH_NOTES[found?.reason] || "";
           console.info("[CP Sidekick] Code not attached:", found?.reason || "error", found?.detail || "");
         }
       }
@@ -634,9 +674,16 @@
     }
     const focusable = Array.from(menu.querySelectorAll("button"));
     const index = focusable.indexOf(document.activeElement);
+    const number = /^[1-9]$/.test(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey ? Number(event.key) : 0;
     if (event.key === "Escape") {
       event.preventDefault();
       closeMenu({ focusToggle: true });
+    } else if (number) {
+      const id = NS.enabledModes()[number - 1];
+      if (id) {
+        event.preventDefault();
+        pickMode(id);
+      }
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
@@ -666,12 +713,17 @@
   }
   document.body.appendChild(root);
 
-  const settingsReady = NS.settings.load().then((loaded) => {
+  // Your buttons (on/off, order, edited prompts, your own) load with the settings.
+  const settingsReady = Promise.all([NS.settings.load(), NS.modes ? NS.modes.load().catch(() => null) : null]).then(([loaded]) => {
     settings = loaded;
     render();
   });
   NS.settings.onChange((loaded) => {
     settings = loaded;
+    render();
+  });
+  NS.modes?.onChange(() => {
+    if (!menu.hidden) buildMenu();
     render();
   });
 

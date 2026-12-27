@@ -8,8 +8,8 @@ const root = path.join(__dirname, "..");
 const URL_OK = "https://script.google.com/macros/s/AKfycbx1234567890abcdefghij/exec";
 
 const loadPage = async ({ local = {}, sync = {}, grant = true, testReply = { ok: true } } = {}) => {
-  const html = fs.readFileSync(path.join(root, "options", "log.html"), "utf8").replace(/<script src=[^>]+><\/script>/g, "");
-  const dom = new JSDOM(html, { url: "https://ext.test/options/log.html", runScripts: "outside-only", pretendToBeVisual: true });
+  const html = fs.readFileSync(path.join(root, "options", "settings.html"), "utf8").replace(/<script src=[^>]+><\/script>/g, "");
+  const dom = new JSDOM(html, { url: "https://ext.test/options/settings.html", runScripts: "outside-only", pretendToBeVisual: true });
   const { window } = dom;
   const store = { local: { ...local }, sync: { ...sync } };
   const area = (name) => ({

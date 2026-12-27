@@ -4,11 +4,16 @@
 (function () {
   const NS = (globalThis.CPSidekick = globalThis.CPSidekick || {});
 
-  // Ordered roughly by how much they give away.
+  // Built-in modes, ordered roughly by how much they give away.
   // needsCode: the prompt ends with "My code:" and is never auto-sent, so the user
   // can paste their code at the end of the same message first.
   // usesAttempt: attaches the user's latest submission when there is one, as context,
   // but never waits for a paste (Hint stays one click).
+  // want: which submission to attach ("latest", "failing", "accepted").
+  // locked: stays locked until you've tried (the Solution rule).
+  // off: switched off until the user turns it on (settings page).
+  // Users can switch modes on and off, reorder them, edit their instruction, and add
+  // their own (modes.js); setActiveModes() installs that.
   const MODES = {
     understand: {
       label: "Understand",
@@ -26,8 +31,18 @@
       instruction:
         "Give me hints only, one at a time, starting with the smallest useful nudge. A hint can be a guiding question. Do not reveal the full solution or write code unless I explicitly ask. After each hint, wait for my reply.",
       usesAttempt: true,
+      want: "latest",
       attemptInstruction:
         "My current attempt is at the end. Use it to aim your hints at where my thinking goes wrong, but do not fix my code, point out the exact bug, or rewrite it."
+    },
+    socratic: {
+      label: "Socratic",
+      short: "Socratic",
+      hint: "only questions, you find it",
+      description: "Only guiding questions, one at a time, so you find the idea yourself.",
+      instruction:
+        "Act as a Socratic tutor. Don't give me hints, observations or solutions. Ask me one question at a time that leads me toward the key idea, starting from what I already understand, and wait for my answer before asking the next. If I'm stuck, ask a simpler question instead of telling me. When I'm wrong, ask a question that exposes the problem rather than correcting me.",
+      off: true
     },
     intuition: {
       label: "Intuition",
@@ -43,6 +58,7 @@
       hint: "find the bug in your code",
       needsCode: true,
       writesCode: true,
+      want: "failing",
       description: "Finds the bug in your failing code, and a test that breaks it.",
       instruction:
         "My solution gets Wrong Answer, Time Limit Exceeded or a runtime error. My code is at the end of this message. Find the bug: point to the exact lines, explain why they fail, and give a small test case that breaks them. Then list edge cases I should test. Don't rewrite the whole solution unless I ask. If my code is missing, ask me to paste it."
@@ -53,6 +69,7 @@
       hint: "improve working code",
       needsCode: true,
       writesCode: true,
+      want: "accepted",
       description: "Improves working code: better idea, cleaner code, and why.",
       instruction:
         "My solution works. My code is at the end of this message. Help me refine it: (1) a better algorithm or complexity if one exists, (2) cleaner structure and clearer names, (3) competitive programming best practices such as fast I/O, overflow safety and avoiding needless copies. For every suggestion, explain why it is better than what I did. Then show the refined version. If my code is missing, ask me to paste it."
@@ -62,20 +79,40 @@
       short: "Solution",
       hint: "the full answer",
       writesCode: true,
+      locked: true,
       description: "Full approach, proof and code, for after you've tried.",
       instruction:
         "I have already attempted this problem. Explain the optimal approach: main idea, proof sketch, time and memory complexity, edge cases, and a clean reference implementation."
     }
   };
 
-  // Modes from earlier versions, mapped so saved settings keep working.
-  const LEGACY_MODES = { socratic: "hints", review: "debug" };
+  // Modes from earlier versions, mapped so saved settings keep working. (1.0's
+  // "socratic" was today's Hint; settings.js migrates that once, since Socratic is
+  // now a mode of its own.)
+  const LEGACY_MODES = { review: "debug" };
 
   const DEFAULT_MODE = "hints";
   const clean = (value) => (value || "").trim();
 
-  const resolveMode = (mode) => (MODES[mode] ? mode : LEGACY_MODES[mode] || DEFAULT_MODE);
-  const modeFor = (mode) => MODES[resolveMode(mode)];
+  // The modes in use: built-ins plus the user's own, with their edits. Every known mode
+  // is in ACTIVE (so a saved choice still resolves); ENABLED is the ordered list shown.
+  let ACTIVE = MODES;
+  let ENABLED = Object.keys(MODES).filter((id) => !MODES[id].off);
+  const setActiveModes = (modes, enabledIds) => {
+    ACTIVE = modes && Object.keys(modes).length ? modes : MODES;
+    const enabled = (enabledIds || []).filter((id) => ACTIVE[id]);
+    ENABLED = enabled.length ? enabled : Object.keys(ACTIVE).filter((id) => !ACTIVE[id].off);
+    NS.promptModes = ACTIVE;
+  };
+  const enabledModes = () => ENABLED.slice();
+  // A mode that's switched on: the saved one if it still is, else the first one on.
+  const pickEnabled = (mode) => {
+    const id = resolveMode(mode);
+    return ENABLED.includes(id) ? id : ENABLED[0] || DEFAULT_MODE;
+  };
+
+  const resolveMode = (mode) => (ACTIVE[mode] ? mode : ACTIVE[LEGACY_MODES[mode]] ? LEGACY_MODES[mode] : ACTIVE[DEFAULT_MODE] ? DEFAULT_MODE : Object.keys(ACTIVE)[0]);
+  const modeFor = (mode) => ACTIVE[resolveMode(mode)];
   // Short on purpose: "Hint · Claude". Sits in the corner of the problem page.
   const buttonLabel = (mode, aiLabel) => `${modeFor(mode).short} · ${aiLabel}`;
   const needsCode = (mode) => Boolean(modeFor(mode).needsCode);
@@ -169,6 +206,7 @@
     const modeConfig = modeFor(mode);
     const usesCodeHere = Boolean(modeConfig.needsCode || modeConfig.usesAttempt);
     // Hint gets the attempt without the failing test, so it stays a nudge, not a debug.
+    // A mode that never sees your code: whatever its prompt, nothing is attached.
     const attached =
       usesCodeHere && clean(submission?.code)
         ? modeConfig.needsCode
@@ -249,8 +287,13 @@
   NS.buttonLabel = buttonLabel;
   NS.needsCode = needsCode;
   NS.usesCode = usesCode;
+  NS.BUILT_IN_MODES = MODES;
+  NS.setActiveModes = setActiveModes;
+  NS.enabledModes = enabledModes;
+  NS.pickEnabled = pickEnabled;
+  NS.modeFor = modeFor;
 
   if (typeof module !== "undefined") {
-    module.exports = { buildPrompt, buttonLabel, needsCode, usesCode, resolveMode, MODES, LEGACY_MODES, DEFAULT_MODE };
+    module.exports = { buildPrompt, buttonLabel, needsCode, usesCode, resolveMode, setActiveModes, enabledModes, pickEnabled, modeFor, MODES, LEGACY_MODES, DEFAULT_MODE };
   }
 })();

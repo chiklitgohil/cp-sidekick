@@ -41,7 +41,7 @@ On ChatGPT, Claude and Gemini pages, the extension only acts in a tab that was o
 
 | Data | Storage | Lifetime |
 |---|---|---|
-| Your settings (AI assistant, help mode, auto-send, code language, attach submission) | `chrome.storage.sync`, synced by your browser if you have browser sync on | Until you uninstall or change them |
+| Your settings (AI assistant, help mode, auto-send, code language, attach submission), your modes (which are on, their order, your own modes) and any prompts you edited or wrote | `chrome.storage.sync`, synced by your browser if you have browser sync on | Until you uninstall or change them |
 | The prompt waiting to be filled into the newly opened AI tab | `chrome.storage.session` (memory) | Removed once it's filled in, when the tab closes, after 5 minutes, or when the browser closes |
 | The list of live Codeforces contests and contest lengths | `chrome.storage.session` (memory) | 10 minutes |
 | For each problem: when you first opened it, time spent, which help modes you used, and whether you've unlocked Solution (problem id, times and counts, nothing else) | `chrome.storage.local`, on your device only | The 500 most recently used problems are kept; removed when you uninstall |

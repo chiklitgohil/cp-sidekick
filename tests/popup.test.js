@@ -1,4 +1,4 @@
-// Settings popup: palette contrast (read from popup.css) and behaviour (jsdom).
+// Settings popup: palette contrast (read from the shared src/shared/ui.css) and behaviour (jsdom).
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -6,7 +6,8 @@ const path = require("node:path");
 const { JSDOM } = require("jsdom");
 
 const root = path.join(__dirname, "..");
-const css = fs.readFileSync(path.join(root, "popup", "popup.css"), "utf8");
+const css = fs.readFileSync(path.join(root, "src", "shared", "ui.css"), "utf8").replace(/\r\n/g, "\n");
+const popupCss = fs.readFileSync(path.join(root, "popup", "popup.css"), "utf8");
 
 // ---- Palette contrast ----
 
@@ -41,7 +42,9 @@ for (const [name, t] of Object.entries({ light, dark })) {
       ["accent", "bg"], // links, ghost button, focus ring
       ["on-accent", "accent"], // selected tiles, preview button
       ["on-accent", "accent-strong"],
-      ["ink", "amber"] // step badges
+      ["amber-text", "amber-bg"], // "needs you" banners
+      ["ok", "bg"],
+      ["error", "bg"]
     ];
     for (const [fg, bg] of pairs) {
       assert.ok(t[fg] && t[bg], `${name}: --${fg} and --${bg} exist`);
@@ -60,7 +63,7 @@ for (const [name, t] of Object.entries({ light, dark })) {
 
 test("popup corners are subtle: 4px or less", () => {
   assert.match(css, /--radius:\s*4px/);
-  for (const m of css.matchAll(/border-radius:\s*([^;]+);/g)) {
+  for (const m of (css + popupCss).matchAll(/border-radius:\s*([^;]+);/g)) {
     const value = m[1].trim();
     if (value === "var(--radius)") continue;
     assert.ok(/^\d+px$/.test(value) && parseInt(value, 10) <= 4, `border-radius ${value}`);

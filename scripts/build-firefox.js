@@ -23,7 +23,7 @@ const buildFirefox = () => {
 
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   manifest.background = {
-    scripts: ["src/shared/providers.js", "src/shared/problemLog.js", manifest.background.service_worker]
+    scripts: ["src/shared/providers.js", "src/shared/problemLog.js", "src/shared/access.js", manifest.background.service_worker]
   };
   manifest.browser_specific_settings = {
     gecko: {

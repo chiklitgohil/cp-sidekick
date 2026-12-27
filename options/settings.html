@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CP Sidekick · Settings</title>
+    <link rel="icon" href="../icons/icon-32.png">
+    <link rel="stylesheet" href="../src/shared/ui.css">
+    <link rel="stylesheet" href="log.css">
+    <link rel="stylesheet" href="settings.css">
+  </head>
+  <body>
+    <div class="layout">
+      <!-- One panel at a time; the address (#modes, #ai, ...) remembers which. -->
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="../icons/icon-48.png" alt="" width="28" height="28">
+          <div>
+            <strong>CP Sidekick</strong>
+            <span class="sub">Settings</span>
+          </div>
+        </div>
+        <nav aria-label="Settings">
+          <ul class="nav">
+            <li><a href="#modes" data-nav="modes">Modes &amp; prompts</a></li>
+            <li><a href="#ai" data-nav="ai">AI &amp; sending</a></li>
+            <li><a href="#log" data-nav="log">Problem log</a></li>
+            <li><a href="#access" data-nav="access">Site access <span class="dot" id="accessDot" hidden title="Needs you"></span></a></li>
+            <li><a href="#about" data-nav="about">About</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <!-- Shown only when the browser hasn't allowed CP Sidekick on a judge site. -->
+        <div id="accessBanner" class="access banner" role="status" hidden></div>
+
+        <!-- Modes & prompts -->
+        <div class="panel" data-panel="modes">
+          <section class="card" aria-labelledby="modesTitle">
+            <h2 id="modesTitle" tabindex="-1">Modes &amp; prompts</h2>
+            <p class="note">Choose which modes appear in the ▾ menu and the popup, put them in order, and edit what each one asks. Up to <span data-limit="enabled"></span> can be on at once, and you can add up to <span data-limit="custom"></span> of your own.</p>
+            <p id="modesSummary" class="state"></p>
+            <ol id="modeList" class="modes"></ol>
+            <div class="actions">
+              <button type="button" id="addMode" class="primary">+ Add your own mode</button>
+            </div>
+            <p id="modesStatus" class="status" role="status"></p>
+          </section>
+        </div>
+
+        <!-- AI & sending: the popup's settings, plus code language. Driven by popup.js. -->
+        <div class="panel" data-panel="ai" hidden>
+          <section class="card" aria-labelledby="aiTitle">
+            <h2 id="aiTitle" tabindex="-1">AI &amp; sending</h2>
+            <p class="note">The same settings as the toolbar popup, plus the code language.</p>
+            <fieldset class="setting">
+              <legend>Which AI?</legend>
+              <div id="providers" class="segmented" role="radiogroup" aria-label="AI assistant"></div>
+              <p id="providerNote" class="note" hidden></p>
+            </fieldset>
+            <label class="setting row" id="autoSendRow">
+              <span class="row-text">
+                <span class="row-title">Send automatically</span>
+                <span class="row-note" id="autoSendNote"></span>
+              </span>
+              <input type="checkbox" class="switch" id="autoSend">
+            </label>
+            <label class="setting row" id="attachRow">
+              <span class="row-text">
+                <span class="row-title">Attach my latest submission</span>
+                <span class="row-note" id="attachNote"></span>
+              </span>
+              <input type="checkbox" class="switch" id="attachSubmission">
+            </label>
+            <div class="setting row" id="unlockLine">
+              <span class="row-text">
+                <label class="row-title" for="solutionUnlock">🔒 When locked modes unlock</label>
+                <span class="row-note">Solution, and your own modes marked "Lock until I've tried".</span>
+              </span>
+              <span class="row-controls">
+                <select id="solutionUnlock">
+                  <option value="time">after</option>
+                  <option value="submit">on first submit</option>
+                </select>
+                <span class="minutes" id="lockMinutesField">
+                  <input type="number" id="solutionLockMinutes" min="1" max="240" step="1" inputmode="numeric" aria-label="Minutes on a problem before locked modes unlock">
+                  <span>min</span>
+                </span>
+              </span>
+            </div>
+            <div class="setting row">
+              <span class="row-text">
+                <label class="row-title" for="codeLanguage">Code language</label>
+                <span class="row-note">The language the AI writes code in, and LeetCode starter code.</span>
+              </span>
+              <select id="codeLanguage"></select>
+            </div>
+            <div class="setting row">
+              <span class="row-text">
+                <span class="row-title">Keyboard shortcut</span>
+                <span class="row-note" id="shortcutNote" hidden></span>
+              </span>
+              <span class="row-controls">
+                <span id="shortcutState"></span>
+                <button type="button" id="shortcutButton" hidden>Change</button>
+              </span>
+            </div>
+            <p id="status" class="status" role="status"></p>
+          </section>
+        </div>
+
+        <!-- Problem log (log.js) -->
+        <div class="panel" data-panel="log" hidden>
+          <!-- 1. The log itself: always works, no setup. -->
+          <section class="card" aria-labelledby="logTitle">
+            <h2 id="logTitle">Your log</h2>
+            <p id="logSummary" class="note">Nothing logged yet.</p>
+            <div class="actions">
+              <button type="button" id="copyRows" class="primary">Copy rows</button>
+              <button type="button" id="downloadCsv">Download CSV</button>
+              <button type="button" id="sendNow" hidden>Send to sheet now</button>
+              <button type="button" id="clearLog" class="danger">Clear log…</button>
+            </div>
+            <p class="note">Copy rows pastes into Google Sheets or Excel as cells (the Problem cell keeps its link). CSV opens in either.</p>
+            <p id="logStatus" class="status" role="status"></p>
+            <div class="table-wrap" id="recentWrap" hidden>
+              <table id="recent">
+                <caption>Latest entries</caption>
+                <thead><tr><th scope="col">Date</th><th scope="col">Problem</th><th scope="col">Status</th><th scope="col">Sheet</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 2. Google Sheet (optional). -->
+          <section class="card" aria-labelledby="sheetTitle">
+            <h2 id="sheetTitle">Google Sheet <span class="optional">optional</span></h2>
+            <p id="sheetState" class="state">Not connected.</p>
+
+            <div id="connectedBox" hidden>
+              <p class="note">New rows are added to the <strong id="sheetTab"></strong> tab of your sheet as you log them. Columns are matched by name, so you can reorder them or add your own in the sheet.</p>
+              <div class="actions">
+                <button type="button" id="testConnection">Test connection</button>
+                <button type="button" id="disconnect" class="danger">Disconnect</button>
+              </div>
+            </div>
+
+            <ol id="setupSteps" class="steps">
+              <li>
+                Open the Google Sheet you want to log to (or create one), then <strong>Extensions → Apps Script</strong>.
+              </li>
+              <li>
+                <label for="sheetName">Tab to write to</label>
+                <input type="text" id="sheetName" maxlength="100" spellcheck="false">
+                <span class="note">It's created if it doesn't exist. Use your existing log's tab name to add to it.</span>
+              </li>
+              <li>
+                Delete what's in the editor, paste this script, and save.
+                <div class="actions"><button type="button" id="copyScript" class="primary">Copy script</button></div>
+                <details>
+                  <summary>Show the script</summary>
+                  <pre id="scriptPreview" tabindex="0"></pre>
+                </details>
+              </li>
+              <li>
+                <strong>Deploy → New deployment</strong>, type <strong>Web app</strong>. Execute as: <strong>Me</strong>. Who has access: <strong>Anyone</strong>. Authorize it when Google asks, then copy the <strong>Web app URL</strong>.
+                <span class="note">"Anyone" is needed because CP Sidekick doesn't sign in to Google. The secret key inside the script keeps others from adding rows.</span>
+              </li>
+              <li>
+                <label for="webAppUrl">Paste the Web app URL</label>
+                <input type="url" id="webAppUrl" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false">
+                <div class="actions"><button type="button" id="connect" class="primary">Connect</button></div>
+                <span class="note">Your browser will ask to let CP Sidekick reach script.google.com. That's the only site it sends your log to.</span>
+              </li>
+            </ol>
+            <p id="sheetStatus" class="status" role="status"></p>
+          </section>
+
+          <!-- 3. Columns. -->
+          <section class="card" aria-labelledby="fieldsTitle">
+            <h2 id="fieldsTitle">Columns</h2>
+            <p class="note"><span class="badge auto">Auto</span> columns are filled in from the problem page; the rest you fill in when you log. Turn columns on or off, rename them (the name is the sheet's column header), and reorder them.</p>
+            <ul id="fields" class="fields"></ul>
+            <form id="addField" class="add-field">
+              <label for="newFieldName" class="visually-hidden">New column name</label>
+              <input type="text" id="newFieldName" placeholder="New column, e.g. Time complexity" maxlength="60">
+              <label for="newFieldType" class="visually-hidden">Type</label>
+              <select id="newFieldType"></select>
+              <button type="submit">Add column</button>
+            </form>
+            <div class="actions">
+              <button type="button" id="resetFields" class="link">Reset columns to defaults</button>
+            </div>
+            <p id="fieldsStatus" class="status" role="status"></p>
+          </section>
+        </div>
+
+        <!-- Site access -->
+        <div class="panel" data-panel="access" hidden>
+          <section class="card" aria-labelledby="accessTitle">
+            <h2 id="accessTitle" tabindex="-1">Site access</h2>
+            <p class="note">CP Sidekick only runs on these judges. If one isn't allowed, its button won't appear there.</p>
+            <ul id="accessList" class="judges"></ul>
+            <p id="accessStatus" class="status" role="status"></p>
+          </section>
+        </div>
+
+        <!-- About -->
+        <div class="panel" data-panel="about" hidden>
+          <section class="card" aria-labelledby="aboutTitle">
+            <h2 id="aboutTitle" tabindex="-1">About</h2>
+            <p>CP Sidekick <span id="version"></span>, a study helper for competitive programming. Free and open source (Apache-2.0).</p>
+            <p class="note">There's no CP Sidekick server: your settings, modes and log stay in your browser. A problem goes only to the AI chat you open, and log rows only to your Google Sheet if you connect one.</p>
+            <ul class="links">
+              <li><a href="https://github.com/chiklitgohil/cp-sidekick/issues" target="_blank" rel="noopener">Report a problem</a></li>
+              <li><a href="https://github.com/chiklitgohil/cp-sidekick" target="_blank" rel="noopener">Source code</a></li>
+              <li><a href="https://github.com/chiklitgohil/cp-sidekick/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy policy</a></li>
+              <li><a id="rateLink" href="#" target="_blank" rel="noopener" hidden>Rate CP Sidekick</a></li>
+            </ul>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="../src/shared/providers.js"></script>
+    <script src="../src/promptBuilder.js"></script>
+    <script src="../src/shared/settings.js"></script>
+    <script src="../src/shared/modes.js"></script>
+    <script src="../src/shared/access.js"></script>
+    <script src="../src/shared/problemLog.js"></script>
+    <script src="../popup/popup.js"></script>
+    <script src="settings.js"></script>
+    <script src="buttons.js"></script>
+    <script src="log.js"></script>
+  </body>
+</html>

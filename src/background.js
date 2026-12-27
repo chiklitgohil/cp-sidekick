@@ -5,6 +5,7 @@ if (typeof importScripts === "function" && !globalThis.CPSidekick?.providers) {
   // Chrome/Edge service worker. Firefox loads these via manifest background.scripts.
   importScripts("shared/providers.js");
   importScripts("shared/problemLog.js");
+  importScripts("shared/access.js");
 }
 
 const MSG = globalThis.CPSidekick.MSG;
@@ -188,8 +189,9 @@ const contestStatus = async (message) => {
 };
 
 // Full settings page in a tab, next to the problem (from the page button's menu).
+// The full settings page, next to the problem tab.
 const openSettings = async (sender) => {
-  const props = { url: chrome.runtime.getURL("popup/popup.html?tab=1"), active: true };
+  const props = { url: chrome.runtime.getURL("options/settings.html"), active: true };
   if (typeof sender?.tab?.index === "number") props.index = sender.tab.index + 1;
   const tab = await createTab(props);
   return { ok: Boolean(tab) };
@@ -346,6 +348,28 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
   storeRemove(pendingKey(tabId));
 });
 
+// Toolbar "!" when a judge isn't allowed (the popup then offers "Allow").
+const updateAccessBadge = async () => {
+  try {
+    const missing = await globalThis.CPSidekick.access.missingJudges();
+    const action = chrome.action || chrome.browserAction;
+    action?.setBadgeText?.({ text: missing.length ? "!" : "" });
+    action?.setBadgeBackgroundColor?.({ color: "#f59e0b" });
+    action?.setTitle?.({
+      title: missing.length
+        ? `CP Sidekick: allow it on ${globalThis.CPSidekick.access.names(missing)} (click to fix)`
+        : "CP Sidekick settings"
+    });
+    return missing;
+  } catch (_error) {
+    return [];
+  }
+};
+chrome.runtime.onStartup?.addListener(updateAccessBadge);
+chrome.runtime.onInstalled?.addListener(updateAccessBadge);
+chrome.permissions?.onAdded?.addListener(updateAccessBadge);
+chrome.permissions?.onRemoved?.addListener(updateAccessBadge);
+
 if (typeof module !== "undefined") {
-  module.exports = { MSG, handleMessage, forwardCommand, flushLog, testSheet, postToSheet, parseLiveContestIds, parseContestDurations, PENDING_TTL_MS, _memory: memory };
+  module.exports = { MSG, handleMessage, forwardCommand, updateAccessBadge, flushLog, testSheet, postToSheet, parseLiveContestIds, parseContestDurations, PENDING_TTL_MS, _memory: memory };
 }

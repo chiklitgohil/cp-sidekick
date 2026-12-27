@@ -271,9 +271,9 @@
     }
 
     if (claim.waitForCode) {
-      // Debug / Refine: the prompt ends with "My code:". Leave the cursor there.
+      // Debug / Refine: the prompt ends with "My code:". Leave the cursor there; the
+      // empty line says what to do, so no message.
       placeCaretAtEnd(composer);
-      toast(`paste your code under "My code:" (${PASTE_KEYS}), then press Enter to send.`);
       return "awaiting-code";
     }
 

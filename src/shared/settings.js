@@ -32,8 +32,10 @@
 
   const sanitize = (raw = {}) => ({
     provider: NS.providers?.isValid(raw.provider) ? raw.provider : DEFAULTS.provider,
-    // resolveMode also maps modes from older versions (socratic -> hints, review -> debug).
-    mode: NS.resolveMode ? NS.resolveMode(raw.mode) : DEFAULTS.mode,
+    // resolveMode also maps modes from older versions (review -> debug). Your own
+    // buttons' ids are kept as they are: they may load after the settings, and a deleted
+    // or switched-off one falls back to the first button that's on (pickEnabled).
+    mode: /^u_[a-z0-9]{1,16}$/.test(String(raw.mode || "")) ? raw.mode : NS.resolveMode ? NS.resolveMode(raw.mode) : DEFAULTS.mode,
     autoSend: typeof raw.autoSend === "boolean" ? raw.autoSend : DEFAULTS.autoSend,
     codeLanguage: CODE_LANGUAGES.includes(raw.codeLanguage) ? raw.codeLanguage : DEFAULTS.codeLanguage,
     attachSubmission: typeof raw.attachSubmission === "boolean" ? raw.attachSubmission : DEFAULTS.attachSubmission,
@@ -41,11 +43,26 @@
     solutionLockMinutes: clampMinutes(raw.solutionLockMinutes) ?? DEFAULTS.solutionLockMinutes
   });
 
+  // Settings saved before 1.5 used "socratic" for what is now Hint. Socratic is a
+  // mode of its own since 1.5, so an old "socratic" is read as Hint once and saved.
+  const MODES_VERSION = 2;
+  const migrate = (items) => {
+    if (items.modesV === MODES_VERSION) return items;
+    const patch = { modesV: MODES_VERSION };
+    if (items.mode === "socratic") patch.mode = "hints";
+    try {
+      chrome.storage.sync.set(patch, () => void chrome.runtime.lastError);
+    } catch (_error) {
+      // Tried again next time.
+    }
+    return { ...items, ...patch };
+  };
+
   const load = () =>
     new Promise((resolve) => {
       try {
-        chrome.storage.sync.get({ ...DEFAULTS }, (items) => {
-          resolve(sanitize(chrome.runtime.lastError ? {} : items));
+        chrome.storage.sync.get({ ...DEFAULTS, modesV: 0 }, (items) => {
+          resolve(sanitize(chrome.runtime.lastError ? {} : migrate(items)));
         });
       } catch (_error) {
         resolve(sanitize({}));

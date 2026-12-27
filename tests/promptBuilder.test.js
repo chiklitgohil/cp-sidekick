@@ -63,11 +63,23 @@ test("interactive problems, images, file I/O and extra sections are called out",
   assert.match(prompt, /Interaction:\nFlush after each query\./);
 });
 
-test("modes: Understand, Hint, Intuition, Debug, Refine, Solution", () => {
+test("modes: Understand, Hint, Socratic (off by default), Intuition, Debug, Refine, Solution", () => {
   assert.deepEqual(
     Object.values(MODES).map((m) => m.label),
-    ["Understand", "Hint", "Intuition", "Debug", "Refine", "Solution"]
+    ["Understand", "Hint", "Socratic", "Intuition", "Debug", "Refine", "Solution"]
   );
+  assert.deepEqual(
+    Object.keys(MODES).filter((id) => MODES[id].off),
+    ["socratic"]
+  );
+  assert.equal(MODES.solution.locked, true);
+});
+
+test("Socratic only asks questions", () => {
+  const prompt = buildPrompt({ problem, mode: "socratic" });
+  assert.match(prompt, /Socratic tutor/);
+  assert.match(prompt, /Don't give me hints, observations or solutions/);
+  assert.match(prompt, /one question at a time/);
 });
 
 test("button text is short: 'Mode · AI'", () => {
@@ -86,7 +98,7 @@ test("button text is short: 'Mode · AI'", () => {
 
 test("modes from older versions map to their replacements", () => {
   const { resolveMode, buttonLabel } = require("../src/promptBuilder.js");
-  assert.equal(resolveMode("socratic"), "hints");
+  assert.equal(resolveMode("socratic"), "socratic", "a mode of its own since 1.5 (settings migrate 1.0's)");
   assert.equal(resolveMode("review"), "debug");
   assert.equal(resolveMode("refine"), "refine");
   assert.equal(resolveMode(undefined), "hints");

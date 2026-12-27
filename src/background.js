@@ -1,8 +1,10 @@
 // Background script: opens the AI chat tab, holds the prompt until that tab
-// picks it up, and answers "is this contest live?" checks.
+// picks it up, answers "is this contest live?" checks, and sends problem-log rows
+// to the user's own Google Sheet (their Apps Script web app), if connected.
 if (typeof importScripts === "function" && !globalThis.CPSidekick?.providers) {
-  // Chrome/Edge service worker. Firefox loads providers.js via manifest background.scripts.
+  // Chrome/Edge service worker. Firefox loads these via manifest background.scripts.
   importScripts("shared/providers.js");
+  importScripts("shared/problemLog.js");
 }
 
 const MSG = globalThis.CPSidekick.MSG;
@@ -193,6 +195,95 @@ const openSettings = async (sender) => {
   return { ok: Boolean(tab) };
 };
 
+// ---- Problem log -> the user's Google Sheet ----
+
+const SHEET_TIMEOUT_MS = 20000;
+const SHEET_BATCH = 50;
+
+const hasSheetPermission = () =>
+  new Promise((resolve) => {
+    try {
+      if (!chrome.permissions?.contains) return resolve(true);
+      chrome.permissions.contains({ origins: globalThis.CPSidekick.problemLog.SHEET_ORIGINS }, (granted) =>
+        resolve(!chrome.runtime.lastError && Boolean(granted))
+      );
+    } catch (_error) {
+      resolve(false);
+    }
+  });
+
+// POSTs to the user's web app. text/plain keeps it a simple request; Apps Script
+// answers with a redirect to its JSON reply, which fetch follows.
+const postToSheet = async (url, body, fetchImpl = globalThis.fetch) => {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), SHEET_TIMEOUT_MS) : null;
+  try {
+    const response = await fetchImpl(url, {
+      method: "POST",
+      headers: { "content-type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body),
+      redirect: "follow",
+      credentials: "omit",
+      signal: controller?.signal
+    });
+    const text = await response.text();
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch (_error) {
+      // An HTML page: usually a Google sign-in page, because the web app's access
+      // isn't "Anyone", or the URL isn't a deployed web app.
+      return { ok: false, error: response.ok ? "access" : "http" };
+    }
+    if (json?.ok) return { ok: true, added: json.added };
+    return { ok: false, error: json?.error === "bad-token" ? "token" : "script" };
+  } catch (_error) {
+    return { ok: false, error: "network" };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
+
+// Sends rows that haven't reached the sheet yet, oldest first. One flush at a time.
+let flushing = null;
+const flushLog = (fetchImpl) => {
+  if (!flushing) {
+    flushing = (async () => {
+      const log = globalThis.CPSidekick.problemLog;
+      const connection = await log.loadConnection();
+      if (!connection.url || !connection.token) return { ok: true, connected: false };
+      if (!(await hasSheetPermission())) return { ok: false, connected: true, error: "permission" };
+      const fields = await log.loadFields();
+      let sent = 0;
+      for (;;) {
+        const pending = (await log.loadRows()).filter((row) => !row.sent).slice(0, SHEET_BATCH);
+        if (!pending.length) return { ok: true, connected: true, sent, pending: 0 };
+        const result = await postToSheet(
+          connection.url,
+          { token: connection.token, rows: pending.map((row) => log.sheetRow(row, fields)) },
+          fetchImpl
+        );
+        if (!result.ok) {
+          const left = (await log.loadRows()).filter((row) => !row.sent).length;
+          return { ok: false, connected: true, sent, pending: left, error: result.error };
+        }
+        await log.markSent(pending.map((row) => row.id));
+        sent += pending.length;
+      }
+    })().finally(() => {
+      flushing = null;
+    });
+  }
+  return flushing;
+};
+
+// "Connect" on the Problem log page: checks the URL and token without adding a row.
+const testSheet = async ({ url, token }, fetchImpl) => {
+  if (!globalThis.CPSidekick.problemLog.isWebAppUrl(url)) return { ok: false, error: "url" };
+  if (!(await hasSheetPermission())) return { ok: false, error: "permission" };
+  return postToSheet(url.trim(), { token, test: true }, fetchImpl);
+};
+
 const handleMessage = (message, sender) => {
   switch (message?.type) {
     case MSG.OPEN_CHAT:
@@ -205,6 +296,10 @@ const handleMessage = (message, sender) => {
       return contestStatus(message);
     case MSG.OPEN_SETTINGS:
       return openSettings(sender);
+    case MSG.LOG_FLUSH:
+      return flushLog();
+    case MSG.LOG_TEST:
+      return testSheet(message);
     default:
       return null;
   }
@@ -252,5 +347,5 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
 });
 
 if (typeof module !== "undefined") {
-  module.exports = { MSG, handleMessage, forwardCommand, parseLiveContestIds, parseContestDurations, PENDING_TTL_MS, _memory: memory };
+  module.exports = { MSG, handleMessage, forwardCommand, flushLog, testSheet, postToSheet, parseLiveContestIds, parseContestDurations, PENDING_TTL_MS, _memory: memory };
 }

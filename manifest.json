@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CP Sidekick",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "One click from a Codeforces, AtCoder, LeetCode, CSES or CodeChef problem to learning-first AI help: ChatGPT, Claude, Gemini, Google.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -20,6 +20,10 @@
     "https://leetcode.com/*",
     "https://cses.fi/*",
     "https://www.codechef.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
   ],
   "action": {
     "default_title": "CP Sidekick settings",
@@ -56,6 +60,7 @@
         "src/promptBuilder.js",
         "src/shared/settings.js",
         "src/shared/tryFirst.js",
+        "src/shared/problemLog.js",
         "src/platforms/domText.js",
         "src/platforms/submissions.js",
         "src/platforms/codeforces.js",
@@ -63,6 +68,7 @@
         "src/platforms/leetcode.js",
         "src/platforms/cses.js",
         "src/platforms/codechef.js",
+        "src/logForm.js",
         "src/content.js"
       ],
       "run_at": "document_idle"

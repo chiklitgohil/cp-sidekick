@@ -61,7 +61,10 @@
     // Keyboard shortcut: background -> active problem tab.
     TRIGGER: "CP_SIDEKICK_TRIGGER",
     // Page button menu -> background: open the full settings page in a tab.
-    OPEN_SETTINGS: "CP_SIDEKICK_OPEN_SETTINGS"
+    OPEN_SETTINGS: "CP_SIDEKICK_OPEN_SETTINGS",
+    // Problem log -> background: send unsent rows to the user's sheet / test a connection.
+    LOG_FLUSH: "CP_SIDEKICK_LOG_FLUSH",
+    LOG_TEST: "CP_SIDEKICK_LOG_TEST"
   });
 
   // fetch() that behaves like the page itself (same origin, the page's cookies).

@@ -230,6 +230,12 @@
       return m ? `${m[1]}/${m[2]}`.toLowerCase() : null;
     },
     latestSubmission,
+    // Problem log only: the task's score ("Score : 300 points").
+    logInfo: async (doc = document) => {
+      const text = doc.querySelector("#task-statement")?.textContent || "";
+      const score = /(?:Score|配点)\s*[:：]\s*(\d+)/.exec(text)?.[1];
+      return { rating: score ? `${score} pts` : null, tags: [] };
+    },
     contestWindow,
     isLive
   };

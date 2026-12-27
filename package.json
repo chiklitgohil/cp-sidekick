@@ -1,6 +1,6 @@
 {
   "name": "cp-sidekick",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "One click from a Codeforces, AtCoder, LeetCode, CSES or CodeChef problem to a learning-first AI chat.",
   "license": "Apache-2.0",

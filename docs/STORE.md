@@ -122,13 +122,14 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission, Solution lock), when each problem was first opened (for the Solution lock, on the device only), and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
+| `storage` | Saves the user's settings (AI assistant, help mode, auto-send, code language, attach submission, Solution lock), time spent on each problem (for the timer and the Solution lock, on the device only), the user's problem log and its column setup, and briefly holds the prompt until the AI tab opened by the user's click picks it up. |
 | `clipboardWrite` | Copies the prompt to the clipboard as a backup, so the user can paste it if the AI site's page has changed. |
 | Host: `codeforces.com`, `*.codeforces.com` | Reads the problem statement on Codeforces problem pages, and checks the public Codeforces API so the button is disabled during live contests. On contest pages, when the user is signed in, reads the user's own recent submission list (not code) to detect a running virtual contest. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission for that problem (with their existing sign-in) to include their code. |
 | Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission for that task. |
 | Host: `leetcode.com` | Reads the problem from LeetCode (the same API the page uses), and contest times for the live-contest check. LeetCode is a single-page app, so the script runs on the site and only shows its button on problem pages. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission. |
 | Host: `cses.fi` | Reads the task statement on CSES task pages. |
 | Host: `www.codechef.com` | Reads the problem from CodeChef (the same API the page uses; editorials are never read), and contest times for the live-contest check. CodeChef is a single-page app, so the script runs on the site and only shows its button on problem pages. |
+| Optional host: `script.google.com`, `script.googleusercontent.com` | Requested only when the user connects their own Google Sheet on the Problem log page. Sends the rows the user logged to the Apps Script web app the user deployed in their own Google account, which appends them to their sheet. Not requested otherwise. |
 | Content scripts on `chatgpt.com`, `chat.openai.com`, `claude.ai`, `gemini.google.com` | Fill the prompt into the chat box of the tab opened by the user's click (and press Send if the user enabled auto-send). In any other tab on these sites the script does nothing, and it never reads conversations. |
 
 **Remote code:** No, I am not using remote code. All JavaScript is in the package.
@@ -136,6 +137,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 **Data usage:** check **Website content** only.
 - The extension reads the problem text on the current page and, at the user's click, puts it into the AI site the user selected.
 - In Hint, Debug and Refine modes it also reads the user's own latest submission (their code) for that problem from the judge site and includes it in the same prompt. This can be turned off in settings.
+- If the user connects their own Google Sheet, the rows they log (problem title and link, rating, time spent, their notes) are sent to the Apps Script they deployed in their own Google account.
 - Nothing is sent to the developer.
 
 **Certifications:** check all three.

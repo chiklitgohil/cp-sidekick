@@ -17,6 +17,7 @@
     questionFrontendId
     title
     difficulty
+    topicTags { name }
     isPaidOnly
     content
     codeSnippets { lang langSlug code }
@@ -239,6 +240,15 @@
     liveContest,
     latestSubmission,
     problemKey: (url) => parseUrl(url)?.slug?.toLowerCase() || null,
+    // Problem log only: difficulty and topics (from the same, cached question request).
+    logInfo: async (_doc, url, { fetchImpl } = {}) => {
+      const parts = parseUrl(url);
+      const question = parts ? await fetchQuestion(parts.slug, fetchImpl) : null;
+      return {
+        rating: question?.difficulty || null,
+        tags: (question?.topicTags || []).map((t) => t?.name).filter(Boolean)
+      };
+    },
     _clearCache: () => {
       questionCache.clear();
       contestCache.clear();

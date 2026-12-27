@@ -11,7 +11,7 @@ const out = path.join(root, "dist", "firefox");
 // Permanent once published on addons.mozilla.org.
 const GECKO_ID = "cp-sidekick@chiklitgohil.github.io";
 
-const EXTENSION_FILES = ["src", "popup", "icons", "LICENSE", "NOTICE"];
+const EXTENSION_FILES = ["src", "popup", "options", "icons", "LICENSE", "NOTICE"];
 
 const buildFirefox = () => {
   fs.rmSync(out, { recursive: true, force: true });
@@ -23,7 +23,7 @@ const buildFirefox = () => {
 
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   manifest.background = {
-    scripts: ["src/shared/providers.js", manifest.background.service_worker]
+    scripts: ["src/shared/providers.js", "src/shared/problemLog.js", manifest.background.service_worker]
   };
   manifest.browser_specific_settings = {
     gecko: {

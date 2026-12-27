@@ -21,8 +21,9 @@ One click on a problem page opens ChatGPT, Claude, Gemini or Google AI Mode with
 - **One button on every problem page** of **Codeforces**, **AtCoder**, **LeetCode**, **CSES** and **CodeChef**.
 - **Six ways to help**, from "give away nothing" to "full solution": Understand, Hint, Intuition, Debug, Refine, Solution.
 - **Your AI opens next to the problem** with the statement, samples, limits and (for Hint, Debug and Refine) your latest submission already in the prompt.
+- **A practice log**: "📋 Log this problem" saves a row (date, the problem linked by its page title, rating, time spent, help used, and your status, mistake and key insight) to copy into Sheets or Excel, or straight into your own Google Sheet.
 
-It is not an AI solver. Like rubber-duck debugging, the point is that *you* find the answer. Tags, ratings and editorials are never sent, **Solution stays locked until you've tried** (after a time you choose, 20 minutes by default, or after your first submission), and the button switches off on live contest problems. A small ⏱ timer next to the button shows how long you've been on the problem.
+It is not an AI solver. Like rubber-duck debugging, the point is that *you* find the answer. Tags, ratings and editorials are never sent, **Solution stays locked until you've tried** (after a time you choose, 20 minutes by default, or after your first submission), and the button switches off on live contest problems. A small ⏱ timer next to the button shows the time you've spent on the problem (click it to pause).
 
 ## Install
 
@@ -73,7 +74,7 @@ Shortcut: <kbd>Alt</kbd>+<kbd>K</kbd> (Mac: <kbd>Control</kbd>+<kbd>Shift</kbd>+
 - Problem text goes only to the AI site you choose, in a tab you can see.
 - Your own latest submission is read only on your click in Hint, Debug or Refine (you can turn that off), or to unlock Solution if you chose "on first submit".
 - On Codeforces contest pages, your own submission list (not your code) is checked to notice a running virtual contest.
-- When you first opened each problem is kept on your device, for the Solution lock.
+- Time spent on each problem, and the problems you log, are kept on your device. Your log goes to a Google Sheet only if you connect your own, through a script that runs in your Google account.
 - On AI sites the extension does nothing unless that tab was opened by your click. It never reads your conversations.
 
 Full policy: [PRIVACY.md](PRIVACY.md).
@@ -83,6 +84,17 @@ Full policy: [PRIVACY.md](PRIVACY.md).
 CP Sidekick is meant for practice and upsolving. While a contest is running, the button is off on that contest's problems on Codeforces, AtCoder, LeetCode and CodeChef, and on Codeforces also during your own virtual contest. If it can't check, it stays off until you retry.
 
 **This is a reminder, not anti-cheat.** It runs in your browser, so anyone determined can get around it, just as anyone can copy a problem into a chat by hand. Please follow the rules of every contest, platform and school you take part in.
+
+## Problem log
+
+Pick **📋 Log this problem** in the ▾ menu on a problem page. A short form opens with the date, the problem (its page title, linked), platform, rating, minutes spent and help used already filled in. You add the status, difficulty, topic, mistake and key insight, then Save.
+
+- **Copy rows / CSV:** open **📋 Problem log** from the settings popup. Copy rows pastes into Google Sheets or Excel as cells, with the problem still linked. No setup needed.
+- **Your Google Sheet (optional):** the same page walks you through pasting a small script into your sheet (Extensions → Apps Script) and deploying it. New rows are then added as you log. Columns are matched by name, so you can keep your own layout. CP Sidekick doesn't sign in to Google; the script runs in your account and only adds rows.
+- **Your columns:** turn columns on or off, rename them, reorder them, and add your own (text, long text, choice or number).
+- **Time spent** counts while the problem is open, adds up across visits and days, and pauses when you click the ⏱ pill.
+
+Ratings and tags go into your log only. They are never put into an AI prompt.
 
 ## More details
 

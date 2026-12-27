@@ -12,7 +12,7 @@ const walk = (dir) =>
     return entry.isDirectory() ? walk(full) : [full];
   });
 
-const jsFiles = ["src", "popup", "scripts"].flatMap((dir) => walk(path.join(root, dir))).filter((f) => f.endsWith(".js"));
+const jsFiles = ["src", "popup", "options", "scripts"].flatMap((dir) => walk(path.join(root, dir))).filter((f) => f.endsWith(".js"));
 for (const file of jsFiles) {
   try {
     execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
@@ -71,10 +71,13 @@ for (const provider of Object.values(globalThis.CPSidekick.providers.all)) {
   }
 }
 
-const popupHtml = fs.readFileSync(path.join(root, manifest.action.default_popup), "utf8");
-for (const match of popupHtml.matchAll(/(?:src|href)="([^"]+)"/g)) {
-  if (/^(https?:|#)/.test(match[1])) continue; // external links and anchors
-  referenced.push(path.posix.join(path.posix.dirname(manifest.action.default_popup), match[1]));
+// Extension pages and everything they load (the problem log page is linked from the popup).
+for (const page of [manifest.action.default_popup, "options/log.html"]) {
+  const html = fs.readFileSync(path.join(root, page), "utf8");
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    if (/^(https?:|#)/.test(match[1])) continue; // external links and anchors
+    referenced.push(path.posix.join(path.posix.dirname(page), match[1]));
+  }
 }
 
 // The service worker imports providers.js relative to itself.

@@ -9,7 +9,8 @@
 //   GET /api/contests/<CONTEST>  ->  time { start, end, current }  (unix seconds)
 // The same problem response also contains the editorial (text_editorial_body,
 // editorial_url, video_editorial_url). Those fields are never read: no spoilers.
-// The difficulty rating is not included either (ratings are spoilers too).
+// The difficulty rating and tags never go into the prompt either (spoilers); they're
+// read only for the user's own problem log (logInfo).
 (function () {
   const NS = (globalThis.CPSidekick = globalThis.CPSidekick || {});
   NS.platforms = NS.platforms || {};
@@ -134,6 +135,16 @@
     extract,
     liveContest,
     problemKey: (url) => parseUrl(url)?.code || null,
+    // Problem log only: difficulty rating and tags (never in the prompt).
+    logInfo: async (_doc, url, { fetchImpl } = {}) => {
+      const parts = parseUrl(url);
+      const data = parts ? await fetchProblem(parts, fetchImpl) : null;
+      const rating = Number(data?.difficulty_rating);
+      return {
+        rating: Number.isFinite(rating) && rating > 0 ? rating : null,
+        tags: (Array.isArray(data?.computed_tags) ? data.computed_tags : []).map(String).filter(Boolean)
+      };
+    },
     _markdownToText: markdownToText,
     _clearCache: () => {
       problemCache.clear();

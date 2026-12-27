@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CP Sidekick · Problem log</title>
+    <link rel="icon" href="../icons/icon-32.png">
+    <link rel="stylesheet" href="log.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="top">
+        <img src="../icons/icon-48.png" alt="" width="32" height="32">
+        <div>
+          <h1>Problem log</h1>
+          <p class="sub">Log a problem from the ▾ menu on its page: "📋 Log this problem". Rows are kept here, and can go to your own Google Sheet.</p>
+        </div>
+      </header>
+
+      <!-- 1. The log itself: always works, no setup. -->
+      <section class="card" aria-labelledby="logTitle">
+        <h2 id="logTitle">Your log</h2>
+        <p id="logSummary" class="note">Nothing logged yet.</p>
+        <div class="actions">
+          <button type="button" id="copyRows" class="primary">Copy rows</button>
+          <button type="button" id="downloadCsv">Download CSV</button>
+          <button type="button" id="sendNow" hidden>Send to sheet now</button>
+          <button type="button" id="clearLog" class="danger">Clear log…</button>
+        </div>
+        <p class="note">Copy rows pastes into Google Sheets or Excel as cells (the Problem cell keeps its link). CSV opens in either.</p>
+        <p id="logStatus" class="status" role="status"></p>
+        <div class="table-wrap" id="recentWrap" hidden>
+          <table id="recent">
+            <caption>Latest entries</caption>
+            <thead><tr><th scope="col">Date</th><th scope="col">Problem</th><th scope="col">Status</th><th scope="col">Sheet</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. Google Sheet (optional). -->
+      <section class="card" aria-labelledby="sheetTitle">
+        <h2 id="sheetTitle">Google Sheet <span class="optional">optional</span></h2>
+        <p id="sheetState" class="state">Not connected.</p>
+
+        <div id="connectedBox" hidden>
+          <p class="note">New rows are added to the <strong id="sheetTab"></strong> tab of your sheet as you log them. Columns are matched by name, so you can reorder them or add your own in the sheet.</p>
+          <div class="actions">
+            <button type="button" id="testConnection">Test connection</button>
+            <button type="button" id="disconnect" class="danger">Disconnect</button>
+          </div>
+        </div>
+
+        <ol id="setupSteps" class="steps">
+          <li>
+            Open the Google Sheet you want to log to (or create one), then <strong>Extensions → Apps Script</strong>.
+          </li>
+          <li>
+            <label for="sheetName">Tab to write to</label>
+            <input type="text" id="sheetName" maxlength="100" spellcheck="false">
+            <span class="note">It's created if it doesn't exist. Use your existing log's tab name to add to it.</span>
+          </li>
+          <li>
+            Delete what's in the editor, paste this script, and save.
+            <div class="actions"><button type="button" id="copyScript" class="primary">Copy script</button></div>
+            <details>
+              <summary>Show the script</summary>
+              <pre id="scriptPreview" tabindex="0"></pre>
+            </details>
+          </li>
+          <li>
+            <strong>Deploy → New deployment</strong>, type <strong>Web app</strong>. Execute as: <strong>Me</strong>. Who has access: <strong>Anyone</strong>. Authorize it when Google asks, then copy the <strong>Web app URL</strong>.
+            <span class="note">"Anyone" is needed because CP Sidekick doesn't sign in to Google. The secret key inside the script keeps others from adding rows.</span>
+          </li>
+          <li>
+            <label for="webAppUrl">Paste the Web app URL</label>
+            <input type="url" id="webAppUrl" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false">
+            <div class="actions"><button type="button" id="connect" class="primary">Connect</button></div>
+            <span class="note">Your browser will ask to let CP Sidekick reach script.google.com. That's the only site it sends your log to.</span>
+          </li>
+        </ol>
+        <p id="sheetStatus" class="status" role="status"></p>
+      </section>
+
+      <!-- 3. Columns. -->
+      <section class="card" aria-labelledby="fieldsTitle">
+        <h2 id="fieldsTitle">Columns</h2>
+        <p class="note"><span class="badge auto">Auto</span> columns are filled in from the problem page; the rest you fill in when you log. Turn columns on or off, rename them (the name is the sheet's column header), and reorder them.</p>
+        <ul id="fields" class="fields"></ul>
+        <form id="addField" class="add-field">
+          <label for="newFieldName" class="visually-hidden">New column name</label>
+          <input type="text" id="newFieldName" placeholder="New column, e.g. Time complexity" maxlength="60">
+          <label for="newFieldType" class="visually-hidden">Type</label>
+          <select id="newFieldType"></select>
+          <button type="submit">Add column</button>
+        </form>
+        <div class="actions">
+          <button type="button" id="resetFields" class="link">Reset columns to defaults</button>
+        </div>
+        <p id="fieldsStatus" class="status" role="status"></p>
+      </section>
+    </main>
+    <script src="../src/shared/providers.js"></script>
+    <script src="../src/promptBuilder.js"></script>
+    <script src="../src/shared/problemLog.js"></script>
+    <script src="log.js"></script>
+  </body>
+</html>

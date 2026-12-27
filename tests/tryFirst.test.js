@@ -65,35 +65,93 @@ test("problem keys: the same problem under different URLs shares one key", () =>
   assert.equal(key({ id: "x" }, "https://judge.test/p/1/?a=b"), "x:judge.test/p/1");
 });
 
-test("remaining time: counts down from the first visit; off or unlocked means 0", () => {
-  const now = 1_000_000;
-  assert.equal(tryFirst.remainingMs({ firstSeen: now, minutes: 20, now }), 20 * 60000);
-  assert.equal(tryFirst.remainingMs({ firstSeen: now - 5 * 60000, minutes: 20, now }), 15 * 60000);
-  assert.equal(tryFirst.remainingMs({ firstSeen: now - 25 * 60000, minutes: 20, now }), 0);
-  assert.equal(tryFirst.remainingMs({ firstSeen: now, minutes: 0, now }), 0);
-  assert.equal(tryFirst.remainingMs({ firstSeen: now, minutes: 20, unlocked: true, now }), 0);
-  assert.equal(tryFirst.remainingMs({ firstSeen: undefined, minutes: 10, now }), 10 * 60000, "not loaded yet: full lock");
+test("remaining time counts down from time spent; off or unlocked means 0", () => {
+  assert.equal(tryFirst.remainingMs({ spentMs: 0, minutes: 20 }), 20 * 60000);
+  assert.equal(tryFirst.remainingMs({ spentMs: 5 * 60000, minutes: 20 }), 15 * 60000);
+  assert.equal(tryFirst.remainingMs({ spentMs: 25 * 60000, minutes: 20 }), 0);
+  assert.equal(tryFirst.remainingMs({ spentMs: 0, minutes: 0 }), 0);
+  assert.equal(tryFirst.remainingMs({ spentMs: 0, minutes: 20, unlocked: true }), 0);
+  assert.equal(tryFirst.remainingMs({ spentMs: undefined, minutes: 10 }), 10 * 60000, "not loaded yet: full lock");
   assert.equal(tryFirst.minutesLeft(61000), 2);
   assert.equal(tryFirst.minutesLeft(1000), 1);
 });
 
-test("first visit is recorded once; unlocking is remembered; old entries are pruned", async () => {
-  const data = storageMock();
-  assert.deepEqual(await tryFirst.recordSeen("cf:1A", 100), { firstSeen: 100, unlocked: false });
-  assert.deepEqual(await tryFirst.recordSeen("cf:1A", 999), { firstSeen: 100, unlocked: false }, "first visit kept");
-  await tryFirst.markUnlocked("cf:1A", 500);
-  assert.deepEqual(await tryFirst.recordSeen("cf:1A", 999), { firstSeen: 100, unlocked: true });
-  assert.deepEqual(data.tryFirst["cf:1A"], { t: 100, u: true });
+const MIN = 60000;
 
-  const many = Object.fromEntries(Array.from({ length: 510 }, (_, i) => [`k${i}`, { t: i }]));
+test("clock: counts time with the problem open, across visits; long gaps don't count", async () => {
+  const data = storageMock();
+  const t0 = 1_000_000_000;
+  let s = await tryFirst.recordSeen("cf:1A", t0);
+  assert.equal(s.firstSeen, t0);
+  assert.equal(s.spentMs, 0);
+  s = await tryFirst.tick("cf:1A", t0 + 5000);
+  s = await tryFirst.tick("cf:1A", t0 + 10000);
+  assert.equal(s.spentMs, 10000);
+  // Throttled background tab: a minute between ticks still counts.
+  s = await tryFirst.tick("cf:1A", t0 + 70000);
+  assert.equal(s.spentMs, 70000);
+  // Closed it, came back the next day: the gap isn't counted, the earlier time is kept.
+  const nextDay = t0 + 24 * 60 * MIN;
+  s = await tryFirst.recordSeen("cf:1A", nextDay);
+  assert.equal(s.spentMs, 70000);
+  assert.equal(s.firstSeen, t0, "first visit kept");
+  s = await tryFirst.tick("cf:1A", nextDay + 30000);
+  assert.equal(s.spentMs, 100000);
+  assert.equal(data.tryFirst["cf:1A"].a, 100000);
+});
+
+test("clock: two tabs of one problem don't double-count", async () => {
+  storageMock();
+  const t0 = 2_000_000_000;
+  await tryFirst.recordSeen("lc:two-sum", t0);
+  // Both tabs tick every 5 s, offset by 2.5 s.
+  let s;
+  for (let i = 1; i <= 12; i += 1) {
+    await tryFirst.tick("lc:two-sum", t0 + i * 5000 - 2500);
+    s = await tryFirst.tick("lc:two-sum", t0 + i * 5000);
+  }
+  assert.equal(s.spentMs, 60000);
+});
+
+test("clock: pause stops it, resume continues; live time adds the part since the last tick", async () => {
+  storageMock();
+  const t0 = 3_000_000_000;
+  await tryFirst.recordSeen("x:1", t0);
+  let s = await tryFirst.setPaused("x:1", true, t0 + 30000);
+  assert.equal(s.paused, true);
+  assert.equal(s.spentMs, 30000);
+  s = await tryFirst.tick("x:1", t0 + 90000);
+  assert.equal(s.spentMs, 30000, "paused: nothing added");
+  assert.equal(tryFirst.liveSpentMs(s, t0 + 100000), 30000);
+  s = await tryFirst.setPaused("x:1", false, t0 + 100000);
+  assert.equal(s.paused, false);
+  assert.equal(tryFirst.liveSpentMs(s, t0 + 104000), 34000);
+  assert.equal(tryFirst.liveSpentMs(s, t0 + 100000 + 10 * MIN), 30000, "a long silence isn't counted");
+});
+
+test("help used and unlocking are remembered; old entries are pruned by last use", async () => {
+  const data = storageMock();
+  await tryFirst.recordSeen("cf:1A", 100);
+  await tryFirst.recordAsk("cf:1A", "hints", 200);
+  let s = await tryFirst.recordAsk("cf:1A", "hints", 300);
+  s = await tryFirst.recordAsk("cf:1A", "debug", 400);
+  assert.deepEqual(s.modes, { hints: 2, debug: 1 });
+  await tryFirst.markUnlocked("cf:1A", 500);
+  s = await tryFirst.recordSeen("cf:1A", 999);
+  assert.equal(s.unlocked, true);
+  assert.equal(data.tryFirst["cf:1A"].u, true);
+
+  const many = Object.fromEntries(Array.from({ length: 510 }, (_, i) => [`k${i}`, { t: 0, l: i }]));
   const pruned = tryFirst.prune(many);
   assert.equal(Object.keys(pruned).length, tryFirst.MAX_ENTRIES);
-  assert.ok(pruned.k509 && !pruned.k0, "keeps the newest");
+  assert.ok(pruned.k509 && !pruned.k0, "keeps the most recently used");
 });
 
 test("without storage the lock still works for this page view", async () => {
   globalThis.chrome = undefined;
-  assert.deepEqual(await tryFirst.recordSeen("x:1", 42), { firstSeen: 42, unlocked: false });
+  const s = await tryFirst.recordSeen("x:1", 42);
+  assert.equal(s.firstSeen, 42);
+  assert.equal(s.unlocked, false);
 });
 
 // ---- Contest checks ----

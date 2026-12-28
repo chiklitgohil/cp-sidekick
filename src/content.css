@@ -383,10 +383,6 @@
 
 /* ---- "📋 Log this problem" in the ▾ menu ---- */
 
-#cp-sidekick .cp-sidekick-log-item {
-  border-top: 1px solid color-mix(in srgb, var(--sk-menu-line) 40%, transparent);
-}
-
 /* ---- Log form (above the button, where the menu opens) ---- */
 
 #cp-sidekick .cp-sidekick-log {

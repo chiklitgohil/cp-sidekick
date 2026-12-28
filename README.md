@@ -39,9 +39,9 @@ It is not an AI solver. Like rubber-duck debugging, the point is that *you* find
 
 <img src="docs/images/settings-popup.png" width="800" alt="Toolbar popup: mode tiles, AI choice, sending options and the settings gear">
 
-**Mode menu:** the **▾** on the page button switches mode right on the problem page.
+**Mode menu:** the **▾** on the page button switches mode right on the problem page (or press 1–9). The footer logs the problem or opens all settings.
 
-<img src="docs/images/mode-menu.png" width="800" alt="The ▾ menu next to the page button listing the six help modes">
+<img src="docs/images/mode-menu.png" width="800" alt="The ▾ menu on an AtCoder problem: numbered modes, a locked Solution, Log this problem and the settings gear">
 
 ## Launch film
 

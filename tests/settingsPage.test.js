@@ -258,7 +258,7 @@ test("AI & sending: the popup's settings work here too", async () => {
 test("Site access: lists every judge, with Allow on the missing one; the sidebar marks it", async () => {
   const { doc, click, requested } = await loadSettings({ missing: ["cses.fi"] });
   const judges = Array.from(doc.querySelectorAll("#accessList .judge"));
-  assert.deepEqual(judges.map((j) => j.querySelector("strong").textContent), ["Codeforces", "AtCoder", "LeetCode", "CSES", "CodeChef"]);
+  assert.deepEqual(judges.map((j) => j.querySelector("strong").textContent), ["Codeforces", "AtCoder", "LeetCode", "CSES", "CodeChef", "USACO"]);
   const cses = judges.find((j) => j.textContent.includes("CSES"));
   assert.match(cses.textContent, /Not allowed/);
   assert.equal(doc.getElementById("accessDot").hidden, false);

@@ -1,6 +1,6 @@
 // Site access for the judges. Browsers can leave the extension without access to a
 // judge it declares: Firefox doesn't grant hosts added in an update (cses.fi and
-// codechef.com came in 1.2.0), and Chrome/Edge users can set site access to "On click".
+// codechef.com came in 1.2.0, usaco.org in 1.5.1), and Chrome/Edge users can set site access to "On click".
 // Then the button only appears after clicking the toolbar icon. This finds those
 // judges, so the popup and settings page can offer a one-click "Allow", and the
 // toolbar icon can show a "!".
@@ -12,7 +12,8 @@
     { name: "AtCoder", origins: ["https://atcoder.jp/*"] },
     { name: "LeetCode", origins: ["https://leetcode.com/*"] },
     { name: "CSES", origins: ["https://cses.fi/*"] },
-    { name: "CodeChef", origins: ["https://www.codechef.com/*"] }
+    { name: "CodeChef", origins: ["https://www.codechef.com/*"] },
+    { name: "USACO", origins: ["https://usaco.org/*"] }
   ]);
 
   const api = () => globalThis.chrome?.permissions || null;

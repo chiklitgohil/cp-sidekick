@@ -618,7 +618,8 @@
     ]);
     if (logForm || !platform) return;
     const values = log.autoValues({
-      title: document.title,
+      // The page's title, unless the judge's titles say nothing (every USACO page is "USACO").
+      title: platform.logTitle?.(document) || document.title,
       url: problemUrl(),
       platform: platform.name,
       rating: info?.rating,

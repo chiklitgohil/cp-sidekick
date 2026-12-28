@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.1 (unreleased)
+
+### Added
+
+- **USACO** (usaco.org) problem pages, in every language USACO offers:
+  - Statement, input and output formats, scoring, and every sample with its own explanation, with math kept as LaTeX. The 2011–2015 plain-text problems are split into the same sections.
+  - Limits: USACO's defaults (2 s for C/C++, 4 s for Java and Python, 256 MB), or the problem's own "Note: The time limit…" when it has one.
+  - Older problems that read and write files keep the file names ("Read the input from the file triangles.in.").
+  - **Contest guard:** USACO's rules forbid AI during a contest, so the button only works on problem pages that say "Contest has ended." Anything else keeps it off.
+  - The division (Bronze to Platinum) counts as a rating: it goes in your problem log, never in a prompt. The log's Problem cell gets the real problem name, since every USACO page is titled just "USACO".
+  - Firefox doesn't grant sites added in an update, so after updating, the toolbar "!" and **Allow** cover usaco.org.
+
 ## 1.5.0 (2026-12-28)
 
 Includes the problem log, built as 1.4.0 but not released on its own.

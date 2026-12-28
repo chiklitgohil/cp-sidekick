@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "CP Sidekick",
-  "version": "1.5.0",
-  "description": "One click from a Codeforces, AtCoder, LeetCode, CSES or CodeChef problem to learning-first AI help: ChatGPT, Claude, Gemini, Google.",
+  "version": "1.5.1",
+  "description": "One click from Codeforces, AtCoder, LeetCode, CSES, CodeChef or USACO problems to learning-first AI help: ChatGPT, Claude, Gemini.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -19,7 +19,8 @@
     "https://atcoder.jp/*",
     "https://leetcode.com/*",
     "https://cses.fi/*",
-    "https://www.codechef.com/*"
+    "https://www.codechef.com/*",
+    "https://usaco.org/*"
   ],
   "optional_host_permissions": [
     "https://script.google.com/*",
@@ -50,7 +51,8 @@
         "https://atcoder.jp/contests/*/tasks/*",
         "https://leetcode.com/*",
         "https://cses.fi/problemset/task/*",
-        "https://www.codechef.com/*"
+        "https://www.codechef.com/*",
+        "https://usaco.org/index.php*"
       ],
       "css": [
         "src/content.css"
@@ -69,6 +71,7 @@
         "src/platforms/leetcode.js",
         "src/platforms/cses.js",
         "src/platforms/codechef.js",
+        "src/platforms/usaco.js",
         "src/logForm.js",
         "src/content.js"
       ],

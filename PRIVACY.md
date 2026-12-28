@@ -14,8 +14,8 @@ CP Sidekick is a browser extension that turns a competitive programming problem 
 
 | Data | Where | Why |
 |---|---|---|
-| Problem statement, samples, limits, title and URL | The problem page you're on (codeforces.com, atcoder.jp, leetcode.com, cses.fi, codechef.com) | To build the prompt when you click the button |
-| Contest schedule | The Codeforces public API, the AtCoder task page, the LeetCode and CodeChef contest APIs | To disable the button while a contest for that problem is running |
+| Problem statement, samples, limits, title and URL | The problem page you're on (codeforces.com, atcoder.jp, leetcode.com, cses.fi, codechef.com, usaco.org) | To build the prompt when you click the button |
+| Contest schedule | The Codeforces public API, the AtCoder and USACO problem pages, the LeetCode and CodeChef contest APIs | To disable the button while a contest for that problem is running |
 | The name of the language selected in LeetCode's code editor | The LeetCode problem page | To include matching starter code |
 | **Your own latest submission for this problem** (code, language, verdict, and the failing test when the judge shows it) | Codeforces, AtCoder or LeetCode, using your existing sign-in there | Only when you click in **Hint**, **Debug** or **Refine** mode with "Attach my latest submission" on (the default), to include your code in the prompt |
 | **Whether you've submitted this problem** | Codeforces, AtCoder or LeetCode, using your existing sign-in there | Only if you chose "unlock Solution after my first submission", and only when you click **Solution** while it's locked |
@@ -53,7 +53,7 @@ On ChatGPT, Claude and Gemini pages, the extension only acts in a tab that was o
 
 - `storage`: your settings, the prompt waiting for its tab, time spent on each problem, and your problem log.
 - `clipboardWrite`: the backup copy of the prompt.
-- Access to codeforces.com, atcoder.jp, leetcode.com, cses.fi and www.codechef.com: reading the problem, contest status, and your own submissions as described above.
+- Access to codeforces.com, atcoder.jp, leetcode.com, cses.fi, www.codechef.com and usaco.org: reading the problem, contest status, and your own submissions as described above.
 - Optional access to script.google.com and script.googleusercontent.com: asked only when you connect your Google Sheet, to send your log rows to your own script.
 - Content scripts on chatgpt.com, chat.openai.com, claude.ai and gemini.google.com: filling in the prompt in the tab you opened.
 

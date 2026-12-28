@@ -1,8 +1,8 @@
 {
   "name": "cp-sidekick",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
-  "description": "One click from a Codeforces, AtCoder, LeetCode, CSES or CodeChef problem to a learning-first AI chat.",
+  "description": "One click from a Codeforces, AtCoder, LeetCode, CSES, CodeChef or USACO problem to a learning-first AI chat.",
   "license": "Apache-2.0",
   "scripts": {
     "check": "node scripts/check.js",

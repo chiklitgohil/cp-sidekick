@@ -102,6 +102,7 @@ For **Google AI Mode** the search runs right away: check that AI Mode answers wi
 | **Chrome** LeetCode | [ ] | [ ] | [ ] | [ ] |
 | **Chrome** CSES | [ ] | [ ] | [ ] | [ ] |
 | **Chrome** CodeChef | [ ] | [ ] | [ ] | [ ] |
+| **Chrome** USACO | [ ] | [ ] | [ ] | [ ] |
 | **Firefox** Codeforces | [ ] | [ ] | [ ] | [ ] |
 | **Firefox** AtCoder | [ ] | [ ] | [ ] | [ ] |
 | **Firefox** LeetCode | [ ] | [ ] | [ ] | [ ] |
@@ -130,6 +131,11 @@ Turn on **Send automatically**. Each check sends one real message.
 - [ ] CSES (<https://cses.fi/problemset/task/1068>): the prompt has the limits, Input, Output, Constraints and the example with its explanation, and math as LaTeX.
 - [ ] CodeChef (<https://www.codechef.com/problems/FLOW001>): the prompt has the statement, formats, constraints and samples with explanations. **No editorial text, tags or difficulty rating.**
 - [ ] CodeChef: moving between problems inside the app keeps the button on the current problem; the practice list shows no button.
+- [ ] USACO (<https://usaco.org/index.php?page=viewproblem2&cpid=1428>): the title has no division, the limits come from the problem's note (3s, 512MB), there are 5 samples each with its explanation, the Scoring section is there, and math is LaTeX.
+- [ ] USACO file I/O (<https://usaco.org/index.php?page=viewproblem2&cpid=1011>): Input says "Read the input from the file triangles.in." and Output "…triangles.out".
+- [ ] USACO 2011 format (<https://usaco.org/index.php?page=viewproblem2&cpid=87>): statement, input/output formats and the sample are separate, with pageant.in/.out kept.
+- [ ] USACO from Firefox after updating from 1.5.0: the toolbar "!" and Allow appear (usaco.org is a new site), and after Allow plus a reload the button shows.
+- [ ] USACO problem log: the Problem cell is "Name · USACO <contest>, <division>" (not just "USACO"), and Rating is the division.
 
 - [ ] LeetCode: navigate between problems without reloading (Next/Previous). The button stays, and the prompt is for the **current** problem.
 - [ ] LeetCode: the problem list (`/problemset/`) and other non-problem pages show **no** button.

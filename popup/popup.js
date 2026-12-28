@@ -161,7 +161,7 @@
     els.lockMinutesField.hidden = !byTime;
     els.unlockLine.title = byTime
       ? "Solution stays locked on each problem until you've spent this long on it. A nudge to try first."
-      : `Checked when you click Solution. CSES and CodeChef can't be checked, so they unlock after ${current.solutionLockMinutes} min.`;
+      : `Checked when you click Solution. CSES, CodeChef and USACO can't be checked, so they unlock after ${current.solutionLockMinutes} min.`;
 
     els.autoSend.disabled = urlHandoff || (codeMode && !current.attachSubmission);
     els.autoSendRow.classList.toggle("disabled", els.autoSend.disabled);

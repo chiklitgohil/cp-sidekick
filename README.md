@@ -18,7 +18,7 @@ One click on a problem page opens ChatGPT, Claude, Gemini or Google AI Mode with
 
 ## What it does
 
-- **One button on every problem page** of **Codeforces**, **AtCoder**, **LeetCode**, **CSES** and **CodeChef**.
+- **One button on every problem page** of **Codeforces**, **AtCoder**, **LeetCode**, **CSES**, **CodeChef** and **USACO**.
 - **Six ways to help**, from "give away nothing" to "full solution": Understand, Hint, Intuition, Debug, Refine, Solution.
 - **Your AI opens next to the problem** with the statement, samples, limits and (for Hint, Debug and Refine) your latest submission already in the prompt.
 - **A practice log**: "📋 Log this problem" saves a row (date, the problem linked by its page title, rating, time spent, help used, and your status, mistake and key insight) to copy into Sheets or Excel, or straight into your own Google Sheet.
@@ -82,7 +82,7 @@ Full policy: [PRIVACY.md](PRIVACY.md).
 
 ## Live contests
 
-CP Sidekick is meant for practice and upsolving. While a contest is running, the button is off on that contest's problems on Codeforces, AtCoder, LeetCode and CodeChef, and on Codeforces also during your own virtual contest. If it can't check, it stays off until you retry.
+CP Sidekick is meant for practice and upsolving. While a contest is running, the button is off on that contest's problems on Codeforces, AtCoder, LeetCode, CodeChef and USACO, and on Codeforces also during your own virtual contest. If it can't check, it stays off until you retry.
 
 **This is a reminder, not anti-cheat.** It runs in your browser, so anyone determined can get around it, just as anyone can copy a problem into a chat by hand. Please follow the rules of every contest, platform and school you take part in.
 
@@ -130,16 +130,16 @@ Ratings and tags go into your log only. They are never put into an AI prompt.
 <details>
 <summary><b>What it extracts from each judge</b></summary>
 
-| | Codeforces | AtCoder | LeetCode | CSES | CodeChef |
-|---|---|---|---|---|---|
-| Statement, input, output, notes | ✓ | ✓ (English, or Japanese when no English exists) | ✓ (with inline examples and constraints) | ✓ | ✓ (plus subtasks) |
-| Samples | ✓ line by line | ✓ with explanations | inline in the statement | ✓ with explanations | ✓ with explanations |
-| Math | LaTeX from MathJax | LaTeX from KaTeX | HTML (`10^6`) | LaTeX from KaTeX | LaTeX as written |
-| Limits / difficulty | time, memory, file I/O | time, memory | difficulty | time, memory | time |
-| Extras | interactive-problem note, image links | constraints section | starter code (your language, else the editor's) | constraints section | constraints section |
-| Your latest submission (Hint, Debug, Refine) | ✓ with failing test | ✓ (verdict only) | ✓ with failing test | – | – |
+| | Codeforces | AtCoder | LeetCode | CSES | CodeChef | USACO |
+|---|---|---|---|---|---|---|
+| Statement, input, output, notes | ✓ | ✓ (English, or Japanese when no English exists) | ✓ (with inline examples and constraints) | ✓ | ✓ (plus subtasks) | ✓ (plus scoring; also the 2011–2015 plain-text format) |
+| Samples | ✓ line by line | ✓ with explanations | inline in the statement | ✓ with explanations | ✓ with explanations | ✓ each with its explanation |
+| Math | LaTeX from MathJax | LaTeX from KaTeX | HTML (`10^6`) | LaTeX from KaTeX | LaTeX as written | LaTeX from MathJax |
+| Limits / difficulty | time, memory, file I/O | time, memory | difficulty | time, memory | time | time, memory (the default, or the problem's note), file I/O |
+| Extras | interactive-problem note, image links | constraints section | starter code (your language, else the editor's) | constraints section | constraints section | – |
+| Your latest submission (Hint, Debug, Refine) | ✓ with failing test | ✓ (verdict only) | ✓ with failing test | – | – | – |
 
-Problem tags, ratings and editorials are never included, so they can't spoil the problem.
+Problem tags, ratings and editorials are never included, so they can't spoil the problem. USACO's division (Bronze to Platinum) counts as a rating: it goes in your problem log, never in a prompt.
 
 </details>
 
@@ -151,6 +151,7 @@ Problem tags, ratings and editorials are never included, so they can't spoil the
 - LeetCode: `leetcode.com/problems/*` and `leetcode.com/contest/*/problems/*` (not Premium problems you can't open, and not leetcode.cn)
 - CSES: `cses.fi/problemset/task/*`
 - CodeChef: `codechef.com/problems/*` and `codechef.com/<contest>/problems/*`
+- USACO: `usaco.org/index.php?page=viewproblem2&cpid=*` (any language). USACO Guide links to these pages, so it works from there too.
 
 </details>
 
@@ -162,6 +163,7 @@ Problem tags, ratings and editorials are never included, so they can't spoil the
 - **LeetCode:** weekly and biweekly contest problem pages, from LeetCode's contest info.
 - **CodeChef:** contest problem pages (for example Starters), from CodeChef's contest times. Practice problems are never blocked.
 - **CSES:** no rated contests, so never blocked.
+- **USACO:** USACO's rules forbid AI during a contest, and each contest is your own 4–5 hour window. The button only works on problem pages that say "Contest has ended." Anything else, such as a running contest or a page it can't read, keeps it off.
 
 If a check can't be completed (for example a network error), the button stays off and shows **Retry**. Gym contests are not checked.
 

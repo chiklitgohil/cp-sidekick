@@ -12,6 +12,8 @@
 //     problemKey(url)         -> optional stable id for the problem (used by the Solution lock)
 //     logInfo(doc, url)       -> optional Promise<{ rating?, tags? }> for the problem log only.
 //                                Never put into a prompt: ratings and tags are spoilers there.
+//     logTitle(doc)           -> optional title for the log's Problem cell, when the page's
+//                                own <title> says nothing useful (USACO).
 //   }
 // Add the file to the judge content_scripts entry in manifest.json.
 (function () {

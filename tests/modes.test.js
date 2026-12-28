@@ -187,9 +187,9 @@ test("1.0's saved 'socratic' (today's Hint) becomes Hint once; a new Socratic ch
 
 test("site access: finds judges the browser hasn't allowed and asks for exactly those", async () => {
   const missing = await access.missingJudges();
-  assert.deepEqual(missing.map((j) => j.name), ["CSES", "CodeChef"]);
-  assert.equal(access.names(missing), "CSES and CodeChef");
+  assert.deepEqual(missing.map((j) => j.name), ["CSES", "CodeChef", "USACO"]);
+  assert.equal(access.names(missing), "CSES, CodeChef and USACO");
   assert.equal(await access.requestJudges(missing), true);
-  assert.deepEqual(requested, ["https://cses.fi/*", "https://www.codechef.com/*"]);
+  assert.deepEqual(requested, ["https://cses.fi/*", "https://www.codechef.com/*", "https://usaco.org/*"]);
   assert.deepEqual(await access.missingJudges(), []);
 });

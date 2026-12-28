@@ -52,7 +52,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 **Name:** CP Sidekick
 
 **Summary (132 characters max):**
-> Your CP rubber duck: one click from Codeforces, AtCoder, LeetCode, CSES or CodeChef to hints and code review in your AI.
+> Your CP rubber duck: one click from Codeforces, AtCoder, LeetCode, CSES, CodeChef or USACO to hints and code review in your AI.
 
 **Category:** Education (Chrome, Edge), Other / Education (Firefox)
 
@@ -60,7 +60,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 
 **Description:**
 
-> CP Sidekick turns any Codeforces, AtCoder, LeetCode, CSES or CodeChef problem into a ready-to-go AI chat in one click, built for learning rather than copying answers.
+> CP Sidekick turns any Codeforces, AtCoder, LeetCode, CSES, CodeChef or USACO problem into a ready-to-go AI chat in one click, built for learning rather than copying answers.
 >
 > HOW IT WORKS
 > 1. Open a problem.
@@ -91,7 +91,7 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > Statements, input/output formats, constraints, samples and notes are extracted cleanly, with math kept as LaTeX. Problem tags and ratings are never included, so nothing is spoiled.
 >
 > FOR PRACTICE, NOT CONTESTS
-> The button switches off on live contest problems (Codeforces, AtCoder, LeetCode, CodeChef) and during your Codeforces virtual contests. It's a reminder to follow contest rules, not anti-cheat.
+> The button switches off on live contest problems (Codeforces, AtCoder, LeetCode, CodeChef, USACO) and during your Codeforces virtual contests. It's a reminder to follow contest rules, not anti-cheat.
 >
 > SHORTCUT
 > Alt+K (Mac: Control+Shift+K) does the same as clicking the button.
@@ -137,6 +137,7 @@ Edge and Firefox allow more: add the log form open on a problem, and the Problem
 | Host: `atcoder.jp` | Reads the task statement on AtCoder task pages, including the contest's start and end times for the live-contest check. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission for that task. |
 | Host: `leetcode.com` | Reads the problem from LeetCode (the same API the page uses), and contest times for the live-contest check. LeetCode is a single-page app, so the script runs on the site and only shows its button on problem pages. In Hint, Debug and Refine modes, on the user's click, reads the user's own latest submission. |
 | Host: `cses.fi` | Reads the task statement on CSES task pages. |
+| Host: `usaco.org` | Reads the problem statement on USACO problem pages, and whether that page's contest has ended (USACO forbids AI during contests). |
 | Host: `www.codechef.com` | Reads the problem from CodeChef (the same API the page uses; editorials are never read), and contest times for the live-contest check. CodeChef is a single-page app, so the script runs on the site and only shows its button on problem pages. |
 | Optional host: `script.google.com`, `script.googleusercontent.com` | Requested only when the user connects their own Google Sheet on the Problem log page. Sends the rows the user logged to the Apps Script web app the user deployed in their own Google account, which appends them to their sheet. Not requested otherwise. |
 | Content scripts on `chatgpt.com`, `chat.openai.com`, `claude.ai`, `gemini.google.com` | Fill the prompt into the chat box of the tab opened by the user's click (and press Send if the user enabled auto-send). In any other tab on these sites the script does nothing, and it never reads conversations. |

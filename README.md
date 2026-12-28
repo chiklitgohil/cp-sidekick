@@ -35,13 +35,13 @@ It is not an AI solver. Like rubber-duck debugging, the point is that *you* find
 
 ## Screenshots
 
-**Settings:** pick how it helps, which AI, and a few options.
+**Popup:** pick how it helps and which AI. The **⚙** opens all settings.
 
-<img src="docs/images/settings-popup.png" width="800" alt="Settings popup: help mode, AI assistant and options">
+<img src="docs/images/settings-popup.png" width="800" alt="Toolbar popup: mode tiles, AI choice, sending options and the settings gear">
 
-**Mode menu:** the **▾** on the page button switches mode right on the problem page.
+**Mode menu:** the **▾** on the page button switches mode right on the problem page (or press 1–9). The footer logs the problem or opens all settings.
 
-<img src="docs/images/mode-menu.png" width="800" alt="The ▾ menu next to the page button listing the six help modes">
+<img src="docs/images/mode-menu.png" width="800" alt="The ▾ menu on an AtCoder problem: numbered modes, a locked Solution, Log this problem and the settings gear">
 
 ## Launch film
 
@@ -90,13 +90,15 @@ CP Sidekick is meant for practice and upsolving. While a contest is running, the
 
 Click **⚙** in the popup (or the ▾ menu), then **Modes & prompts**.
 
-- **Switch buttons on or off** and put them in order. Up to 9 can be on at once; the popup and the ▾ menu show only those.
+- **Switch modes on or off** and put them in order. Up to 9 can be on at once; the popup and the ▾ menu show only those.
 - **Edit any built-in prompt.** You change what it asks; the problem, samples and limits are still added. A preview shows the full prompt, and **Reset to default** brings back the built-in (which then keeps getting improvements).
 - **Add up to 5 of your own**: a name (shown on the button), a short hint for the menu, the prompt, and:
   - **Your code:** don't include it, attach your latest attempt if there is one (like Hint), or attach your failing code / wait for a paste (like Debug).
   - **Lock until I've tried:** uses the same rule as Solution.
 
 Your own modes work everywhere the built-ins do: the ▾ menu, the popup, Alt+K, the contest guard and the problem log's "Help used".
+
+<img src="docs/images/settings-page.png" width="800" alt="Settings page, Modes & prompts: modes with on/off switches and order buttons, and the editor for a mode of your own">
 
 ## Problem log
 

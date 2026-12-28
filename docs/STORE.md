@@ -74,8 +74,15 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 > • Debug: your failing code (attached automatically when you're signed in) to find the bug and a test that breaks it
 > • Refine: your working code for a better approach, cleaner code, and why
 > • Solution: the full answer, unlocked once you've tried (after a time you choose, or after your first submission)
+> • Socratic (off by default): only guiding questions, so you find the idea yourself
 >
-> A small timer next to the button shows how long you've been on the problem.
+> In the ▾ menu, keys 1–9 pick a mode. A small timer next to the button counts the time you've spent on the problem.
+>
+> MAKE IT YOURS
+> Switch modes on or off, reorder them, and edit any built-in prompt with a live preview. Add up to 5 modes of your own, choosing whether they see your code and whether they stay locked until you've tried.
+>
+> PROBLEM LOG
+> "Log this problem" fills in the date, the problem (linked), the judge, the rating, the time you spent and the help you used; you add status, topic, mistakes and the key insight. Copy the rows into Google Sheets or Excel, download a CSV, or connect your own Google Sheet so new rows are added as you log.
 >
 > WORKS WITH YOUR AI
 > ChatGPT, Claude, Gemini or Google AI Mode. Choose once in settings; no dialogs on every click. The button text always tells you what will happen, and it adapts to light and dark sites.
@@ -107,11 +114,13 @@ Before every release: bump `version` in both `manifest.json` and `package.json` 
 | Small promo tile (Chrome) | 440×280 | Optional but recommended: icon + "CP Sidekick" + "One click to a learning-first AI chat" |
 
 **Screenshot shot list** (Chrome at 1280×800, signed in to the AI site):
-1. A Codeforces problem with the teal "Hint · ChatGPT" button in the corner.
+1. A Codeforces problem with the teal "Hint · ChatGPT" button in the corner and the ▾ menu open.
 2. The ChatGPT tab right after the click, with the prompt filled in.
-3. The settings popup open, showing help modes with their explainers, AI choice and the button preview.
-4. An AtCoder task with "Understand · Claude".
+3. The toolbar popup open: mode tiles, AI choice, the button preview and the ⚙.
+4. The settings page on **Modes & prompts**, with one mode's prompt editor open.
 5. A LeetCode problem **in dark mode** with "Refine · Gemini", showing the button adapting to the dark site.
+
+Edge and Firefox allow more: add the log form open on a problem, and the Problem log panel.
 
 ## Chrome Web Store: Privacy practices tab
 
